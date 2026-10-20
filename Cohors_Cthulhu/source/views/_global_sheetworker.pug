@@ -1,0 +1,549 @@
+//- views/_global_sheetworker.pug
+//- Sheet-worker helpers called directly from more than one file. Included
+//- first (see _character.pug), so everything below is in scope for the panels
+//- and views/_spells.pug.
++module.
+  // Attribute bonus: rating <=8 -> 0, 9 -> +1, 10-11 -> +2, 12-13 -> +3,
+  // 14-15 -> +4, 16+ -> +5. Used for Bonus Damage, Base Armour, Courage,
+  // Total Armor and Power.
+  const ccAttributeBonus = (rating) => {
+    const r = Number(rating) || 0;
+    return r <= 8 ? 0 : Math.min(5, Math.ceil((r - 7) / 2));
+  };
+
+  const ccCapitalize = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+  // Challenge Dice from plain d6s, using the rules' fallback table: 1 -> 1, 2
+  // -> 2, 3/4 -> blank, 5/6 -> 1 plus an Effect (the skull is a BMP
+  // character, not an emoji). Used by weapon damage and spell Cost rolls.
+  const ccChallengeDieFromD6 = (d6) => {
+    switch (Number(d6)) {
+      case 1: return {pips: 1, effect: false, symbol: '†'};
+      case 2: return {pips: 2, effect: false, symbol: '‡'};
+      case 5: return {pips: 1, effect: true, symbol: '☠'};
+      case 6: return {pips: 1, effect: true, symbol: '☠'};
+      default: return {pips: 0, effect: false, symbol: '–'};
+    }
+  };
+
+  // Roll buttons are k-scaffold rollers: a roll button (draggable to the macro
+  // bar) sends an attribute holding %{character|action button}, which
+  // k-scaffold fills on sheet open. Rows added with Roll20's own Add button
+  // get theirs when they're named.
+  const ccRefreshActionCalls = ({attributes, sections}) => k.setActionCalls({attributes, sections});
+  k.registerFuncs({ccRefreshActionCalls});
+
+  // Action button trigger.name arrives dash-separated ("academia-focus-
+  // finance-roll"); normalize to underscores before matching.
+  const ccNormalizeName = (name) => name.replace(/-/g, '_');
+
+  // Bought d20s cost 1, 2, 3 Momentum (or Threat for an adversary): 2 dice
+  // cost 3, 3 dice cost 6. 3 is the cap.
+  const ccBonusDiceCost = (count) => {
+    const n = Math.min(3, Math.max(0, count));
+    return (n * (n + 1)) / 2;
+  };
+
+  // The dice of one inline roll: startRoll gives each [[ ]] field as {result,
+  // dice: [17, 6, 13], expression, rolls}.
+  const ccRollDice = (result) => (result && Array.isArray(result.dice) ? result.dice : []);
+
+  // A test's d20s: 2 plus at most 3 bought. The query is free text, so dice
+  // past the cap are dropped rather than given away free.
+  const ccTestDice = (result) => {
+    const dice = ccRollDice(result).slice(0, 5);
+    if (!dice.length) { throw new Error(`could not read dice from ${JSON.stringify(result)}`); }
+    return dice;
+  };
+
+  // Scores a 2d20 test: a success per die at or under the target number and
+  // another per die at or under critMax (a critical success), plus automatic
+  // successes; a complication per die in the complication range. A pass
+  // generates the successes over the difficulty as Momentum.
+  const ccScoreTest = ({dice, targetNumber, critMax = 1, autoSuccesses = 0, difficulty, complicationRange}) => {
+    const successes = dice.filter((d) => d <= targetNumber).length +
+      dice.filter((d) => d <= critMax).length + autoSuccesses;
+    const complications = dice.filter((d) => d >= 21 - complicationRange).length;
+    const passed = successes >= difficulty;
+    return {successes, complications, passed, bonusMomentum: passed ? Math.max(0, successes - difficulty) : 0};
+  };
+
+  // A roll card that shows what went wrong instead of a blank card. extra
+  // blanks the roll's own fields.
+  const ccFinishRollError = (rollId, err, extra = {}) => finishRoll(rollId, Object.assign({
+    target_number: '?',
+    successes: '?',
+    dice_text: `error: ${err.message}`,
+    outcome: 0,
+    complications: 0,
+  }, extra));
+
+  // The Re-roll link on a roll card. It clicks the sheet's hidden reroll
+  // button (ccReroll) of the character who rolled.
+  const ccRerollButton = '{{reroll_button=[Re-roll](~@{character_id}|reroll)}} ';
+
+  // Remembers a test for the Re-roll link: its card (label and the fixed
+  // template fields), dice and scoring, and what a pass and a failure each
+  // spend, generate and show (outcomes.pass and outcomes.fail: {spent,
+  // extraThreat, fields}). Saved with attributes.set(), since the roll comes
+  // back after k-scaffold has saved the sheet.
+  const ccRememberRoll = (attributes, record) => {
+    attributes.last_roll = JSON.stringify(record);
+    attributes.set();
+  };
+  const ccNoOutcome = {spent: 0, extraThreat: 0, fields: {}};
+
+  // The dice a re-roll replaces: failures (complications first, then the
+  // other failures, highest first) or successes (critical successes first,
+  // then the other successes, lowest first), at most count of them. Returns
+  // their positions.
+  const ccPickRerollDice = (dice, {targetNumber, critMax, complicationRange}, successes, count) => {
+    const indexed = dice.map((d, i) => ({d, i}));
+    const complication = (d) => d >= 21 - complicationRange;
+    const order = successes ?
+      [...indexed.filter(({d}) => d <= critMax).sort((a, b) => a.d - b.d),
+        ...indexed.filter(({d}) => d > critMax && d <= targetNumber).sort((a, b) => a.d - b.d)] :
+      [...indexed.filter(({d}) => complication(d)).sort((a, b) => b.d - a.d),
+        ...indexed.filter(({d}) => d > targetNumber && !complication(d)).sort((a, b) => b.d - a.d)];
+    return order.slice(0, count).map(({i}) => i);
+  };
+
+  // Settles a re-roll: only the differences from what the roll already
+  // settled. Momentum gained or refunded goes back as a Momentum delta and a
+  // new spend through the spend signal; an adversary nets it all into one
+  // Threat delta.
+  const ccSettleReroll = async ({adversary, generated, spent, complications, extraThreat}) => {
+    if (adversary) {
+      await ccSendThreatSignal(generated - spent + extraThreat);
+      return;
+    }
+    await ccSendMomentumSignal(generated - Math.min(0, spent));
+    await ccSendMomentumSpendSignal(Math.max(0, spent));
+    await ccSendThreatSignal(complications + extraThreat);
+  };
+
+  // The Re-roll link: asks how many d20s and whether to re-roll failures or
+  // successes, re-rolls them in the character's last test (last_roll),
+  // rescores it and posts a new card. A pass or failure that changes brings
+  // that outcome's spend, damage, Cost and Fatigue with it. The re-rolled
+  // test becomes the last roll, so it can be re-rolled again.
+  const ccReroll = async ({attributes}) => {
+    let last = null;
+    try {
+      last = JSON.parse(attributes.last_roll || '');
+    } catch (err) {
+      last = null;
+    }
+    if (!last || !Array.isArray(last.dice) || !last.dice.length) {
+      const roll = await startRoll('&{template:default} {{name=Re-roll}} {{Nothing to re-roll=roll a test first}}');
+      finishRoll(roll.rollId, {});
+      return;
+    }
+    const countQuery = `?{d20s to re-roll|${last.dice.map((d, i) => i + 1).join('|')}}`;
+    const whichQuery = '?{Re-roll which dice|Failures (complications first),0|Successes (critical successes first),1}';
+    const fields = [...new Set(['target_number', 'successes', 'dice_text', 'outcome', 'complications', 'bonus_momentum',
+      'momentum_spent', 'auto_successes', 'rerolled', ...Object.keys(last.outcomes.pass.fields), ...Object.keys(last.outcomes.fail.fields)])];
+    const rollString = '&{template:ccskill} ' +
+      `{{character_name=@{character_name}}} ` +
+      `{{skill=Re-roll: ${last.label}}} ` +
+      `${last.card} ` +
+      `{{difficulty=${last.difficulty}}} ` +
+      `{{reroll_which=[[0+${whichQuery}]]}} ` +
+      `{{reroll_dice=[[(0+${countQuery})d20]]}} ` +
+      fields.map((field) => `{{${field}=[[0]]}} `).join('') +
+      ccRerollButton;
+
+    const roll = await startRoll(rollString);
+
+    try {
+      const successes = Number(roll.results.reroll_which.result) === 1;
+      const rolled = ccRollDice(roll.results.reroll_dice);
+      const dice = [...last.dice];
+      const changes = ccPickRerollDice(dice, last, successes, rolled.length).map((position, n) => {
+        const before = dice[position];
+        dice[position] = rolled[n];
+        return `${before} → ${rolled[n]}`;
+      });
+      const score = ccScoreTest(Object.assign({}, last, {dice}));
+      const before = last.outcomes[last.passed ? 'pass' : 'fail'];
+      const after = last.outcomes[score.passed ? 'pass' : 'fail'];
+      await ccSettleReroll({
+        adversary: last.adversary,
+        generated: score.bonusMomentum - last.generated,
+        spent: after.spent - before.spent,
+        complications: score.complications - last.complications,
+        extraThreat: after.extraThreat - before.extraThreat,
+      });
+      // Resist Fatigue: put back what the first result removed, then remove
+      // what this one does.
+      if (after.fatigue !== undefined) {
+        const restored = (Number(attributes.fatigue) || 0) + (last.fatigueApplied || 0);
+        const applied = Math.min(restored, after.fatigue);
+        if (restored - applied !== (Number(attributes.fatigue) || 0)) {
+          attributes.fatigue = restored - applied;
+          attributes.queue.push('stress_max', 'stress_max_marker');
+        }
+        last.fatigueApplied = applied;
+      }
+
+      finishRoll(roll.rollId, Object.assign({
+        target_number: last.targetNumber,
+        successes: score.successes,
+        dice_text: dice.join(', '),
+        outcome: score.passed ? 1 : 0,
+        bonus_momentum: score.bonusMomentum,
+        complications: score.complications,
+        momentum_spent: last.diceCost + after.spent,
+        auto_successes: last.autoSuccesses,
+        rerolled: changes.length ? changes.join(', ') : `none (no ${successes ? 'successes' : 'failures'})`,
+      }, after.fields));
+      Object.assign(last, {dice, passed: score.passed, generated: score.bonusMomentum, complications: score.complications});
+      ccRememberRoll(attributes, last);
+    } catch (err) {
+      ccFinishRollError(roll.rollId, err);
+    }
+  };
+  k.registerFuncs({ccReroll});
+
+  // Vicious X adds X damage per Effect rolled; a bare "Vicious" is X = 1.
+  const ccViciousBonus = (effects) => effects.reduce((sum, effect) => {
+    const match = /^\s*vicious\b\s*(\d+)?/i.exec(effect);
+    return match ? sum + (Number(match[1]) || 1) : sum;
+  }, 0);
+
+  // Momentum is a party-wide pool, kept by the companion API script
+  // (CohorsCthulhuCompanion.js). Each roll that generates or spends it
+  // sends a hidden signal with a net delta: positive for generated, negative
+  // for spent. Bought d20s use ccSendMomentumSpendSignal instead.
+  //
+  // Sheet workers can't call sendChat(), so the signal is a hidden roll
+  // template (ccmomentumsignal) whispered to the GM. Harmless without the API
+  // script.
+  const ccSendMomentumSignal = async (delta) => {
+    if (!delta) { return; }
+    try {
+      const roll = await startRoll(`/w gm &{template:ccmomentumsignal} {{ccmomentumdelta=[[0+${delta}]]}}`);
+      finishRoll(roll.rollId, {});
+    } catch (err) {
+      console.log('[CC] Momentum pool signal failed:', err.message);
+    }
+  };
+
+  // Spends the pool might not cover: bought d20s, and a roll's net spend
+  // after its own Momentum. Whatever the pool can't cover becomes Threat,
+  // which only the API script can decide. cost is always positive.
+  const ccSendMomentumSpendSignal = async (cost) => {
+    if (!cost) { return; }
+    try {
+      const roll = await startRoll(`/w gm &{template:ccmomentumspendsignal} {{ccmomentumspend=[[0+${cost}]]}}`);
+      finishRoll(roll.rollId, {});
+    } catch (err) {
+      console.log('[CC] Momentum spend signal failed:', err.message);
+    }
+  };
+
+  // Threat is the GM's pool, kept by the same API script. For PCs, delta is
+  // the roll's Complications (1 Threat each). Kept separate from the
+  // Momentum signal.
+  const ccSendThreatSignal = async (delta) => {
+    if (!delta) { return; }
+    try {
+      const roll = await startRoll(`/w gm &{template:ccthreatsignal} {{ccthreatdelta=[[0+${delta}]]}}`);
+      finishRoll(roll.rollId, {});
+    } catch (err) {
+      console.log('[CC] Threat pool signal failed:', err.message);
+    }
+  };
+
+  // NPC tiers; see the Character Type radios in views/_character.pug.
+  const ccNpcTiers = ['trooper', 'toughened', 'nemesis'];
+  const ccIsNpc = (attributes) => ccNpcTiers.includes(attributes.character_type);
+
+  // Adversary NPCs bank extra successes as Threat and buy d20s with Threat;
+  // allies use the party's Momentum. Defaults to adversary.
+  const ccIsAdversary = (attributes) => ccIsNpc(attributes) && attributes.npc_allegiance !== 'ally';
+
+  // NPC stat blocks give final Max Stress, Injuries, Armor, Courage and Power
+  // with special rules applied. On an NPC sheet a filled-in value
+  // (views/panels/_npc_profile_panel.pug) wins; null means the tier formula
+  // applies.
+  const ccNpcBookValue = (attributes, name) => {
+    if (!ccIsNpc(attributes)) { return null; }
+    const raw = String(attributes[name] === undefined || attributes[name] === null ? '' : attributes[name]).trim();
+    return (raw === '' || Number.isNaN(Number(raw))) ? null : Number(raw);
+  };
+
+  const ccBonusDiceQuery = (attributes) => (ccIsAdversary(attributes) ?
+    '?{Additional d20s bought with Threat (0-3)|0}' :
+    '?{Additional d20s bought (0-3)|0}');
+
+  // A Difficulty query's answer; 0 is a valid Difficulty.
+  const ccDifficultyResult = (result) => {
+    const value = Number(result);
+    return Number.isFinite(value) ? Math.max(0, value) : 1;
+  };
+
+  // Complication range query, defaulting to base plus 1 per injury (Iron
+  // Hide ignores the first: talents.json "ignored_injuries"), at most max
+  // (5; 6 for a ritual).
+  const ccComplicationQuery = (attributes, base = 1, max = 5) => {
+    const injuries = Math.max(0, (Number(attributes.injury_count) || 0) - ccTalentBonus(attributes, 'ignored_injuries').add);
+    return `?{Complication range (1-${max})|${Math.min(max, base + injuries)}}`;
+  };
+
+  // Pool name for a roll, also shown on the card ({{pool}}).
+  const ccPoolName = (attributes) => (ccIsAdversary(attributes) ? 'Threat' : 'Momentum');
+
+  // Settles a finished roll's pool effects for every roll site. generated:
+  // extra successes; bonusDiceCount: d20s bought; extraSpent: pool spent on
+  // the roll's own options (Extra Momentum, Fatigue removal, extra damage
+  // dice); extraThreat: Threat the roll always generates (Dabbling power
+  // boost, Curse of Loki).
+  //
+  // An adversary's net result is one signed Threat delta (the API script
+  // floors the pool at 0). Its complications stay on the card for the GM.
+  // Returns what was spent, for the card's Spent row.
+  const ccSettleRoll = async ({attributes, generated, bonusDiceCount, extraSpent = 0, complications, extraThreat = 0}) => {
+    if (ccIsAdversary(attributes)) {
+      const spent = ccBonusDiceCost(bonusDiceCount) + extraSpent;
+      await ccSendThreatSignal(generated - spent + extraThreat);
+      return spent;
+    }
+    // Bought d20s are paid first: they were bought before the roll, and the
+    // pool's cap of 6 makes the order matter. The roll's own Momentum is then
+    // netted against its other spends; a net spend goes through the spend
+    // signal, so any shortfall becomes Threat.
+    const diceCost = ccBonusDiceCost(bonusDiceCount);
+    await ccSendMomentumSpendSignal(diceCost);
+    const net = generated - extraSpent;
+    if (net < 0) {
+      await ccSendMomentumSpendSignal(-net);
+    } else {
+      await ccSendMomentumSignal(net);
+    }
+    await ccSendThreatSignal(complications + extraThreat);
+    return diceCost + extraSpent;
+  };
+
+  // Sum of X across special rules whose name matches pattern. X comes from
+  // the row's X field, else a trailing number in the name, else 1.
+  const ccSpecialRuleValue = (attributes, pattern) => (attributes.repeating_specialrule || [])
+    .filter((row) => pattern.test(String(row.name || '')))
+    .reduce((sum, row) => {
+      const trailing = String(row.name || '').match(/(\d+)\s*$/);
+      return sum + (Number(row.x) || (trailing ? Number(trailing[1]) : 1));
+    }, 0);
+
+  // Extraordinary [Attribute] X: X automatic successes on tests with that
+  // attribute. The only rule applied at roll time; stat block totals already
+  // include the others.
+  const ccExtraordinary = (attributes, attrName) => (attrName ?
+    ccSpecialRuleValue(attributes, new RegExp(`^\\s*extraordinary\\s+${attrName}\\b`, 'i')) : 0);
+
+  const ccHasSpecialRule = (attributes, pattern) => (attributes.repeating_specialrule || [])
+    .some((row) => pattern.test(String(row.name || '')));
+
+  const ccAttributeNames = ['agility', 'brawn', 'coordination', 'gravitas', 'insight', 'reason', 'will'];
+
+  // Attribute query for skill and focus rolls. Each option packs rating + 100
+  // x that attribute's Extraordinary bonus, since a query returns one number;
+  // ccUnpackAttributeChoice reverses it.
+  const ccAttributeQuery = (attributes) => '?{Attribute' + ccAttributeNames.map((name) => {
+    const rating = Number(attributes[`${name}_rating`]) || 0;
+    return `|${ccCapitalize(name)},${rating + 100 * ccExtraordinary(attributes, name)}`;
+  }).join('') + '}';
+
+  const ccUnpackAttributeChoice = (value) => ({
+    rating: value % 100,
+    autoSuccesses: Math.floor(value / 100),
+  });
+
+  // Shared 2d20 roll for attribute, skill and focus rolls. attributeExpr is a
+  // literal rating or the packed ?{Attribute} query (see ccAttributeQuery).
+  // critMax: the die value at or under which a die is a critical success (the
+  // skill's ranks with a focus, at least 1; else 1).
+  const runCcRoll = async ({attributes, skillLabel, focusLabel, attributeExpr, skillRanks, critMax}) => {
+    const difficultyQuery = '?{Difficulty|1}';
+    const complicationQuery = ccComplicationQuery(attributes);
+    const bonusDiceQuery = ccBonusDiceQuery(attributes);
+
+    // Every field finishRoll overrides must exist here as a [[0]]
+    // placeholder.
+    const rollString = '&{template:ccskill} ' +
+      `{{character_name=@{character_name}}} ` +
+      `{{skill=${skillLabel}}} ` +
+      (focusLabel ? `{{focus=${focusLabel}}} ` : '') +
+      `{{attribute_choice=[[0+${attributeExpr}]]}} ` +
+      `{{difficulty=[[0+${difficultyQuery}]]}} ` +
+      `{{complication_range=[[0+${complicationQuery}]]}} ` +
+      `{{roll1=[[(2+${bonusDiceQuery})d20]]}} ` +
+      `{{target_number=[[0]]}} ` +
+      `{{successes=[[0]]}} ` +
+      `{{dice_text=[[0]]}} ` +
+      `{{outcome=[[0]]}} ` +
+      `{{complications=[[0]]}} ` +
+      `{{bonus_momentum=[[0]]}} ` +
+      `{{momentum_spent=[[0]]}} ` +
+      `{{auto_successes=[[0]]}} ` +
+      ccRerollButton +
+      `{{pool=${ccPoolName(attributes)}}}`;
+
+    const roll = await startRoll(rollString);
+
+    try {
+      const {rating: attributeChoice, autoSuccesses} =
+        ccUnpackAttributeChoice(Number(roll.results.attribute_choice.result) || 0);
+      const difficulty = ccDifficultyResult(roll.results.difficulty.result);
+      const complicationRange = Number(roll.results.complication_range.result) || 1;
+
+      const dice = ccTestDice(roll.results.roll1);
+
+      console.log(`[CC] ${skillLabel}${focusLabel ? ` (${focusLabel})` : ''} roll - d20s:`, dice);
+
+      const targetNumber = attributeChoice + skillRanks;
+      const {successes: successCount, complications: complicationCount, passed, bonusMomentum} =
+        ccScoreTest({dice, targetNumber, critMax, autoSuccesses, difficulty, complicationRange});
+
+      // Bought d20s = dice rolled - 2.
+      const bonusDiceCount = Math.max(0, dice.length - 2);
+      const bonusDiceCost = await ccSettleRoll({
+        attributes, generated: bonusMomentum, bonusDiceCount, complications: complicationCount,
+      });
+
+      // outcome is 0/1 so the template can gate on
+      // rollTotal(computed::outcome); {{#field}} only tests that a field
+      // exists.
+      const overrides = {
+        target_number: targetNumber,
+        successes: successCount,
+        dice_text: dice.join(', '),
+        outcome: passed ? 1 : 0,
+        bonus_momentum: bonusMomentum,
+        complications: complicationCount,
+        momentum_spent: bonusDiceCost,
+        auto_successes: autoSuccesses,
+      };
+
+      console.log(`[CC] ${skillLabel} outcome:`, {
+        targetNumber, critMax, difficulty, successCount, complicationCount, passed,
+      });
+
+      finishRoll(roll.rollId, overrides);
+      ccRememberRoll(attributes, {
+        label: skillLabel,
+        card: `${focusLabel ? `{{focus=${focusLabel}}} ` : ''}{{pool=${ccPoolName(attributes)}}}`,
+        dice, targetNumber, critMax, autoSuccesses, difficulty, complicationRange,
+        adversary: ccIsAdversary(attributes), diceCost: ccBonusDiceCost(bonusDiceCount),
+        passed, generated: bonusMomentum, complications: complicationCount,
+        outcomes: {pass: ccNoOutcome, fail: ccNoOutcome},
+      });
+      return passed;
+    } catch (err) {
+      ccFinishRollError(roll.rollId, err);
+      return false;
+    }
+  };
+
+  // Sheet-open recalculation: k-scaffold runs 'opener' functions on every
+  // open, unlike change-triggered calculations. It recomputes the derived
+  // fields (calcBaseArmour, calcCourage, calcTotalArmor, calcStressMaxBase,
+  // calcStressMax), so characters imported by the API script or
+  // edited outside the sheet are reconciled, refreshes the hidden markers,
+  // matches free-text identity values to their dropdowns, and backfills empty
+  // Talent keywords and requirements from ccTalentProfiles. Those are declared later in the
+  // script, which is fine: this body only runs on sheet open.
+  const ccRecomputeOnOpen = ({attributes, sections}) => {
+    // Map the old Cannon Fodder / NPC types to the NPC tiers.
+    const legacyTypes = {cannon_fodder: 'trooper', npc: 'nemesis'};
+    if (legacyTypes[attributes.character_type]) {
+      attributes.character_type = legacyTypes[attributes.character_type];
+    }
+    // The Player/NPC switch, for sheets from before it and imported NPCs.
+    attributes.npc_sheet = calcNpcSheet({attributes});
+
+    attributes.base_armour = calcBaseArmour({attributes});
+    attributes.total_armor = calcTotalArmor({attributes});
+    attributes.courage = calcCourage({attributes});
+    attributes.stress_max_base = calcStressMaxBase({attributes});
+    attributes.stress_max = calcStressMax({attributes});
+    // Also refresh the track markers, which don't re-run when imported values
+    // are already correct.
+    attributes.stress_max_marker = attributes.stress_max;
+    attributes.fatigue_max_marker = attributes.stress_max_base;
+    attributes.injury_limit = calcInjuryLimit({attributes});
+    attributes.injury_limit_marker = attributes.injury_limit;
+    // An NPC from before the Morale track starts it at its stat block Morale.
+    if (ccIsNpc(attributes) && !Number(attributes.morale) && Number(attributes.npc_morale) > 0) {
+      ccNpcMoraleToTrack({attributes});
+    }
+    attributes.morale_extra_marker = calcMoraleExtra({attributes});
+    attributes.mental_resistance = calcMentalResistance({attributes});
+    attributes.spells_type_marker = calcSpellsTypeMarker({attributes});
+    attributes.tradition_marker = calcTraditionMarker({attributes});
+    attributes.power_rating = calcPowerRating({attributes});
+    ccNormalizeIdentity(attributes);
+    // A Focus checkbox is ticked by "on"; older imports wrote 1.
+    Object.values(k.cascades).forEach(({name}) => {
+      if (/_focus_.+_known$/.test(name) && String(attributes[name]) === '1') { attributes[name] = 'on'; }
+    });
+    ccUpdateTalentFilter({attributes, sections});
+
+    (sections.repeating_talent || []).forEach((rowId) => {
+      const prefix = `repeating_talent_${rowId}_`;
+      const profile = ccTalentProfiles[attributes[`${prefix}name`]];
+      // Only fill rows with no Keywords yet.
+      if (!profile || attributes[`${prefix}keywords`]) { return; }
+      ccTalentRowFields.forEach((field) => {
+        attributes[`${prefix}${field}`] = profile[field];
+      });
+    });
+  };
+  k.registerFuncs({ccRecomputeOnOpen}, {type: ['opener']});
+
+  // Rename weapons whose standard name changed, and backfill the details of
+  // spells and rituals and the X of special rules imported by name. Never
+  // overwrites a filled-in value.
+  const ccBackfillNamedRows = ({attributes, sections}) => {
+    // Weapons renamed after release ("Sword, Gladius" -> "Gladius").
+    const renamedWeapons = {'Sword, Falx': 'Falx', 'Sword, Gladius': 'Gladius', 'Sword, Long': 'Longsword', 'Sword, Long, Spatha': 'Spatha', 'Unarmed Strike': 'Unarmed'};
+    (sections.repeating_weapon || []).forEach((rowId) => {
+      const key = `repeating_weapon_${rowId}_name`;
+      if (renamedWeapons[attributes[key]]) { attributes[key] = renamedWeapons[attributes[key]]; }
+    });
+
+    (sections.repeating_spell || []).forEach((rowId) => {
+      const prefix = `repeating_spell_${rowId}_`;
+      // From the spell's own spellbook, whatever the character's tradition.
+      const name = attributes[`${prefix}name`];
+      const tradition = ccSpellTradition(name);
+      const profile = tradition ? ccSpellbooks[tradition][name] : null;
+      if (profile && !attributes[`${prefix}skill`]) {
+        Object.keys(profile).forEach((field) => {
+          attributes[`${prefix}${field}`] = profile[field];
+        });
+      }
+      // Spells filled before Damage & Effects existed.
+      if (profile && profile.damage_effects && !attributes[`${prefix}damage_effects`]) {
+        attributes[`${prefix}damage_effects`] = profile.damage_effects;
+      }
+      ccSetSpellAttackMarker(attributes, prefix);
+      ccSetSpellTraditionNote(attributes, prefix);
+    });
+    // Rituals given by name only (the Companion's !ccspell add, imports).
+    (sections.repeating_ritual || []).forEach((rowId) => {
+      const prefix = `repeating_ritual_${rowId}_`;
+      const profile = ccRitualProfile(attributes[`${prefix}name`]);
+      if (profile && !attributes[`${prefix}skill`]) { ccFillRitual(attributes, prefix, profile); }
+    });
+    (sections.repeating_specialrule || []).forEach((rowId) => {
+      const prefix = `repeating_specialrule_${rowId}_`;
+      const name = attributes[`${prefix}name`];
+      const key = ccFindSpecialRule(name);
+      if (!key) { return; }
+      const trailing = String(name || '').match(/(\d+)\s*$/);
+      if (trailing && !attributes[`${prefix}x`]) {
+        attributes[`${prefix}x`] = Number(trailing[1]);
+      }
+    });
+  };
+  k.registerFuncs({ccBackfillNamedRows}, {type: ['opener']});
