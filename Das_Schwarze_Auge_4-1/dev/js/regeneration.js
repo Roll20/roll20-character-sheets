@@ -1155,6 +1155,20 @@ on(
 		debugLog(caller, "eventInfo", eventInfo, "values", values);
 		let attrsToChange = {};
 
+		// Check duration
+		const durationAttr = "reg_sleep_duration";
+		const defaultDuration = getDefaultValue(durationAttr);
+		let duration = defaultDuration;
+
+		/// Sanity check
+		if (DSAsane(values[durationAttr], "1 to 99 int"))
+		{
+			duration = parseInt(values[durationAttr]);
+		} else {
+			attrsToChange[durationAttr] = defaultDuration;
+			debugLog(caller, `Sleep duration invalid, default value (${defaultDuration}) used.`);
+		}
+
 		// Combined effect of having astral energy and karma energy
 		let rapture = parseInt(values["Entrueckung"]);
 		let AEKERoll = [ "{{aert=[[0]]}}" ];
@@ -1172,7 +1186,7 @@ on(
 			values["gm_roll_opt"],
 			"&{template:reg-sleep}",
 			`{{charactername=${values["character_name"]}}}`,
-			`{{duration=[[${values["reg_sleep_duration"]}]]}}`,
+			`{{duration=[[${duration}]]}}`,
 			`{{le=[[${values["LE"]}]]}}`,
 			`{{au=[[${values["AU"]}]]}}`,
 			`{{xh=[[${values["erschoepfung"]}]]}}`,
