@@ -1854,7 +1854,6 @@ on('clicked:reg_sleep-action', async (info) => {
 		{
 			// Calculations
 			AUNew = DSAround(sleepDisorderAULimit * AUMax);
-			AUChanged = 1;
 		} else if (
 			(
 				(resultsOnly["aurequired"] === 1)
@@ -1866,8 +1865,18 @@ on('clicked:reg_sleep-action', async (info) => {
 		)
 		{
 			AUNew = AU;
+		}
+
+		/// Always show the non-maximum AU, even if it did not change due to the second bad night in a row
+		if (
+			(AUNew !== AU)
+			||
+			(Object.hasOwn(resultsOnly, "sleepdisordercase"))
+		)
+		{
 			AUChanged = 1;
 		}
+
 		/// Finish
 		if (AUChanged === 1)
 		{
