@@ -1156,6 +1156,9 @@ on(
 		let attrsToChange = {};
 
 		// Check duration
+		const sleepDisorderTrigger = values["reg_sleep_sleep_disorder_trigger"];
+		/// Sleep disorder can reduce the real sleep duration; use minimum of 2 h to get at least 1 h of sleep in all cases
+		const durationMinSleepDisorder = 2;
 		const durationAttr = "reg_sleep_duration";
 		const defaultDuration = getDefaultValue(durationAttr);
 		let duration = defaultDuration;
@@ -1167,6 +1170,18 @@ on(
 		} else {
 			attrsToChange[durationAttr] = defaultDuration;
 			debugLog(caller, `Sleep duration invalid, default value (${defaultDuration}) used.`);
+		}
+
+		// Sleep disorder, shifted minimum
+		if (
+			duration <= durationMinSleepDisorder
+			&&
+			!(sleepDisorderTrigger === "1d0")
+		)
+		{
+			duration = durationMinSleepDisorder;
+			attrsToChange[durationAttr] = durationMinSleepDisorder;
+			debugLog(caller, `Sleep duration too short for sleep disorder, set to minimum for sleep disorder (${durationMinSleepDisorder}).`);
 		}
 
 		// Combined effect of having astral energy and karma energy
