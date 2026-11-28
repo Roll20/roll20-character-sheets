@@ -851,7 +851,7 @@ on(
 					}
 
 					//// Handle 0 TaP*: It is a success, but counts the same as 1.
-					//// Also considers criticial successes with negative TaW.
+					//// Also considers critical successes with negative TaW.
 					if (TaPstarEffective <= 0)
 					{
 						TaPstarEffective = successfulCheckMinEffectiveTaPstar;

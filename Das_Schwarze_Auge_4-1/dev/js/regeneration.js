@@ -454,7 +454,7 @@ on(
 		const sourceType = eventInfo.sourceType;
 		/*
 		Sleep Disorder I has a 25% chance (4 on 1d4) to strike, Sleep Disorder II a 50% chance (2 on 1d2).
-		Effect is is the same in both cases.
+		The effect is the same in both cases.
 		*/
 		let sleepDisorder = { "trigger": "1d0", "effect": "1d6 - 1" };
 
