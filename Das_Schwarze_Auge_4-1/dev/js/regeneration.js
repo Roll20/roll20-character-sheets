@@ -1285,7 +1285,10 @@ on(
 			`{{spoilt=[[${values["nachteil_verwoehnt"]}]]}}`,
 			`{{spoiltsatisfied=[[${values["reg_sleep_spoilt_satisfied"]}]]}}`,
 		];
-		const nonerequiredRoll = [
+		const someRequiredRoll = [
+			"{{nonerequired=[[0]]}}"
+		];
+		const noneRequiredRoll = [
 			"{{nonerequired=[[1]]}}"
 		];
 
@@ -1484,7 +1487,9 @@ on(
 		{
 			roll = [];
 			roll = roll.concat(rollHead);
-			roll = roll.concat(nonerequiredRoll);
+			roll = roll.concat(noneRequiredRoll);
+		} else {
+			roll.concat(someRequiredRoll);
 		}
 
 		// Finishing
