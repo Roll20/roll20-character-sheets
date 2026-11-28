@@ -224,6 +224,7 @@ function DSAsane (value, type) {
 			}
 			break;
 		case "non-zero stat":
+		case "1 to 99 int":
 			// GS, WS
 			// Must be number or parseInt()-able number
 			// Must be integer in range [1, 99]
