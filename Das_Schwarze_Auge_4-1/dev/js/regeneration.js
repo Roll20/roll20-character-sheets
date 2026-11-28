@@ -1581,32 +1581,29 @@ on('clicked:reg_sleep-action', async (info) => {
 
 			switch(level)
 			{
+				default:
 				case 0:
 					triggered = -1;
+					break;
+				case 1:
+					triggered = (result === 4 ? 1 : 0);
+					break;
+				case 2:
+					triggered = (result === 2 ? 1 : 2);
+					break;
+			}
+
+			switch(triggered)
+			{
+				default:
+				case -1:
+				case 0:
 					sleepDisorderAULimit = sleepDisorderAULimitInactive;
 					break;
 				case 1:
-					if (result === 4)
-					{
-						triggered = 1;
-						sleepDisorderAULimit = sleepDisorderAULimitActive;
-					} else {
-						triggered = 0;
-						sleepDisorderAULimit = sleepDisorderAULimitInactive;
-					}
-					break;
 				case 2:
-					if (result === 2)
-					{
-						triggered = 1;
-						sleepDisorderAULimit = sleepDisorderAULimitActive;
-					} else {
-						triggered = 2;
-					}
+					sleepDisorderAULimit = sleepDisorderAULimitActive;
 					break;
-				default:
-					triggered = -1;
-					sleepDisorderAULimit = sleepDisorderAULimitInactive;
 			}
 
 			sleepDisorder["level"] = level;
