@@ -2181,7 +2181,8 @@ const setCurrentEncumbranceFlag = async (override) => {
       // clog('===== Carrying Capacity is Encumbered =====');
     }
   }
-  await setAttrsAsync(output, {silent: true});
+  // await setAttrsAsync(output, {silent: true});
+  await setAttrsAsync(output);
   await setCurrentMovement();
   // clog('setCurrentEncumbranceFlag - Current Encumbrance flag has been re-calculated');
 };
