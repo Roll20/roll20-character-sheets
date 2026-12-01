@@ -2566,10 +2566,6 @@ const updateSheet = function(){
 };
 kFuncs.updateSheet = updateSheet;
 
-const initialSetup = function(attributes,sections){
-  debug('Initial sheet setup');
-};
-
 /**
  * This is the default listener function for attributes that the K-Scaffold uses. It utilizes the `triggerFuncs`, `listenerFunc`, `calculation`, and `affects` properties of the K-scaffold trigger object (see the Pug section of the scaffold for more details).
  * @memberof Sheetworkers
@@ -3035,90 +3031,7 @@ registerFuncs({ kTabOnOpen },{type:['opener']});
   const actionAttributes = ["agility_action","athletics_action","heavy_weaponry_action","light_weaponry_action","stealth_action","thievery_action","repeating_physical-skills_$X_action","crafting_action","deduction_action","discipline_action","intimidation_action","lore_action","medicine_action","repeating_cognitive-skills_$X_action","deception_action","insight_action","leadership_action","perception_action","persuasion_action","survival_action","repeating_spiritual-skills_$X_action","repeating_weapons_$X_action","repeating_weapons_$X_damage_action","repeating_weapons_$X_graze_action","repeating_talents_$X_action","repeating_actions_$X_action","repeating_actions_$X_graze_action","repeating_actions_$X_hit_action"];const itemCategories = ["Wizard Spells","Cleric Spells"];const specialCategories = {"Wizard":"Wizard Spells","wizard":"Wizard Spells","Cleric":"Cleric Spells","cleric":"cleric Spells"};const maxAttr = [];const sectionLookup = {"Wizard":"spells","wizard":"spells","Cleric":"spells","cleric":"spells"};const skills = {"agility":"speed","athletics":"strength","heavy weaponry":"strength","light weaponry":"speed","stealth":"speed","thievery":"speed","crafting":"intellect","deduction":"intellect","discipline":"willpower","intimidation":"willpower","lore":"intellect","medicine":"intellect","deception":"presence","insight":"awareness","leadership":"presence","perception":"awareness","persuasion":"presence","survival":"awareness"};const skillsByCategory = {"physical":["agility","athletics","heavy weaponry","light weaponry","stealth","thievery"],"cognitive":["crafting","deduction","discipline","intimidation","lore","medicine"],"spiritual":["deception","insight","leadership","perception","persuasion","survival"]};const attributeAbbreviations = {"strength":"str","speed":"spd","intellect":"int","willpower":"wil","awareness":"awa","presence":"pre"};const attributesByCategory = {"physical":["strength","speed"],"cognitive":["intellect","willpower"],"spiritual":["awareness","presence"]};k.defaultRollStart = '@{template_start}';
 k.version = 1.06;
 
-// old attribute setup for update handling
-  // v1.02
-  k.repeatingSectionDetails.push(
-    {section:'repeating_mental-skills',fields:["mod","action","name","attribute","rank"]},
-    {section:'repeating_traits',fields:["collapse","name","description"]}
-  );
-  Object.assign(k.cascades,{
-    "attr_heavy_weapons":{"name":"heavy_weapons","type":"number","triggeredFuncs":[],"affects":["repeating_weapons_$x_mod"],"addFuncs":[],"listener":"change:heavy_weapons","listenerFunc":"accessSheet","defaultValue":0,"calculation":"calcSkillMod","initialFunc":"","formula":""},
-    "attr_heavy_weapons_rank":{"name":"heavy_weapons_rank","type":"hidden","triggeredFuncs":[],"affects":["heavy_weapons","heavy weapons"],"addFuncs":[],"listener":"change:heavy_weapons_rank","listenerFunc":"accessSheet","defaultValue":0,"calculation":"","initialFunc":"","formula":""},
-    "attr_light_weapons":{"name":"light_weapons","type":"number","triggeredFuncs":[],"affects":["repeating_weapons_$x_mod"],"addFuncs":[],"listener":"change:light_weapons","listenerFunc":"accessSheet","defaultValue":0,"calculation":"calcSkillMod","initialFunc":"","formula":""},
-    "attr_light_weapons_rank":{"name":"light_weapons_rank","type":"hidden","triggeredFuncs":[],"affects":["light_weapons","light weapons"],"addFuncs":[],"listener":"change:light_weapons_rank","listenerFunc":"accessSheet","defaultValue":0,"calculation":"","initialFunc":"","formula":""},
-    attr_mental_defense:{"name":"mental_defense","type":"number","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:mental_defense","listenerFunc":"accessSheet","defaultValue":0,"calculation":"calcDefense","initialFunc":"","formula":""},
-    "attr_repeating_mental-skills_$x_mod":{"name":"repeating_mental-skills_$x_mod","type":"number","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_mental-skills:mod","listenerFunc":"accessSheet","defaultValue":0,"calculation":"calcSkillMod","initialFunc":"","formula":""},"act_repeating_mental-skills_$x_action":{"name":"repeating_mental-skills_$x_action","type":"action","triggeredFuncs":["rollSkill"],"affects":[],"addFuncs":[],"listener":"clicked:repeating_mental-skills:action","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_mental-skills_$x_action":{"name":"repeating_mental-skills_$x_action","type":"hidden","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_mental-skills:action","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_mental-skills_$x_name":{"name":"repeating_mental-skills_$x_name","type":"text","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_mental-skills:name","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_mental-skills_$x_attribute":{"name":"repeating_mental-skills_$x_attribute","type":"select","triggeredFuncs":[],"affects":["repeating_mental-skills_$x_mod","repeating_mental-skills_$X_mod"],"addFuncs":[],"listener":"change:repeating_mental-skills:attribute","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_mental-skills_$x_rank":{"name":"repeating_mental-skills_$x_rank","type":"hidden","triggeredFuncs":[],"affects":["repeating_mental-skills_$x_mod","repeating_mental-skills_$X_mod"],"addFuncs":[],"listener":"change:repeating_mental-skills:rank","listenerFunc":"accessSheet","defaultValue":0,"calculation":"","initialFunc":"","formula":""},"attr_deception":{"name":"deception","type":"number","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:deception","listenerFunc":"accessSheet","defaultValue":0,"calculation":"calcSkillMod","initialFunc":"","formula":""},
-    "attr_repeating_traits_$x_name":{"name":"repeating_traits_$x_name","type":"text","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_traits:name","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_traits_$x_collapse":{"name":"repeating_traits_$x_collapse","type":"checkbox","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_traits:collapse","listenerFunc":"accessSheet","defaultValue":0,"calculation":"","initialFunc":"","formula":""},
-    "attr_repeating_traits_$x_description":{"name":"repeating_traits_$x_description","type":"span","triggeredFuncs":[],"affects":[],"addFuncs":[],"listener":"change:repeating_traits:description","listenerFunc":"accessSheet","defaultValue":"","calculation":"","initialFunc":"","formula":""}
-  });
-
-  /**
- * 
- * @param {object} trigger - The trigger that caused the function to be called
- * @param {object} attributes - The attribute values of the character
- * @param {object[]} sections - All the repeating section IDs
- * @param {object} casc - Expanded cascade object
- */
-const update1x01 = function({trigger,attributes,sections,casc}){
-  attributes.lifting_capacity = calcLift({attributes,sections});
-  attributes.senses = calcSenses({attributes,sections});
-};
-k.registerFuncs({'1.01':update1x01},{type:['updater']});/**
- * 
- * @param {object} trigger - The trigger that caused the function to be called
- * @param {object} attributes - The attribute values of the character
- * @param {object[]} sections - All the repeating section IDs
- * @param {object} casc - Expanded cascade object
- */
-const update1x03 = function({trigger,attributes,sections,casc}){
-  const sectionFields = ["mod","action","name","attribute","rank"];
-  sections['repeating_mental-skills'].forEach(id => {
-    const row = k.generateRowID('repeating_cognitive-skills',sections);
-    sectionFields.forEach(attr => attributes[`${row}_${attr}`] = attributes[`repeating_mental-skills_${id}_${attr}`]);
-    k.removeRepeatingRow(`repeating_mental-skills_${id}`,attributes,sections);
-  });
-  const traitDetails = k.repeatingSectionDetails.find(obj => obj.section === 'repeating_traits');
-  sections['repeating_traits'].forEach(id => {
-    const traitRow = `repeating_traits_${id}`;
-    const featureRow = k.generateRowID('repeating_features',sections);
-    traitDetails.fields.forEach(field => {
-      attributes[`${featureRow}_${field}`] = attributes[`${traitRow}_${field}`];
-    });
-    k.removeRepeatingRow(traitRow,attributes,sections);
-  });
-  attributes.cognitive_defense = calcDefense({trigger:{name:'cognitive_defense'},attributes,sections,casc});
-  ['heavy','light'].forEach(w => {
-    attributes[`${w}_weaponry`] = attributes[`${w}_weapons`];
-    attributes[`${w}_weaponry_rank`] = attributes[`${w}_weapons_rank`]
-  });
-  attributes.heavy_weaponry = attributes.heavy_weapons;
-  attributes.light_weaponry = attributes.light_weapons;
-  ['repeating_weapons','repeating_actions'].forEach(section => {
-    sections[section].forEach(id => {
-      const row = `${section}_${id}`;
-      if(/melee|(?:^|\s)5(?:$|\s+|\s*ft)/i.test(attributes[`${row}_range`])){
-        attributes[`${row}_range_keyword`] = 'reach';
-      }
-    });
-  });
-};
-k.registerFuncs({'1.03':update1x03},{type:['updater']});/**
- * 
- * @param {object} trigger - The trigger that caused the function to be called
- * @param {object} attributes - The attribute values of the character
- * @param {object[]} sections - All the repeating section IDs
- * @param {object} casc - Expanded cascade object
- */
-const update1x04 = function({trigger,attributes,sections,casc}){
-  attributes.senses = calcSenses({attributes,sections});
-  attributes.lifting_capacity = calcLift({attributes,sections});
-};
-k.registerFuncs({'1.04':update1x04},{type:['updater']});/**
+/**
  * 
  * @param {object} trigger - The trigger that caused the function to be called
  * @param {object} attributes - The attribute values of the character
@@ -3142,14 +3055,6 @@ k.registerFuncs({'1.05':update1x05},{type:['updater']});
       attributes.roll_toggle :
       attributes.roll_mode;
   }
-}/**
- * Takes roll info and a section string to determine what information needs to be sent to the templates damage roll button.
- * @param {object} computeObj - the object storing compute changes to the roll. Mutated in place
- * @param {object} roll - The roll object received from k.startRoll
- * @param {string} [row = ''] - what repeating row is being worked on if any
- */
-const assembleDamageInfo = (computeObj,roll,row = '') => {
-  
 };const createRollObj = async (attributes,rollObj = {}) => {
   if(/\?\{/.test(attributes.plot_mode)){
     const prompt = k.capitalize(k.getTranslationByKey('plot prompt'));
