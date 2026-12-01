@@ -2112,6 +2112,7 @@ const setCurrentEncumbranceFlag = async (override) => {
     'current_encumbrance',
   ]);
   const output = {};
+  const recalc = 0;
   const autocalc_movement_flag = int(v.autocalc_movement_flag);
   const normal_load_adjusted = int(v.normal_load_adjusted);
   const heavy_load = int(v.heavy_load);
@@ -2181,9 +2182,10 @@ const setCurrentEncumbranceFlag = async (override) => {
       // clog('===== Carrying Capacity is Encumbered =====');
     }
   }
-  // await setAttrsAsync(output, {silent: true});
-  await setAttrsAsync(output);
+  await setAttrsAsync(output, {silent: true});
+  // await setAttrsAsync(output);
   await setCurrentMovement();
+  await calcAC(recalc);
   // clog('setCurrentEncumbranceFlag - Current Encumbrance flag has been re-calculated');
 };
 
@@ -2250,6 +2252,7 @@ on('sheet:opened change:movement change:current_encumbrance change:current_encum
 
 on('change:current_encumbrance', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
+  const recalc = 0;
   if (eventInfo.sourceType === 'player') {
     // clog(`Encumbrance Set Manually: executing setCurrentEncumbranceFlag`);
     const override = 1;
@@ -2257,6 +2260,7 @@ on('change:current_encumbrance', async (eventInfo) => {
   } else {
     // clog(`Encumbrance Set by sheetworker`);
   }
+  await calcAC(recalc);
 });
 
 // Bulk Calcs
