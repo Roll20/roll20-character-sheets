@@ -53,6 +53,9 @@
   --lm-fontColor:#0f0f0f;
   --dm-fontColor:var(--dark-primarytext);
   --fontColor:var(--lm-fontColor);
+  --lm-buffActiveColor:#1c7a33;
+  --dm-buffActiveColor:#63d97f;
+  --buffActiveColor:var(--lm-buffActiveColor);
   --lm-disabledColor:var(--lm-unselectedColor1);
   --dm-disabledColor:var(--dm-unselectedColor1);
   --disabledColor:var(--lm-disabledColor);
@@ -1765,6 +1768,9 @@ body {
   --lm-fontColor:#0f0f0f;
   --dm-fontColor:var(--dark-primarytext);
   --fontColor:var(--lm-fontColor);
+  --lm-buffActiveColor:#1c7a33;
+  --dm-buffActiveColor:#63d97f;
+  --buffActiveColor:var(--lm-buffActiveColor);
   --lm-disabledColor:var(--lm-unselectedColor1);
   --dm-disabledColor:var(--dm-unselectedColor1);
   --disabledColor:var(--lm-disabledColor);
@@ -2628,6 +2634,15 @@ body .ui-dialog .tab-content .charsheet .collapse-container > .collapse:hover {
 body .ui-dialog .tab-content .charsheet .repcontainer.editmode .collapse {
   display: none;
 }
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer.editmode .repitem > .collapse {
+  display: grid !important;
+  width: var(--checkboxWidth) !important;
+  min-width: var(--checkboxWidth) !important;
+  height: var(--checkboxHeight) !important;
+  min-height: var(--checkboxHeight) !important;
+  opacity: 1 !important;
+  z-index: 600 !important;
+}
 body .ui-dialog .tab-content .charsheet .fill-left {
   display: var(--fillLeftDisplay);
   align-self: var(--fillLeftAlignment);
@@ -2982,6 +2997,19 @@ body .ui-dialog .tab-content .charsheet .attribute-container {
   width: 100px;
   aspect-ratio: 1/1;
   padding: var(--half-gap);
+  position: relative;
+}
+body .ui-dialog .tab-content .charsheet .attributes-section .resource-pool {
+  position: relative;
+}
+body .ui-dialog .tab-content .charsheet .buff-delta {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1;
+  pointer-events: none;
 }
 body .ui-dialog .tab-content .charsheet .attribute-container label {
   width: 100%;
@@ -3535,6 +3563,135 @@ body .ui-dialog .tab-content .charsheet .expertise-name,
 body .ui-dialog .tab-content .charsheet .talent-name {
   flex: 1;
 }
+body .ui-dialog .tab-content .charsheet header .char-info .header-buffs {
+  grid-column: 1/-1;
+  align-self: start;
+  background-color: var(--backColor);
+  color: var(--fontColor);
+  padding: var(--tiny-gap) var(--half-gap);
+  font-size: var(--size6);
+}
+body .ui-dialog .tab-content .charsheet header .char-info .header-buffs h3 {
+  margin: 0;
+  color: inherit;
+  text-align: center;
+  font-size: var(--size6);
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-view,
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-name,
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-mods {
+  font-size: var(--size6);
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tiny-gap) var(--half-gap);
+  min-height: 1.4em;
+  padding-right: calc(var(--checkboxWidth) + var(--tiny-gap));
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem {
+  position: relative;
+  min-width: 0;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer:not(.editmode) .repitem:has(> .collapse:checked) {
+  flex: 0 0 auto;
+  padding-right: calc(var(--checkboxWidth) + var(--half-gap));
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem:has(> .collapse:not(:checked)),
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer.editmode .repitem {
+  flex: 1 1 100%;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer.editmode .repitem {
+  padding-right: calc(var(--checkboxWidth) + var(--tiny-gap));
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-view {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem > .collapse {
+  display: grid !important;
+  right: 0;
+  top: 1px;
+  z-index: 600;
+  width: var(--checkboxWidth) !important;
+  min-width: var(--checkboxWidth) !important;
+  height: var(--checkboxHeight) !important;
+  min-height: var(--checkboxHeight) !important;
+  border: 0 solid transparent !important;
+  border-radius: 0;
+  background-color: transparent !important;
+  color: var(--collapseExpandedColor) !important;
+  opacity: 0;
+  transition: opacity 0.15s ease-in;
+  cursor: pointer;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem:hover > .collapse,
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem > .collapse:hover,
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem > .collapse:focus {
+  opacity: 1;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem > .collapse:checked {
+  color: var(--collapseCollapsedColor) !important;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer:not(.editmode) .repitem > .collapse:checked ~ .buff-row.expanded,
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer:not(.editmode) .repitem > .collapse:not(:checked) ~ .buff-view.collapsed {
+  display: none !important;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repitem > .collapse:not(:checked) ~ .buff-row.expanded {
+  display: flex !important;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer.editmode .repitem > .buff-row.expanded {
+  display: flex !important;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .repcontainer.editmode .repitem > .buff-view.collapsed {
+  display: none !important;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-view .buff-state {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-view .buff-name-text {
+  white-space: nowrap;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .buff-view .buff-state:checked + .buff-name-text {
+  color: var(--buffActiveColor);
+  font-weight: bold;
+}
+body .ui-dialog .tab-content .charsheet .header-buffs .condition-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tiny-gap) var(--half-gap);
+  margin-bottom: var(--tiny-gap);
+}
+body .ui-dialog .tab-content .charsheet .buff-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tiny-gap);
+  width: 100%;
+}
+body .ui-dialog .tab-content .charsheet .buff-row .buff-active {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+body .ui-dialog .tab-content .charsheet .buff-row .buff-name {
+  flex: 0 1 35%;
+  min-width: 0;
+}
+body .ui-dialog .tab-content .charsheet .buff-row .buff-mods {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+body .ui-dialog .tab-content .charsheet .buff-mods {
+  display: block;
+  width: auto;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  resize: vertical;
+}
 body .ui-dialog .tab-content .charsheet .armor-view,
 body .ui-dialog .tab-content .charsheet .armor-edit,
 body .ui-dialog .tab-content .charsheet .weapon-edit,
@@ -3791,6 +3948,7 @@ body.sheet-darkmode {
   --checkedBackColor:var(--dm-checkedBackColor);
   --borderColor:var(--dm-borderColor);
   --fontColor:var(--dm-fontColor);
+  --buffActiveColor:var(--dm-buffActiveColor);
   --disabledColor:var(--dm-disabledColor);
   --checkboxBorderColor: var(--borderColor);
   --fillLeftSelectedColor: var(--borderColor);
