@@ -6891,6 +6891,7 @@ class ThiefSkillsDexAdjustmentTable {
   constructor() {
     // pickPockets, openLocks, findRemoveTraps, moveSilently, hideInShadows
     this.dexterity_dict = {
+      8: new ThiefSkillsDexEntry(-15, -10, -10, -20, -10),
       9: new ThiefSkillsDexEntry(-15, -10, -10, -20, -10),
       10: new ThiefSkillsDexEntry(-10, -5, -10, -15, -5),
       11: new ThiefSkillsDexEntry(-5, 0, -5, -10, 0),
@@ -6911,7 +6912,7 @@ class ThiefSkillsDexAdjustmentTable {
     };
   }
   getEntry(str_value) {
-    return this.dexterity_dict[getValidVariable(str_value, 'dexterity', 9, 25)];
+    return this.dexterity_dict[getValidVariable(str_value, 'dexterity', 8, 25)];
   }
 }
 
