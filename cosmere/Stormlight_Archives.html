@@ -3791,12 +3791,87 @@ const processSpecialCategories = (data,attributes,sections,casc) => {
   
   
   /**
+   * targets recognised by a buff modifier segment
+   * @var {RegExp}
+   */
+  const buffTargetRx = /\b(?:strength|speed|intellect|willpower|awareness|presence|str|spd|int|wil|awa|pre)\b|health|hp|focus|investiture|senses?|movement|lifting|lift/;
+  /**
+   * maps an attribute word to the delta key it alters
+   * @var {object}
+   */
+  const buffAttributeKeys = {
+    strength:'strength',
+    str:'strength',
+    speed:'speed',
+    spd:'speed',
+    intellect:'intellect',
+    int:'intellect',
+    willpower:'willpower',
+    wil:'willpower',
+    awareness:'awareness',
+    awa:'awareness',
+    presence:'presence',
+    pre:'presence'
+  };
+  /**
+   * matches the attribute word inside a buff modifier segment
+   * @var {RegExp}
+   */
+  const buffAttributeRx = /\b(strength|speed|intellect|willpower|awareness|presence|str|spd|int|wil|awa|pre)\b/;
+  /**
+   * matches a signed number inside a buff modifier segment
+   * @var {RegExp}
+   */
+  const buffNumberRx = /[+-]?\d+(?:[.,]\d+)?/g;
+  /**
+   * detects the division operator in front of a buff modifier number
+   * @var {RegExp}
+   */
+  const buffDivRx = /\/\s*$/;
+  /**
+   * detects the assignment operator in front of a buff modifier number
+   * @var {RegExp}
+   */
+  const buffSetRx = /(?:=|:|\bto)\s*$/;
+
+  /**
+   * key of the buff state that produced `buffCacheValue`
+   * @var {string|null}
+   */
+  let buffCacheKey = null;
+  /**
+   * last parsed buff result, reused while the buff state is unchanged
+   * @var {object|null}
+   */
+  let buffCacheValue = null;
+
+  /**
+   * builds a key that changes whenever the buff result could change
+   * @param {object} attributes - The attribute values of the character
+   * @param {object[]} sections - All the repeating section IDs
+   * @returns {string} - The key
+   */
+  const buffStateKey = function(attributes,sections){
+    const ids = (sections && sections.repeating_buffs) || [];
+    let key = `${+attributes.condition_focused || 0}${+attributes.condition_prone || 0}${+attributes.condition_restrained || 0}${+attributes.condition_slowed || 0}`;
+    for(let i = 0;i < ids.length;i += 1){
+      const row = `repeating_buffs_${ids[i]}`;
+      key += `|${ids[i]}:${+attributes[`${row}_active`] || 0}:${attributes[`${row}_mods`] || ''}`;
+    }
+    return key;
+  };
+
+  /**
    * sums the modifiers of all active buff and debuff rows
    * @param {object} attributes - The attribute values of the character
    * @param {object[]} sections - All the repeating section IDs
    * @returns {object} - The deltas for movement, lifting_capacity and senses and the special movement and focus cost modifiers
    */
   const parseBuffs = function(attributes,sections){
+    const cacheKey = buffStateKey(attributes,sections);
+    if(cacheKey === buffCacheKey){
+      return buffCacheValue;
+    }
     const deltas = {
       movement:0,
       lifting_capacity:0,
@@ -3829,31 +3904,17 @@ const processSpecialCategories = (data,attributes,sections,casc) => {
       specials.movement_div *= 2;
     }
     if(!sections){
-      return {deltas,specials};
+      buffCacheKey = cacheKey;
+      buffCacheValue = {deltas,specials};
+      return buffCacheValue;
     }
-    const targets = /\b(?:strength|speed|intellect|willpower|awareness|presence|str|spd|int|wil|awa|pre)\b|health|hp|focus|investiture|senses?|movement|lifting|lift/;
-    const attributeKeys = {
-      strength:'strength',
-      str:'strength',
-      speed:'speed',
-      spd:'speed',
-      intellect:'intellect',
-      int:'intellect',
-      willpower:'willpower',
-      wil:'willpower',
-      awareness:'awareness',
-      awa:'awareness',
-      presence:'presence',
-      pre:'presence'
-    };
-    const attributeRx = /\b(strength|speed|intellect|willpower|awareness|presence|str|spd|int|wil|awa|pre)\b/;
     const applyMod = function(amount,context,operator){
       if(!context){
         return;
       }
-      const attribute = context.match(attributeRx);
+      const attribute = context.match(buffAttributeRx);
       if(attribute){
-        deltas[attributeKeys[attribute[1]]] += amount;
+        deltas[buffAttributeKeys[attribute[1]]] += amount;
       }else if(/\bfocus\s+costs?\b/.test(context)){
         specials.focus_cost += amount;
       }else if(/\bhealth\b|\bhp\b/.test(context)){
@@ -3886,30 +3947,32 @@ const processSpecialCategories = (data,attributes,sections,casc) => {
         if(!text){
           return;
         }
-        const numberRx = /[+-]?\d+(?:[.,]\d+)?/g;
         const numbers = [];
-        let match = numberRx.exec(text);
+        buffNumberRx.lastIndex = 0;
+        let match = buffNumberRx.exec(text);
         while(match){
           numbers.push({
             value: +match[0].replace(',','.'),
             start: match.index,
             end: match.index + match[0].length
           });
-          match = numberRx.exec(text);
+          match = buffNumberRx.exec(text);
         }
         numbers.forEach((entry,index) => {
           const tail = text.slice(entry.end,index + 1 < numbers.length ? numbers[index + 1].start : text.length);
           const head = text.slice(0,entry.start);
-          const operator = /\/\s*$/.test(head) ?
+          const operator = buffDivRx.test(head) ?
             'div' :
-            /(?:=|:|\bto)\s*$/.test(head) ?
+            buffSetRx.test(head) ?
               'set' :
               'add';
-          applyMod(entry.value,targets.test(tail) ? tail : head,operator);
+          applyMod(entry.value,buffTargetRx.test(tail) ? tail : head,operator);
         });
       });
     });
-    return {deltas,specials};
+    buffCacheKey = cacheKey;
+    buffCacheValue = {deltas,specials};
+    return buffCacheValue;
   };
   k.registerFuncs({parseBuffs});
   
