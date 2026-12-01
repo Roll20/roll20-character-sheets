@@ -1943,7 +1943,7 @@ versionator = async (current_version, final_version) => {
 };
 
 on('sheet:opened', async () => {
-  const final_version = 1.75; // must be >= last update versionator()
+  const final_version = 1.741; // must be >= last update versionator()
   const v = await getAttrsAsync(['sheet_version', 'old_character']);
   let current_version = float(v.sheet_version);
   // New Sheet?
@@ -7672,7 +7672,7 @@ on(
   'clicked:repeating_weapon:weapon-attack-roll-button clicked:repeating_weapon:weapon-attack-npc-roll-button clicked:repeating_equipment:equipment-roll-button clicked:repeating_ability:ability-roll-button clicked:repeating_ability:ability-npc-roll-button',
   async (eventInfo) => {
     const id = eventInfo.sourceAttribute.split('_')[2].toLowerCase();
-    console.log(`${eventInfo.triggerName} id:${id}`);
+    // console.log(`${eventInfo.triggerName} id:${id}`);
     const fields = [
       'toggle_to_hit_table',
       'best_ac_hit_method',
@@ -7726,7 +7726,7 @@ on(
       const ammo = ammoValid ? int(v[`repeating_weapon_${id}_weapon_ammo`]) : v[`repeating_weapon_${id}_weapon_ammo`];
       const ammoMax = ammoMaxValid ? int(v[`repeating_weapon_${id}_weapon_ammo_max`]) : v[`repeating_weapon_${id}_weapon_ammo_max`];
       const currentAmmo = isRanged && weaponTracking === 1 && ammoValid && ammo >= 0 ? ammo - 1 : ammo; // allow negative for roll template
-      console.log(`ammoValid:${ammoValid} ammoMaxValid:${ammoMaxValid} weaponTracking:${weaponTracking} isRanged:${isRanged} currentAmmo:${currentAmmo}`);
+      // console.log(`ammoValid:${ammoValid} ammoMaxValid:${ammoMaxValid} weaponTracking:${weaponTracking} isRanged:${isRanged} currentAmmo:${currentAmmo}`);
       // Native async startRoll
       const roll = await startRoll(roll_string);
       // console.log(roll);
@@ -7816,7 +7816,7 @@ on(
       const roll = await startRoll(roll_string);
       // console.log(roll);
       if (equipmentTracking === 0) {
-        console.log(`Equipment NONE Equipment and/or Row Not Tracked`);
+        // console.log(`Equipment NONE Equipment and/or Row Not Tracked`);
         finishRoll(roll.rollId, {
           //'name of key': 'computed value'
           uses: uses,
@@ -7827,7 +7827,7 @@ on(
           quantityTracking: 0,
         });
       } else if (equipmentTracking === 1) {
-        console.log(`Equipment USES quantityValid:${quantityValid} quantityMaxValid:${quantityMaxValid} equipmentTracking:${equipmentTracking} current:${uses}`);
+        // console.log(`Equipment USES quantityValid:${quantityValid} quantityMaxValid:${quantityMaxValid} equipmentTracking:${equipmentTracking} current:${uses}`);
         finishRoll(roll.rollId, {
           //'name of key': 'computed value'
           uses: currentUses, // allow negative for roll template
@@ -7841,7 +7841,7 @@ on(
         output[`repeating_equipment_${id}_equipment_current_max`] = usesMax;
         await setAttrsAsync(output, {silent: true});
       } else if (equipmentTracking === 2) {
-        console.log(`Equipment QUANTITY usesValid:${usesValid} usesMaxValid:${usesMaxValid} equipmentTracking:${equipmentTracking} quantity:${quantity}`);
+        // console.log(`Equipment QUANTITY usesValid:${usesValid} usesMaxValid:${usesMaxValid} equipmentTracking:${equipmentTracking} quantity:${quantity}`);
         finishRoll(roll.rollId, {
           uses: uses,
           usesMax: usesMax,
