@@ -869,6 +869,7 @@ const migrateAC = async (current_version, final_version) => {
 // update Weapon macro-text ONLY IF they haven't been edited.
 // Tests against previous macro-text changes back to v1.58
 const weaponMacroUpdate = async (current_version, final_version) => {
+  console.trace('weaponMacroUpdate called');
   const idArray = await getSectionIDsAsync('repeating_weapon');
   const fields = idArray.map((id) => `repeating_weapon_${id}_weapon_macro_text`);
   const v = await getAttrsAsync(['default_attack_macro', ...fields]);
@@ -912,6 +913,7 @@ const weaponMacroUpdate = async (current_version, final_version) => {
   if (oldVersions.includes(v.default_attack_macro)) {
     output.default_attack_macro = replacements.weapon_current;
   }
+
   output.sheet_version = current_version;
   clog(`VERSION UPDATE: weaponMacroUpdate completed`);
   await setAttrsAsync(output, {silent: true});
@@ -1941,7 +1943,7 @@ versionator = async (current_version, final_version) => {
 };
 
 on('sheet:opened', async () => {
-  const final_version = 1.74; // must be >= last update versionator()
+  const final_version = 1.75; // must be >= last update versionator()
   const v = await getAttrsAsync(['sheet_version', 'old_character']);
   let current_version = float(v.sheet_version);
   // New Sheet?
