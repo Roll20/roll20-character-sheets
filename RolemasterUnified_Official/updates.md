@@ -1,10 +1,44 @@
 
+# 2026-11-26
 
-
-# 2026-11-65
-
-MAKE SURE YOU FIX CREATURES DB
-   They use dbmod, and nothing else does
+- Some RR fixes:
+  - Don't check for Own Realm on Physical & Fear.
+  - Log less.
+  - Handle missing stats for arcane better.
+  - Fix bug with empty realm calculation.
+- Skills
+  - Remove the stupid zero minimum field that was not used.
+  - Spells are true, not 'true'.
+  - Skill results is robuster.
+  - Fix some typos in skill results.
+- Fix height and weight showing wrong info.
+- Typos on the front page.
+- BMR: Correctly round quickness bonus.
+- Fix implicit global for derived.
+- Fix for saving level up data.
+- Test: Add support for removing repeating rows.
+- Journal:
+  - Fix for bad entries (negative & words).
+  - Simplify date handling.
+- Attacks:
+  - Handle `W` critical code correctly (and generate it).
+  - Inventory/Attacks fix for melee/ranged attacks.
+  - Don't try and listen on NULL targets.
+  - Fetch the correct armor fields from remote targets.
+  - Fix critical codes to clamp at 9, not letting 10 slip though.
+  - Message about needing _2_ AP for spells, not 1.
+  - Better error handling for critical rolls.
+- Inventory
+  - Fix old value when changing type to something invalid.
+  - Persist type when moving items between sections.
+  - Correctly support 1/10th of a lb in inventory weights
+  - Handle bad weights a bit better too.
+  - Try not to trash hidden fields in items.
+  - Don't reset item count on edit.
+  - Don't barf on weird character weights (negative etc).
+  - Handle bad `systemdata`.
+  - Don't update twice on deleted data.
+- Add Qu*2, for people who want Qu _partially_ broken.
 
 
 # 2026-11-21
@@ -363,12 +397,13 @@ Lots of tracker updates
 - Tracker:
   - Can add data using new as character
   - Characters now remember their tracker
-  - for All Characters methods to tracker
-  - Tracker can set everyones AP/round message
-  - Tracker can roll everyones initiative (not to turn tracker though)
+  - For All Characters methods to tracker
+  - Tracker can set every ones AP/round message
+  - Tracker can roll every ones initiative (not to turn tracker though)
   - Track base attributes
 - Add option for non-tracker initiative.
 - Clean up build so compiled/processed files go to build
+
 
 # 2026-01-08
 
