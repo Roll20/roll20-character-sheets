@@ -4044,15 +4044,17 @@ const processSpecialCategories = (data,attributes,sections,casc) => {
     const rawCost = pendingCost === undefined ?
       attributes.attributes[`${row}_cost`] :
       pendingCost;
-    const cost = Math.max(0,Math.floor(+rawCost || 0));
+    const cost = Math.floor(+rawCost || 0);
+    const isGain = cost < 0;
+    const amount = Math.abs(cost);
     const available = Math.max(0,+attributes[resource] || 0);
-    const canPay = !resource || !cost || available >= cost;
+    const canPay = !resource || !amount || isGain || available >= amount;
     const rollObj = {};
     rollObj.title = attributes[`${row}_name`];
     rollObj.description = attributes[`${row}_description`];
     rollObj['^{actions}'] = attributes[`${row}_actions`];
     if(canPay){
-      if(cost){
+      if(amount){
         rollObj['^{cost}'] = resource ?
           `${cost} ${k.getTranslationByKey(resource)}` :
           cost;
@@ -4064,8 +4066,11 @@ const processSpecialCategories = (data,attributes,sections,casc) => {
     }
     const {roll} = await k.startRoll(rollObj);
     roll.finish();
-    if(canPay && resource && cost){
-      attributes[resource] = Math.max(0,available - cost);
+    if(canPay && resource && amount){
+      const max = Math.max(0,+attributes[`${resource}_max`] || 0);
+      attributes[resource] = isGain ?
+        (max ? Math.min(max,available + amount) : available + amount) :
+        Math.max(0,available - amount);
       attributes.set({attributes,sections,casc});
     }
   };
