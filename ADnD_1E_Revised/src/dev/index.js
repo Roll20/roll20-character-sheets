@@ -869,6 +869,7 @@ const migrateAC = async (current_version, final_version) => {
 // update Weapon macro-text ONLY IF they haven't been edited.
 // Tests against previous macro-text changes back to v1.58
 const weaponMacroUpdate = async (current_version, final_version) => {
+  console.trace('weaponMacroUpdate called');
   const idArray = await getSectionIDsAsync('repeating_weapon');
   const fields = idArray.map((id) => `repeating_weapon_${id}_weapon_macro_text`);
   const v = await getAttrsAsync(['default_attack_macro', ...fields]);
@@ -912,6 +913,7 @@ const weaponMacroUpdate = async (current_version, final_version) => {
   if (oldVersions.includes(v.default_attack_macro)) {
     output.default_attack_macro = replacements.weapon_current;
   }
+
   output.sheet_version = current_version;
   clog(`VERSION UPDATE: weaponMacroUpdate completed`);
   await setAttrsAsync(output, {silent: true});
@@ -1941,7 +1943,7 @@ versionator = async (current_version, final_version) => {
 };
 
 on('sheet:opened', async () => {
-  const final_version = 1.74; // must be >= last update versionator()
+  const final_version = 1.741; // must be >= last update versionator()
   const v = await getAttrsAsync(['sheet_version', 'old_character']);
   let current_version = float(v.sheet_version);
   // New Sheet?
@@ -2112,6 +2114,7 @@ const setCurrentEncumbranceFlag = async (override) => {
     'current_encumbrance',
   ]);
   const output = {};
+  const recalc = 0;
   const autocalc_movement_flag = int(v.autocalc_movement_flag);
   const normal_load_adjusted = int(v.normal_load_adjusted);
   const heavy_load = int(v.heavy_load);
@@ -2182,7 +2185,9 @@ const setCurrentEncumbranceFlag = async (override) => {
     }
   }
   await setAttrsAsync(output, {silent: true});
+  // await setAttrsAsync(output);
   await setCurrentMovement();
+  await calcAC(recalc);
   // clog('setCurrentEncumbranceFlag - Current Encumbrance flag has been re-calculated');
 };
 
@@ -2249,6 +2254,7 @@ on('sheet:opened change:movement change:current_encumbrance change:current_encum
 
 on('change:current_encumbrance', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
+  const recalc = 0;
   if (eventInfo.sourceType === 'player') {
     // clog(`Encumbrance Set Manually: executing setCurrentEncumbranceFlag`);
     const override = 1;
@@ -2256,6 +2262,7 @@ on('change:current_encumbrance', async (eventInfo) => {
   } else {
     // clog(`Encumbrance Set by sheetworker`);
   }
+  await calcAC(recalc);
 });
 
 // Bulk Calcs
@@ -6884,6 +6891,7 @@ class ThiefSkillsDexAdjustmentTable {
   constructor() {
     // pickPockets, openLocks, findRemoveTraps, moveSilently, hideInShadows
     this.dexterity_dict = {
+      8: new ThiefSkillsDexEntry(-15, -10, -10, -20, -10),
       9: new ThiefSkillsDexEntry(-15, -10, -10, -20, -10),
       10: new ThiefSkillsDexEntry(-10, -5, -10, -15, -5),
       11: new ThiefSkillsDexEntry(-5, 0, -5, -10, 0),
@@ -6904,7 +6912,7 @@ class ThiefSkillsDexAdjustmentTable {
     };
   }
   getEntry(str_value) {
-    return this.dexterity_dict[getValidVariable(str_value, 'dexterity', 9, 25)];
+    return this.dexterity_dict[getValidVariable(str_value, 'dexterity', 8, 25)];
   }
 }
 
@@ -7664,7 +7672,7 @@ on(
   'clicked:repeating_weapon:weapon-attack-roll-button clicked:repeating_weapon:weapon-attack-npc-roll-button clicked:repeating_equipment:equipment-roll-button clicked:repeating_ability:ability-roll-button clicked:repeating_ability:ability-npc-roll-button',
   async (eventInfo) => {
     const id = eventInfo.sourceAttribute.split('_')[2].toLowerCase();
-    console.log(`${eventInfo.triggerName} id:${id}`);
+    // console.log(`${eventInfo.triggerName} id:${id}`);
     const fields = [
       'toggle_to_hit_table',
       'best_ac_hit_method',
@@ -7718,7 +7726,7 @@ on(
       const ammo = ammoValid ? int(v[`repeating_weapon_${id}_weapon_ammo`]) : v[`repeating_weapon_${id}_weapon_ammo`];
       const ammoMax = ammoMaxValid ? int(v[`repeating_weapon_${id}_weapon_ammo_max`]) : v[`repeating_weapon_${id}_weapon_ammo_max`];
       const currentAmmo = isRanged && weaponTracking === 1 && ammoValid && ammo >= 0 ? ammo - 1 : ammo; // allow negative for roll template
-      console.log(`ammoValid:${ammoValid} ammoMaxValid:${ammoMaxValid} weaponTracking:${weaponTracking} isRanged:${isRanged} currentAmmo:${currentAmmo}`);
+      // console.log(`ammoValid:${ammoValid} ammoMaxValid:${ammoMaxValid} weaponTracking:${weaponTracking} isRanged:${isRanged} currentAmmo:${currentAmmo}`);
       // Native async startRoll
       const roll = await startRoll(roll_string);
       // console.log(roll);
@@ -7808,7 +7816,7 @@ on(
       const roll = await startRoll(roll_string);
       // console.log(roll);
       if (equipmentTracking === 0) {
-        console.log(`Equipment NONE Equipment and/or Row Not Tracked`);
+        // console.log(`Equipment NONE Equipment and/or Row Not Tracked`);
         finishRoll(roll.rollId, {
           //'name of key': 'computed value'
           uses: uses,
@@ -7819,7 +7827,7 @@ on(
           quantityTracking: 0,
         });
       } else if (equipmentTracking === 1) {
-        console.log(`Equipment USES quantityValid:${quantityValid} quantityMaxValid:${quantityMaxValid} equipmentTracking:${equipmentTracking} current:${uses}`);
+        // console.log(`Equipment USES quantityValid:${quantityValid} quantityMaxValid:${quantityMaxValid} equipmentTracking:${equipmentTracking} current:${uses}`);
         finishRoll(roll.rollId, {
           //'name of key': 'computed value'
           uses: currentUses, // allow negative for roll template
@@ -7833,7 +7841,7 @@ on(
         output[`repeating_equipment_${id}_equipment_current_max`] = usesMax;
         await setAttrsAsync(output, {silent: true});
       } else if (equipmentTracking === 2) {
-        console.log(`Equipment QUANTITY usesValid:${usesValid} usesMaxValid:${usesMaxValid} equipmentTracking:${equipmentTracking} quantity:${quantity}`);
+        // console.log(`Equipment QUANTITY usesValid:${usesValid} usesMaxValid:${usesMaxValid} equipmentTracking:${equipmentTracking} quantity:${quantity}`);
         finishRoll(roll.rollId, {
           uses: uses,
           usesMax: usesMax,
