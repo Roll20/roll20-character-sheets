@@ -41,7 +41,7 @@ function generateTalentRollMacro(template, nameInternal, nameUI, statAttrs, opti
 		if (typeof(args[arg]) !== inputTypes[arg])
 		{
 			debugLog(caller, `Error: ${arg} is not of type '${inputTypes[arg]}'. Exiting ...`);
-			return emptyMacro;
+			return emptyRollMacro;
 		}
 	}
 
@@ -698,6 +698,7 @@ on(
 	const nameInternal = talentsData[trigger]["internal"];
 	const nameInternalNew = talentsDataOldToNew[nameInternal];
 	const nameUI = talentsData[trigger]["ui"];
+	const attrsToGet = [ "nachteil_lahm" ];
 	const rollOptions = {};
 	let rollTemplate = "talent";
 	let ebeMacro = "@{BE}";
@@ -712,17 +713,23 @@ on(
 	}
 
 	//// Build mod setting attribute
-	const lameModSettingAttr = `${nameInternalNew}_mod_lame_setting`;
+	let lameModSettingAttr = `${nameInternalNew}_mod_lame_setting`;
+	if (isPhysicalTalent)
+	{
+		attrsToGet.push(lameModSettingAttr);
+	}
 
-	safeGetAttrs([
-			"nachteil_lahm",
-			lameModSettingAttr,
-		],
+	safeGetAttrs(
+		attrsToGet,
 		async (v) => {
 
 		// Additional Boilerplate
 		const isLame = (v["nachteil_lahm"] === "1");
-		const lameModSetting = v[lameModSettingAttr];
+		let lameModSetting;
+		if (isPhysicalTalent)
+		{
+			lameModSetting = v[lameModSettingAttr];
+		}
 
 		// Set attributes for stats
 		const attrsStatsDefault = [
@@ -744,7 +751,7 @@ on(
 				"sp": ["KL", "IN", "CH"],
 				"sc": ["KL", "KL", "FF"],
 			};
-			attrsStats = talentGroupStats["talentGroup"];
+			attrsStats = talentGroupStats[talentGroup];
 		} else {
 			attrsStats = attrsStatsDefault;
 		}
