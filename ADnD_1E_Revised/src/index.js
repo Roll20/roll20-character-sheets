@@ -7681,6 +7681,7 @@ on(
       'hide_best_ac_hit',
       'thac0',
       'thac00',
+      'thac1',
       `repeating_weapon_${id}_weapon_whisper_to_hit`,
       `repeating_weapon_${id}_weapon_tracking`,
       `repeating_weapon_${id}_weapon_attack_type`, // 1 || 3 is ranged
@@ -7717,7 +7718,10 @@ on(
 
     if (trigger.includes('weapon-attack-roll-button') || trigger.includes('weapon-attack-npc-roll-button')) {
       const useTHAC0 = int(v.toggle_to_hit_table);
-      const THAC0 = useTHAC0 ? int(v.thac00) : int(v.thac0);
+      // check and adjust for non-Fighters (magic-user, illusionist, thief, assassin)
+      // range20 creeps above AC:0, so you need to shift to THAC1 to match to-hit tables
+      const THAC1is20 = int(v.thac1) === 20 ? 1 : 0;
+      const THAC0 = useTHAC0 ? int(v.thac00) : int(v.thac0) + THAC1is20;
       const toHitTable = v[`repeating_weapon_${id}_weapon_whisper_to_hit`] || toHitTableDefault;
       const hideBestAC = int(v.hide_best_ac_hit);
       const weaponTracking = int(v[`repeating_weapon_${id}_weapon_tracking`]);

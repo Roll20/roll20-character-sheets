@@ -226,6 +226,8 @@ on(
   },
 );
 
+// DO NOT FORGET TO UPDATE MACRO IN ALL LOCATIONS
+// HTML, weaponMacroUpdate(), and sheet.json
 const attackMacroDefault =
   '&{template:attacks} {{color=@{color_option}}} {{name=@{character_name}}} {{subtag=@{weapon_name}}} {{dual=@{weapon_dual}}} {{attack1=[[ 1d20 + ( @{weapon_backstab_bonus}[BACKSTAB] ) + ( @{weapon_tohitbonus}[HIT_BON] ) + ( @{weapon_prof_pen}[PROF_PEN] ) + ( @{weapon_dual_pen}[DUAL_PEN] ) + ( @{weapon_magicbonus}[MAG_BON] ) + ( ?{To Hit Modifier?|0}[MISC_MOD] ) ]]}} {{bestAChit=[[0]]}} {{damagevsSMchatmenu=@{weapon_damagesmallmedium_chat_menu}}} {{damagevsLchatmenu=@{weapon_damagelarge_chat_menu}}} {{critdamagevsSMchatmenu=@{weapon_critdamagesmallmedium_chat_menu}}} {{critdamagevsLchatmenu=@{weapon_critdamagelarge_chat_menu}}} {{WeaponNotes=@{weapon_notes}}} {{backstab=[[ @{weapon_backstab_mult} ]]}} {{damagetype=@{weapon_attackdmgtype}}} {{rate=@{weapon_rateoffire}}} {{range=@{weapon_range}}} {{length=@{weapon_length}}} {{space=@{weapon_space}}} {{speed=@{weapon_speed}}} {{ammoTracking=[[0]]}} {{ammo=[[0]]}} {{ammoMax=[[0]]}} {{ammoRaw=@{weapon_ammo}/@{weapon_ammo|max}}} {{crit=[[ @{toggle_critdamage} ]]}} @{weapon_tohitacadj}';
 
@@ -7679,6 +7681,7 @@ on(
       'hide_best_ac_hit',
       'thac0',
       'thac00',
+      'thac1',
       `repeating_weapon_${id}_weapon_whisper_to_hit`,
       `repeating_weapon_${id}_weapon_tracking`,
       `repeating_weapon_${id}_weapon_attack_type`, // 1 || 3 is ranged
@@ -7715,7 +7718,10 @@ on(
 
     if (trigger.includes('weapon-attack-roll-button') || trigger.includes('weapon-attack-npc-roll-button')) {
       const useTHAC0 = int(v.toggle_to_hit_table);
-      const THAC0 = useTHAC0 ? int(v.thac00) : int(v.thac0);
+      // check and adjust for non-Fighters (magic-user, illusionist, thief, assassin)
+      // range20 creeps above AC:0, so you need to shift to THAC1 to match to-hit tables
+      const THAC1is20 = int(v.thac1) === 20 ? 1 : 0;
+      const THAC0 = useTHAC0 ? int(v.thac00) : int(v.thac0) + THAC1is20;
       const toHitTable = v[`repeating_weapon_${id}_weapon_whisper_to_hit`] || toHitTableDefault;
       const hideBestAC = int(v.hide_best_ac_hit);
       const weaponTracking = int(v[`repeating_weapon_${id}_weapon_tracking`]);
