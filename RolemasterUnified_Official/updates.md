@@ -1,3 +1,18 @@
+# 2026-12-03
+
+- Add pretty icons for the three DBs (melee, missile & area)
+- Re-enable DB Mod (manual DB field)
+  - Now supports multiple formats:
+    - 8 -> melee, missile & area
+    - 8,2 -> melee 8, missile 2, and area 0
+    - 12,1,9 -> melee 12, missile 1, and area 9
+    - can also use / instead of ,
+- Targeted:
+  - Remove some sources of fragility in target update code
+  - Kill a potential race condition
+- Tracker
+  - Fetch the new DB
+- Delete some old DB code
 
 # 2026-11-26
 
