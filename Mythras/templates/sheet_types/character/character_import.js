@@ -434,7 +434,7 @@ on("clicked:import", function() {
             const folkMagicTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('folk_magic')) {
                 newAttrs[`${folkMagicTraditionId}_name`] = getTranslationByKey('folk_magic');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${folkMagicTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${folkMagicTraditionId}_id`] = folkMagicTraditionId;
@@ -461,7 +461,7 @@ on("clicked:import", function() {
             const animismTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('binding') && magicSkillIds.hasOwnProperty('trance')) {
                 newAttrs[`${animismTraditionId}_name`] = getTranslationByKey('animism');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${animismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${animismTraditionId}_id`] = animismTraditionId;
@@ -585,7 +585,7 @@ on("clicked:import", function() {
             const mysticismTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('meditation') && magicSkillIds.hasOwnProperty('path')) {
                 newAttrs[`${mysticismTraditionId}_name`] = getTranslationByKey('mysticism');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${mysticismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${mysticismTraditionId}_id`] = mysticismTraditionId;
@@ -621,7 +621,7 @@ on("clicked:import", function() {
             if (magicSkillIds.hasOwnProperty('invocation') && magicSkillIds.hasOwnProperty('shaping')) {
                 newAttrs[`${sorceryTraditionId}_name`] = getTranslationByKey('sorcery');
                 newAttrs[`${sorceryTraditionId}_type`] = "sorcery";
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${sorceryTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${sorceryTraditionId}_id`] = sorceryTraditionId;
@@ -657,7 +657,7 @@ on("clicked:import", function() {
             if (magicSkillIds.hasOwnProperty('exhort') && magicSkillIds.hasOwnProperty('devotion')) {
                 newAttrs[`${theismTraditionId}_name`] = getTranslationByKey('theism');
                 newAttrs[`${theismTraditionId}_type`] = "theism";
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${theismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 if (characterData['attributes']['devotional_pool']) {

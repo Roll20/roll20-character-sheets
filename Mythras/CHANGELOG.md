@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 - JSON import reads two optional lists, `arcane_magic_spells` and `divine_magic_spells`, for Classic Fantasy characters. Each creates an Arcane Magic or Divine Magic tradition linked to Arcane Casting/Arcane Knowledge or Channel/Piety, with its spells as abilities of that type. Imports without these lists are unchanged.
 
+### Fixed
+- Channel now uses INT+CHA, per Classic Fantasy 1.0.
+- Piety is now a known professional skill (CHA+POW), so imports create it as a professional skill rather than a passion.
+- JSON import no longer fails with a TypeError when `cult_rank` is missing and the character has Folk Magic, Animism, Mysticism, Sorcery or Theism skills.
+
 ## 3.8
 ### Fixed
 - Corrected damage modifier calculations for table values above 50

@@ -21,3 +21,7 @@ The import also accepts two optional lists that the Mythras Encounter Generator 
 * `divine_magic_spells`: spell names. Creates a Divine Magic tradition using the character's Channel and Piety skills.
 
 Both use the same plain-string format as `sorcery_spells` and `theism_spells`, for example `"arcane_magic_spells": ["Sleep", "Shield"]`.
+
+Channel (INT+CHA) and Piety (CHA+POW) in `skills` are imported as professional skills.
+
+`cult_rank` is optional. When it is missing, traditions keep the sheet's default rank.
