@@ -273,23 +273,198 @@ async function ammoFromId(id)
     return "none";
     }
 
-on ("clicked:confirm_delete", deleteRing);
+on ("clicked:confirm_delete", deleteThing);
 
-async function deleteRing(info)
+async function deleteThing()
     {
-    removeRepeatingRow("repeating_rings_" + ringToDelete);
+    var info = {"sourceAttribute": thingToDelete};
+    
+    if (info.sourceAttribute.includes("weapons"))
+        {
+        var id = info.sourceAttribute.split("_")[2];
+        var values = await getAttrsAsync(["repeating_weapons_" + id + "_weapon_equipped"]);
+        if (values["repeating_weapons_" + id + "_weapon_equipped"] == "on")
+            {
+            var values2 = await getAttrsAsync(["equipped_weapon1_id", "equipped_weapon2_id", "equipped_weapon3_id"]);
+            console.log(values2);
+            var toRemove = "";
+            if (values2.equipped_weapon1_id.toLowerCase() == id.toLowerCase())
+                {
+                toRemove = "equipped_weapon1";
+                }
+                else if (values2.equipped_weapon2_id.toLowerCase() == id.toLowerCase())
+                {
+                toRemove = "equipped_weapon2";
+                }
+                else if (values2.equipped_weapon3_id.toLowerCase() == id.toLowerCase())
+                {
+                toRemove = "equipped_weapon3";
+                }
+                
+            if (toRemove != "")
+                {
+                await setAttrsAsync({[toRemove]: "", [toRemove + "_id"]: "0"});
+                }
+            }
+        }
+        
+    if (info.sourceAttribute.includes("armor"))
+        {
+        var id = info.sourceAttribute.split("_")[2];
+        var values = await getAttrsAsync(["repeating_armor_" + id + "_armor_equipped"]);
+        if (values["repeating_armor_" + id + "_armor_equipped"] == "on")
+            {
+            await setAttrsAsync({["equipped_armor_id"]: 0,
+                                 ["equipped_armor_da"]: 0,
+                                 ["equipped_armor_slow"]: 0,
+                                 ["equipped_armor_cmr"]: 0,
+                                 ["equipped_armor_hp"]: 0,
+                                 ["equipped_armor_bonus_hp"]: 0});
+            }
+        }
+        
+    if (info.sourceAttribute.includes("advantages"))
+        {
+        var id = info.sourceAttribute.split("_")[2];
+        var values = await getAttrsAsync(["repeating_advantages_" + id + "_advantage_name",
+                                          "repeating_advantages_" + id + "_advantage_cost",
+                                          "advantage_xp"]);
+                                          
+        var name = values["repeating_advantages_" + id + "_advantage_name"];
+        var cost = Number(values["repeating_advantages_" + id + "_advantage_cost"]);
+        var xp = Number(values.advantage_xp);
+        
+        console.log(values);
+        
+        name = name.replaceAll(' ', '');
+        name = name.toLowerCase();
+        
+        var sets = {"advantage_xp": "" + (xp - cost)};
+        
+        await setAttrsAsync(sets);
+        
+        setXP(null);
+        setMaxHP();
+        setPainFromDamage(null);
+        }
+        
+    if (info.sourceAttribute.includes("resources"))
+        {
+        var id = info.sourceAttribute.split("_")[2];
+        var values = await getAttrsAsync(["repeating_resources_" + id + "_resource_cost",
+                                          "resource_xp"]);
+                                          
+        var cost = Number(values["repeating_resources_" + id + "_resource_cost"]);
+        var xp = Number(values.resource_xp);
+        
+        await setAttrsAsync({"resource_xp": "" + (xp - cost)});
+          
+        setXP(null);
+        }
+        
+    var lists = ["resources", "enhancements", "advantages", "disadvantages", "modifiers"];
+    
+    if (lists.includes(info.sourceAttribute.split("_")[1]))
+        {
+        var ids = await getSectionIDsAsync(info.sourceAttribute.split("_")[1]);
+        
+        if (ids.length == 1)
+            {
+            await setAttrsAsync({["hide_" + info.sourceAttribute.split("_")[1] + "_header"]: "1"});
+            }
+            
+        var id = info.sourceAttribute.split("_")[2];
+            
+        switch (info.sourceAttribute.split("_")[1])
+            {
+            case "resources":
+                var resource = await getAttrsAsync(["repeating_resources_" + id + "_resource_name",
+                                                    "repeating_resources_" + id + "_resource_level",
+                                                    "repeating_resources_" + id + "_resource_cost"]);
+                await log("Removed resource. (" + resource["repeating_resources_" + id + "_resource_name"] + ")", "repeating_resources_" + id + "_resource_name:" + resource["repeating_resources_" + id + "_resource_name"] + ";" +
+                                               "repeating_resources_" + id + "_resource_level:" + resource["repeating_resources_" + id + "_resource_level"] + ";" +
+                                               "repeating_resources_" + id + "_resource_cost:" + resource["repeating_resources_" + id + "_resource_cost"]);
+            break;
+            case "advantages":
+                var advantage = await getAttrsAsync(["repeating_advantages_" + id + "_advantage_name",
+                                                    "repeating_advantages_" + id + "_advantage_description",
+                                                    "repeating_advantages_" + id + "_advantage_cost"]);
+                await log("Removed advantage. (" + advantage["repeating_advantages_" + id + "_advantage_name"] + ")", "repeating_advantages_" + id + "_advantage_name:" + advantage["repeating_advantages_" + id + "_advantage_name"] + ";" +
+                                               "repeating_advantages_" + id + "_advantage_description:" + advantage["repeating_advantages_" + id + "_advantage_description"] + ";" +
+                                               "repeating_advantages_" + id + "_advantage_cost:" + advantage["repeating_advantages_" + id + "_advantage_cost"]);
+            break;
+            case "disadvantages":
+                var disadvantage = await getAttrsAsync(["repeating_disadvantages_" + id + "_disadvantage_name",
+                                                    "repeating_disadvantages_" + id + "_disadvantage_description",
+                                                    "repeating_disadvantages_" + id + "_disadvantage_cost"]);
+                await log("Removed disadvantage. (" + disadvantage["repeating_disadvantages_" + id + "_disadvantage_name"] + ")", "repeating_disadvantages_" + id + "_disadvantage_name:" + disadvantage["repeating_disadvantages_" + id + "_disadvantage_name"] + ";" +
+                                               "repeating_disadvantages_" + id + "_disadvantage_description:" + disadvantage["repeating_disadvantages_" + id + "_disadvantage_description"] + ";" +
+                                               "repeating_disadvantages_" + id + "_disadvantage_cost:" + disadvantage["repeating_disadvantages_" + id + "_disadvantage_cost"]);
+            break;
+            case "enhancements":
+                var enhancement = await getAttrsAsync(["repeating_enhancements_" + id + "_enhancement_name",
+                                                    "repeating_enhancements_" + id + "_enhancement_type",
+                                                    "repeating_enhancements_" + id + "_enhancement_description"]);
+                await log("Removed enhancement. (" + enhancement["repeating_enhancements_" + id + "_enhancement_name"] + ")", "repeating_enhancements_" + id + "_enhancement_name:" + enhancement["repeating_enhancements_" + id + "_enhancement_name"] + ";" +
+                                               "repeating_enhancements_" + id + "_enhancement_type:" + enhancement["repeating_enhancements_" + id + "_enhancement_type"] + ";" +
+                                               "repeating_enhancements_" + id + "_enhancement_description:" + enhancement["repeating_enhancements_" + id + "_enhancement_description"]);
+            break;
+            }
+        }
+        
+    await removeRepeatingRow("repeating_" + info.sourceAttribute.split('_')[1] + "_" + info.sourceAttribute.split('_')[2]);
     await setAttrsAsync({"prompt": "-"});
+        
+    if (info.sourceAttribute.includes("modifiers"))
+        {
+        await recalculateModifiers(info);
+        }
     }
 
-on ("clicked:repeating_rings:openringdelete", openRingDeletePrompt);
+on ("clicked:repeating_rings:openringdelete clicked:repeating_disadvantages:delete clicked:repeating_weapons:delete clicked:repeating_armor:delete clicked:repeating_ammo:delete clicked:repeating_advantages:delete clicked:repeating_resources:delete clicked:repeating_melees:delete clicked:repeating_quickactions:delete clicked:repeating_enhancements:delete clicked:repeating_crewrings:delete clicked:repeating_modifiers:delete", openThingDeletePrompt);
 
-var ringToDelete = "";
+var thingToDelete = "";
 
-async function openRingDeletePrompt(info)
+async function openThingDeletePrompt(info)
     {
-    ringToDelete = info.sourceAttribute.split("_")[2];
-    console.log(ringToDelete);
-    await setAttrsAsync({"prompt": "delete-ring"});
+    thingToDelete = info.sourceAttribute;
+    
+    switch (info.sourceAttribute.split("_")[1])
+        {
+        case "rings":
+            await setAttrsAsync({"delete_text": "Delete module ring? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "advantages":
+            await setAttrsAsync({"delete_text": "Delete advantage?", "prompt": "delete"});
+        break;
+        case "disadvantages":
+            await setAttrsAsync({"delete_text": "Delete disadvantage?", "prompt": "delete"});
+        break;
+        case "resources":
+            await setAttrsAsync({"delete_text": "Delete resource?", "prompt": "delete"});
+        break;
+        case "enhancements":
+            await setAttrsAsync({"delete_text": "Delete enhancement?", "prompt": "delete"});
+        break;
+        case "quickactions":
+            await setAttrsAsync({"delete_text": "Delete quick action? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "advantages":
+            await setAttrsAsync({"delete_text": "Delete advantage? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "weapons":
+            await setAttrsAsync({"delete_text": "Delete ranged weapon? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "ammo":
+            await setAttrsAsync({"delete_text": "Delete ammo? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "melees":
+            await setAttrsAsync({"delete_text": "Delete meele weapon? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "armor":
+            await setAttrsAsync({"delete_text": "Delete armor? This action cannot be undone.", "prompt": "delete"});
+        break;
+        }
     }
 
 on ("change:ap_per_turn_base change:equipped_armor_slow change:ap_per_turn_mod", setAPPT);
@@ -367,10 +542,35 @@ async function undo(info)
         {
         var sets = {"prompt": "-"};
         var attributes = action.undo_action.split(";");
+        var repeating_id = "";
+        var repeating_type = "";
+        
         for (var i=0; i<attributes.length; i++)
             {
             var toSet = attributes[i].split(":");
+            if (repeating_id == "" && toSet[0].includes("repeating"))
+                {
+                repeating_id = await generateRowID();
+                repeating_type = toSet[0].split("_")[1];
+                }
+                
+            if (repeating_id != "")
+                {
+                var oldId = toSet[0].match(/repeating_.+?_(.+?)_/);
+                if (oldId != null)
+                    {
+                    toSet[0] = toSet[0].replace(oldId[1], repeating_id);
+                    }
+                }
+            
             sets[toSet[0]] = toSet[1];
+            }
+            
+        var repeating_ids = await getSectionIDsAsync(repeating_type);
+        
+        if (repeating_ids.length == 0)
+            {
+            sets["hide_" + repeating_type + "_header"] = "0";
             }
             
         await setAttrsAsync(sets);
@@ -706,8 +906,8 @@ async function rollInitiative(info)
     var init = Math.max(Number(values.agi), Number(values.per));
     var rollString = "&{template:initiative} {{name=@{character_name}}} {{title=: Initiative (@{init_mod}): }} {{roll1=[[1d12 + " + init + " * 1.01 + @{init_mod} &{tracker}]]}}";
     startRoll(rollString, initiativeCallback);
-    var values = await getAttrsAsync(["ap_per_turn", "ap", "equipped_armor_slow", "init_mod"]);
-    await setAttrsAsync({"ap": "" + (Number(values.ap_per_turn) + Math.min(3, Number(values.ap)) - Number(values.init_mod) / 2)});
+    var values = await getAttrsAsync(["ap_per_turn", "ap", "init_mod"]);
+    await setAttrsAsync({"ap": "" + (Number(values.ap_per_turn) + Math.min(3, Number(values.ap)) - Number(values.init_mod)/2)});
     }
     
 async function initiativeCallback(result)
@@ -994,7 +1194,8 @@ async function startCC(info)
                                  "page": "4",
                                  "prompt": "-",
                                  "hide_advantages_header": "1",
-                                 "hide_resources_header": "1"});
+                                 "hide_resources_header": "1",
+                                 "total_xp": "100000"});
             setMaxHP();
         break;
         
@@ -1637,113 +1838,6 @@ async function setPain(info)
     var pm = Number(values.pain_modifier);
     
     await setAttrsAsync({"pain": Math.max(0, pfd + pm - wil)});
-    }
-
-on ("clicked:repeating_disadvantages:delete clicked:repeating_weapons:delete clicked:repeating_armor:delete clicked:repeating_ammo:delete clicked:repeating_advantages:delete clicked:repeating_resources:delete clicked:repeating_melees:delete clicked:repeating_quickactions:delete clicked:repeating_enhancements:delete clicked:repeating_crewrings:delete clicked:repeating_modifiers:delete", deleteLine);
-
-async function deleteLine(info)
-    {
-    if (info.sourceAttribute.includes("weapons"))
-        {
-        var id = info.sourceAttribute.split("_")[2];
-        var values = await getAttrsAsync(["repeating_weapons_" + id + "_weapon_equipped"]);
-        if (values["repeating_weapons_" + id + "_weapon_equipped"] == "on")
-            {
-            var values2 = await getAttrsAsync(["equipped_weapon1_id", "equipped_weapon2_id", "equipped_weapon3_id"]);
-            console.log(values2);
-            var toRemove = "";
-            if (values2.equipped_weapon1_id.toLowerCase() == id.toLowerCase())
-                {
-                toRemove = "equipped_weapon1";
-                }
-                else if (values2.equipped_weapon2_id.toLowerCase() == id.toLowerCase())
-                {
-                toRemove = "equipped_weapon2";
-                }
-                else if (values2.equipped_weapon3_id.toLowerCase() == id.toLowerCase())
-                {
-                toRemove = "equipped_weapon3";
-                }
-                
-            if (toRemove != "")
-                {
-                await setAttrsAsync({[toRemove]: "", [toRemove + "_id"]: "0"});
-                }
-            }
-        }
-        
-    if (info.sourceAttribute.includes("armor"))
-        {
-        var id = info.sourceAttribute.split("_")[2];
-        var values = await getAttrsAsync(["repeating_armor_" + id + "_armor_equipped"]);
-        if (values["repeating_armor_" + id + "_armor_equipped"] == "on")
-            {
-            await setAttrsAsync({["equipped_armor_id"]: 0,
-                                 ["equipped_armor_da"]: 0,
-                                 ["equipped_armor_slow"]: 0,
-                                 ["equipped_armor_cmr"]: 0,
-                                 ["equipped_armor_hp"]: 0,
-                                 ["equipped_armor_bonus_hp"]: 0});
-            }
-        }
-        
-    if (info.sourceAttribute.includes("advantages"))
-        {
-        var id = info.sourceAttribute.split("_")[2];
-        var values = await getAttrsAsync(["repeating_advantages_" + id + "_advantage_name",
-                                          "repeating_advantages_" + id + "_advantage_cost",
-                                          "advantage_xp"]);
-                                          
-        var name = values["repeating_advantages_" + id + "_advantage_name"];
-        var cost = Number(values["repeating_advantages_" + id + "_advantage_cost"]);
-        var xp = Number(values.advantage_xp);
-        
-        console.log(values);
-        
-        name = name.replaceAll(' ', '');
-        name = name.toLowerCase();
-        
-        var sets = {"advantage_xp": "" + (xp - cost)};
-        
-        await setAttrsAsync(sets);
-        
-        setXP(null);
-        setMaxHP();
-        setPainFromDamage(null);
-        }
-        
-    if (info.sourceAttribute.includes("resources"))
-        {
-        var id = info.sourceAttribute.split("_")[2];
-        var values = await getAttrsAsync(["repeating_resources_" + id + "_resource_cost",
-                                          "resource_xp"]);
-                                          
-        var cost = Number(values["repeating_resources_" + id + "_resource_cost"]);
-        var xp = Number(values.resource_xp);
-        
-        await setAttrsAsync({"resource_xp": "" + (xp - cost)});
-          
-        setXP(null);
-        }
-        
-    var lists = ["resources", "enhancements", "advantages", "disadvantages", "modifiers"];
-    
-    if (lists.includes(info.sourceAttribute.split("_")[1]))
-        {
-        var ids = await getSectionIDsAsync(info.sourceAttribute.split("_")[1]);
-        
-        if (ids.length == 1)
-            {
-            await setAttrsAsync({["hide_" + info.sourceAttribute.split("_")[1] + "_header"]: "1"});
-            }
-        }
-        
-    await removeRepeatingRow("repeating_" + info.sourceAttribute.split('_')[1] + "_" + info.sourceAttribute.split('_')[2]);
-        
-    if (info.sourceAttribute.includes("modifiers"))
-        {
-        await recalculateModifiers(info);
-        }
     }
 
 on ("clicked:addLine", addLine);
@@ -6585,15 +6679,15 @@ function getSectionIDsAsync(sectionName){
 	</div>
 </div>
 
-<div class="delete-ring prompt">
+<div class="delete prompt">
 	<div class="prompt-header">
-		<span style="position: absolute; left: 10px; top: -1px;">Delete ring?</span>
+		<span style="position: absolute; left: 10px; top: -1px;">Annihilation Imminent</span>
 		<button type="action" name="act_cancel_prompt" class="small cancel button" style="position: absolute; right: 5px; top: 2px;"></button>
 	</div>
 	<div>
 		<div align="center">
 			<br>
-			This action cannot be undone.
+			<span name="attr_delete_text"></span>
 		</div>
 		<div align="center">
 			<br>
@@ -8627,6 +8721,7 @@ function getSectionIDsAsync(sectionName){
     						</div>
     					</div>
     				</div>
+    				<button type="action" name="act_resend_initiative" class="small reroll button" style="position: absolute; bottom: 2px; right: 2px;" title="Resend last initiative"></button>
     			</div>
     		</div>
     		<br>
@@ -8949,6 +9044,6 @@ function getSectionIDsAsync(sectionName){
     		</div>
     	</div>
     	
-    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.0 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
+    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.1 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
     </div>
 </div>
