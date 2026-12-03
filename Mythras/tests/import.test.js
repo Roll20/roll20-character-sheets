@@ -69,6 +69,7 @@ function checkTradition(c, type, expectedName, skillNames, spellNames) {
     sp.forEach(s => {
         eq(s.tradition_id, t.id, `spell ${s.name} tradition_id`);
         eq(s.id, `repeating_ability_${s._rowid}`, `spell ${s.name} id`);
+        eq(s.advanced_traits, '^{intensity}: @{dynamic_intensity}', `spell ${s.name} advanced_traits`);
     });
     return t;
 }
@@ -131,8 +132,8 @@ test('Only Channel present (no Piety) -> divine tradition with skill1 only', () 
     eq(t.skill1_id, proSkill(c, 'Channel').id, 'skill1 is Channel');
     assert(!t.skill2_id, 'skill2 empty');
 });
-test('Empty lists -> no CF traditions or spells', () => {
-    const d = clone(meg['5040']); d[0].arcane_magic_spells = []; d[0].divine_magic_spells = [];
+test('Empty lists and no CF skills -> no CF traditions or spells', () => {
+    const d = clone(meg['6206']); d[0].arcane_magic_spells = []; d[0].divine_magic_spells = [];
     const c = importInto(sheet, d);
     assertClean(c);
     eq(tradition(c, 'arcane_magic').length + tradition(c, 'divine_magic').length, 0, 'CF traditions');
@@ -140,7 +141,7 @@ test('Empty lists -> no CF traditions or spells', () => {
 });
 test('Malformed lists (string, null, object) are ignored without errors', () => {
     [['Sleep', null], [null, {a: 1}], [{}, 'Bless']].forEach(([a, dv]) => {
-        const d = clone(meg['5040']); d[0].arcane_magic_spells = a; d[0].divine_magic_spells = dv;
+        const d = clone(meg['6206']); d[0].arcane_magic_spells = a; d[0].divine_magic_spells = dv;
         const c = importInto(sheet, d);
         assertClean(c);
         eq(tradition(c, 'arcane_magic').length + tradition(c, 'divine_magic').length, 0, `CF traditions for ${JSON.stringify([a, dv])}`);
@@ -171,6 +172,81 @@ test('Sheet keeps working after import: player edits INT/CHA/POW and a spell row
     c.playerSet({[`repeating_ability_${sp._rowid}_type`]: 'divine_magic', [`repeating_ability_${sp._rowid}_rank`]: '2'});
     assert(c.errors.length === 0, 'errors after edits:\n' + c.errors.map(e => `[${e.where}] ${e.error}`).join('\n'));
     eq(c.get(`repeating_ability_${sp._rowid}_advanced_traits`), '^{intensity}: @{dynamic_intensity}', 'advanced traits set by type handler');
+});
+
+console.log('\nHow MEG Classic Fantasy templates record magic');
+test('Channel + Piety with no spell list -> Divine Magic tradition with no spells', () => {
+    const c = importInto(sheet, clone(meg['5040']));
+    assertClean(c);
+    checkTradition(c, 'divine_magic', 'Divine Magic', ['Channel', 'Piety'], []);
+});
+test('Arcane Casting + Arcane Knowledge with no spell list -> Arcane Magic tradition with no spells', () => {
+    const c = importInto(sheet, clone(meg['5038']));
+    assertClean(c);
+    checkTradition(c, 'arcane_magic', 'Arcane Magic', ['Arcane casting', 'Arcane knowledge'], []);
+});
+test('Only one of the pair (Channel without Piety) and no list -> no Divine Magic tradition', () => {
+    const d = clone(meg['5040']); d[0].skills = d[0].skills.filter(s => !('Piety' in s));
+    const c = importInto(sheet, d);
+    assertClean(c);
+    eq(tradition(c, 'divine_magic').length, 0, 'divine tradition count');
+});
+test('Arcane skills, spells in sorcery_spells (MEG 8728) -> spells moved to Arcane Magic', () => {
+    const d = clone(meg['8728']);
+    const c = importInto(sheet, d);
+    assertClean(c);
+    checkTradition(c, 'arcane_magic', 'Arcane Magic', ['Arcane Casting', 'Arcane Knowledge'], d[0].sorcery_spells);
+    eq(spells(c, 'sorcery').length, 0, 'sorcery abilities');
+    eq(traditionsNamed(c, 'Sorcery').length, 0, 'Sorcery tradition');
+});
+test('Channel + "Piety (deity)", spells in folk_spells (MEG 9388) -> Piety skill, spells moved to Divine Magic', () => {
+    const d = clone(meg['9388']);
+    const c = importInto(sheet, d);
+    assertClean(c);
+    checkSkillChars(c, 'Piety (Axe God)', 'cha', 'pow');
+    checkTradition(c, 'divine_magic', 'Divine Magic', ['Channel', 'Piety (Axe God)'], d[0].folk_spells);
+    eq(spells(c, 'folk_magic').length, 0, 'folk magic abilities');
+    assert(!c.rows('passion').some(p => /^piety/i.test(p.name)), 'Piety must not be a passion');
+});
+test('"Piety (Spider Goddess)" with no spells (MEG 4660) -> professional skill and Divine Magic tradition', () => {
+    const c = importInto(sheet, clone(meg['4660']));
+    assertClean(c);
+    checkSkillChars(c, 'Piety (Spider Goddess)', 'cha', 'pow');
+    checkTradition(c, 'divine_magic', 'Divine Magic', ['Channel', 'Piety (Spider Goddess)'], []);
+});
+test('"Piety: Plague God" is Piety; an unrecognised "channeling" skill stays a passion (MEG 10599)', () => {
+    const c = importInto(sheet, clone(meg['10599']));
+    assertClean(c);
+    checkSkillChars(c, 'Piety: Plague God', 'cha', 'pow');
+    assert(c.rows('passion').some(p => p.name === 'channeling'), '"channeling" is not a known skill name');
+    eq(tradition(c, 'divine_magic').length, 0, 'no Divine Magic tradition without Channel');
+});
+test('A name that merely starts with "Piety" ("Pietyism") is not Piety', () => {
+    const d = clone(meg['6206']); d[0].skills.push({'Pietyism': 40});
+    const c = importInto(sheet, d);
+    assertClean(c);
+    assert(!proSkill(c, 'Pietyism'), '"Pietyism" must not become Piety');
+});
+test('folk_spells stay Folk Magic when the character also has the Folk Magic skill', () => {
+    const d = clone(meg['5040']); d[0].skills.push({'Folk Magic': 60}); d[0].folk_spells = ['Light', 'Mend'];
+    const c = importInto(sheet, d);
+    assertClean(c);
+    eq(spells(c, 'folk_magic').map(s => s.tradition_id).filter(id => id === traditionsNamed(c, 'Folk Magic')[0].id).length, 2, 'folk spells linked to Folk Magic');
+    checkTradition(c, 'divine_magic', 'Divine Magic', ['Channel', 'Piety'], []);
+});
+test('sorcery_spells stay Sorcery when the character also has Invocation and Shaping', () => {
+    const d = clone(meg['8728']); d[0].skills.push({'Invocation': 60}, {'Shaping': 55});
+    const c = importInto(sheet, d);
+    assertClean(c);
+    eq(spells(c, 'sorcery').length, d[0].sorcery_spells.length, 'sorcery abilities');
+    eq(traditionsNamed(c, 'Sorcery').length, 1, 'Sorcery tradition');
+    checkTradition(c, 'arcane_magic', 'Arcane Magic', ['Arcane Casting', 'Arcane Knowledge'], []);
+});
+test('An explicit list and moved MEG spells are merged without duplicates', () => {
+    const d = clone(meg['9388']); d[0].divine_magic_spells = ['Bless (R)', 'Hold Person'];
+    const c = importInto(sheet, d);
+    assertClean(c);
+    checkTradition(c, 'divine_magic', 'Divine Magic', ['Channel', 'Piety (Axe God)'], [...d[0].folk_spells, 'Hold Person']);
 });
 
 console.log('\nMissing cult_rank (used to be a TypeError for these traditions)');
@@ -206,18 +282,26 @@ console.log('\nMEG fixtures (fixtures/meg: real MEG exports with notes, features
 const traditionSkills = {
     'Folk Magic': ['folk magic'], 'Animism': ['binding', 'trance'], 'Mysticism': ['meditation', 'path'],
     'Sorcery': ['invocation', 'shaping'], 'Theism': ['devotion', 'exhort'],
+    'Arcane Magic': ['arcane casting', 'arcane knowledge'], 'Divine Magic': ['channel', 'piety'],
 };
 Object.entries(meg).sort().forEach(([id, data]) => {
     test(`MEG ${id} "${data[0].name}" imports cleanly with the expected skills and traditions`, () => {
         const c = importInto(sheet, data);
         assertClean(c);
-        const skills = data[0].skills.map(s => Object.keys(s)[0].toLowerCase());
+        const skillNames = data[0].skills.map(s => Object.keys(s)[0]);
+        // "Piety (deity)" counts as Piety
+        const skills = skillNames.map(n => n.toLowerCase().replace(/^piety[^a-z].*$/, 'piety'));
         Object.entries(traditionSkills).forEach(([name, needed]) => {
             eq(traditionsNamed(c, name).length, needed.every(s => skills.includes(s)) ? 1 : 0, `${name} tradition count`);
         });
         if (skills.includes('channel')) checkSkillChars(c, 'Channel', 'int', 'cha');
-        if (skills.includes('piety')) checkSkillChars(c, 'Piety', 'cha', 'pow');
-        assert(!c.rows('passion').some(p => /^(channel|piety)$/i.test(p.name)), 'Channel/Piety must not be passions');
+        skillNames.filter((n, i) => skills[i] === 'piety').forEach(n => checkSkillChars(c, n, 'cha', 'pow'));
+        assert(!c.rows('passion').some(p => /^(channel|piety)\b/i.test(p.name)), 'Channel/Piety must not be passions');
+        // Every Classic Fantasy spell belongs to its tradition
+        ['arcane_magic', 'divine_magic'].forEach(type => {
+            const t = tradition(c, type);
+            spells(c, type).forEach(sp => eq(sp.tradition_id, t.length ? t[0].id : '(none)', `${type} spell ${sp.name} tradition`));
+        });
         eq(c.get('character_name'), data[0].name, 'character_name');
     });
 });
@@ -258,9 +342,11 @@ if (baselineRef) {
         return out;
     };
     Object.entries(meg).sort().forEach(([id, data]) => {
-        test(`MEG ${id} differs from ${baselineRef} only in Channel/Piety`, () => {
+        test(`MEG ${id} differs from ${baselineRef} only in Classic Fantasy magic`, () => {
             const diffs = diffSnapshots(snapshot(importInto(baseline, data)), snapshot(importInto(sheet, data)));
-            const unexpected = diffs.filter(d => !/Piety|Channel/i.test(d));
+            // Expected: Channel/Piety skills, Arcane/Divine Magic traditions and spells, and spells moved out of Sorcery/Folk Magic
+            const unexpected = diffs.filter(d => !/Piety|Channel|Arcane Magic|Divine Magic|type=(arcane|divine)_magic/i.test(d)
+                && !/^- ability .*type=(sorcery|folk_magic)$/.test(d));
             assert(unexpected.length === 0, 'unexpected differences:\n' + unexpected.slice(0, 15).join('\n'));
             if (diffs.length) return 'differences: ' + diffs.join('\n                    ');
         });

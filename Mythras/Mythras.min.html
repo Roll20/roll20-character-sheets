@@ -9449,6 +9449,8 @@ on("clicked:import", function() {
                     const skillKey = Object.keys(skill)[0];
                     const skillValue = skill[skillKey];
                     const skillSearchableKey = skillKey.replace(/ /g,"_").toLowerCase();
+                    /* Classic Fantasy Piety often names the deity, eg "Piety (Loth)" or "Piety: Plague God" */
+                    const proSkillKey = /^piety[^a-z]/.test(skillSearchableKey) ? 'piety' : skillSearchableKey;
 
                     /* See if this is a standard skill per the setting */
                     if (settingStdSkills.includes(skillSearchableKey)) {
@@ -9458,16 +9460,16 @@ on("clicked:import", function() {
                         newAttrs[`${skillSearchableKey}_other`] = skillValue - char1 - char2;
                         newAttrs[`${skillSearchableKey}`] = skillValue;
                         newAttrs[`${skillSearchableKey}_possessed`] = "1";
-                    } else if (allNonSpecialtyProSkillIds.includes(skillSearchableKey)) {
+                    } else if (allNonSpecialtyProSkillIds.includes(proSkillKey)) {
                         /* Import known professional skills as such */
                         const skillid = generateRowID();
-                        const char1name = nonSpecialtyProSkillChars[skillSearchableKey][0];
+                        const char1name = nonSpecialtyProSkillChars[proSkillKey][0];
                         const char1 = newAttrs[char1name];
-                        const char2name = nonSpecialtyProSkillChars[skillSearchableKey][1];
+                        const char2name = nonSpecialtyProSkillChars[proSkillKey][1];
                         const char2 = newAttrs[char2name];
 
-                        if (megMagicSkillIds.includes(skillSearchableKey)) {
-                            magicSkillIds[skillSearchableKey] = {
+                        if (megMagicSkillIds.includes(proSkillKey)) {
+                            magicSkillIds[proSkillKey] = {
                                 id: `repeating_professionalskill_${skillid}`,
                                 name: skillKey,
                                 value: skillValue
@@ -9600,6 +9602,13 @@ on("clicked:import", function() {
                 newAttrs['spirit_combat_skill_notes'] = '';
             }
 
+            /* Classic Fantasy templates on MEG often list Arcane Magic spells under sorcery_spells and Divine Magic spells
+             * under folk_spells. Import them as Classic Fantasy spells when the character has the Classic Fantasy skills but
+             * not the Sorcery or Folk Magic ones, since they would otherwise belong to no tradition. */
+            const hasMagicSkills = skillIds => skillIds.every(skillId => magicSkillIds.hasOwnProperty(skillId));
+            const sorceryIsArcaneMagic = hasMagicSkills(['arcane_casting', 'arcane_knowledge']) && !hasMagicSkills(['invocation', 'shaping']);
+            const folkIsDivineMagic = hasMagicSkills(['channel', 'piety']) && !hasMagicSkills(['folk_magic']);
+
             console.log("Importing Folk Magic");
             /* Import Folk Magic */
             const folkMagicTraditionId = 'repeating_tradition_' + generateRowID();
@@ -9616,7 +9625,7 @@ on("clicked:import", function() {
                 newAttrs[`${folkMagicTraditionId}_details`] = 0;
             }
 
-            if (typeof characterData["folk_spells"] !== 'undefined') {
+            if (typeof characterData["folk_spells"] !== 'undefined' && !folkIsDivineMagic) {
                 characterData["folk_spells"].forEach(spellName => {
                     const spellId = 'repeating_ability_' + generateRowID();
                     newAttrs[`${spellId}_id`] = spellId;
@@ -9810,7 +9819,7 @@ on("clicked:import", function() {
                 newAttrs[`${sorceryTraditionId}_details`] = 0;
             }
 
-            if (typeof characterData["sorcery_spells"] !== 'undefined') {
+            if (typeof characterData["sorcery_spells"] !== 'undefined' && !sorceryIsArcaneMagic) {
                 characterData["sorcery_spells"].forEach(spellName => {
                     const spellId = 'repeating_ability_' + generateRowID();
                     newAttrs[`${spellId}_id`] = spellId;
@@ -9871,10 +9880,14 @@ on("clicked:import", function() {
 
             /* Import Classic Fantasy Arcane and Divine Magic */
             [
-                {list: 'arcane_magic_spells', type: 'arcane_magic', skills: ['arcane_casting', 'arcane_knowledge']},
-                {list: 'divine_magic_spells', type: 'divine_magic', skills: ['channel', 'piety']}
+                {list: 'arcane_magic_spells', type: 'arcane_magic', skills: ['arcane_casting', 'arcane_knowledge'], megList: sorceryIsArcaneMagic ? 'sorcery_spells' : null},
+                {list: 'divine_magic_spells', type: 'divine_magic', skills: ['channel', 'piety'], megList: folkIsDivineMagic ? 'folk_spells' : null}
             ].forEach(cf => {
-                if (!Array.isArray(characterData[cf.list]) || characterData[cf.list].length === 0) {
+                /* A tradition is created for the spells, or for the pair of skills on their own like Sorcery and Theism */
+                const spellNames = [...new Set([cf.list, cf.megList]
+                    .filter(list => list && Array.isArray(characterData[list]))
+                    .flatMap(list => characterData[list]))];
+                if (spellNames.length === 0 && !hasMagicSkills(cf.skills)) {
                     return;
                 }
                 if (debug) {console.log(`Importing ${cf.type}`);}
@@ -9896,13 +9909,14 @@ on("clicked:import", function() {
                         newAttrs[`${traditionId}_skill${n}_notes`] = `@{${id}_notes}`;
                     }
                 });
-                characterData[cf.list].forEach(spellName => {
+                spellNames.forEach(spellName => {
                     const spellId = 'repeating_ability_' + generateRowID();
                     newAttrs[`${spellId}_id`] = spellId;
                     newAttrs[`${spellId}_name`] = spellName;
                     newAttrs[`${spellId}_type`] = cf.type;
                     newAttrs[`${spellId}_tradition_id`] = traditionId;
                     newAttrs[`${spellId}_details`] = 0;
+                    newAttrs[`${spellId}_advanced_traits`] = '^{intensity}: @{dynamic_intensity}';
                 });
             });
 
