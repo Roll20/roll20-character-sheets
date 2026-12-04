@@ -1,3 +1,219 @@
+# 2026-12-03
+
+- Add pretty icons for the three DBs (melee, missile & area)
+- Re-enable DB Mod (manual DB field)
+  - Now supports multiple formats:
+    - 8 -> melee, missile & area
+    - 8,2 -> melee 8, missile 2, and area 0
+    - 12,1,9 -> melee 12, missile 1, and area 9
+    - can also use / instead of ,
+- Targeted:
+  - Remove some sources of fragility in target update code
+  - Kill a potential race condition
+- Tracker
+  - Fetch the new DB
+- Delete some old DB code
+
+# 2026-11-26
+
+- Some RR fixes:
+  - Don't check for Own Realm on Physical & Fear.
+  - Log less.
+  - Handle missing stats for arcane better.
+  - Fix bug with empty realm calculation.
+- Skills
+  - Remove the stupid zero minimum field that was not used.
+  - Spells are true, not 'true'.
+  - Skill results is robuster.
+  - Fix some typos in skill results.
+- Fix height and weight showing wrong info.
+- Typos on the front page.
+- BMR: Correctly round quickness bonus.
+- Fix implicit global for derived.
+- Fix for saving level up data.
+- Test: Add support for removing repeating rows.
+- Journal:
+  - Fix for bad entries (negative & words).
+  - Simplify date handling.
+- Attacks:
+  - Handle `W` critical code correctly (and generate it).
+  - Inventory/Attacks fix for melee/ranged attacks.
+  - Don't try and listen on NULL targets.
+  - Fetch the correct armor fields from remote targets.
+  - Fix critical codes to clamp at 9, not letting 10 slip though.
+  - Message about needing _2_ AP for spells, not 1.
+  - Better error handling for critical rolls.
+- Inventory
+  - Fix old value when changing type to something invalid.
+  - Persist type when moving items between sections.
+  - Correctly support 1/10th of a lb in inventory weights
+  - Handle bad weights a bit better too.
+  - Try not to trash hidden fields in items.
+  - Don't reset item count on edit.
+  - Don't barf on weird character weights (negative etc).
+  - Handle bad `systemdata`.
+  - Don't update twice on deleted data.
+- Add Qu*2, for people who want Qu _partially_ broken.
+
+
+# 2026-11-21
+
+- Fix some typos: Xbow no XBox, remove space in picklock
+- DB Update:
+    - Now calculate DB vs melee, missile, and area independently.
+    - Add movement mode and defense mode selectors
+    - Add selector if shield is active
+    - Add a dice button to roll shield from the page
+- Fix some dependencies
+- Use strict on skills.
+- Updates for spells
+- Fix for Endurance
+- FrontPage update no longer tries to update DB (old path).
+- Show all a targets DBs.
+- Handle creatures with critical reduction IV
+- Can now create 'area' attacks
+- Pull crit reduction when creating NPCs from PCs
+- Force crit reduction for everyone
+- Force change of movement mode on creation.
+- Attempt at auto update for characters
+
+
+# 2026-11-03?
+
+- Add a new onCheckAuto to reduce duplicate code and properties.
+- Tests for above.
+- Save events in the tests so you can change events in tests.
+
+# 2026-11-02
+
+- Spells:
+  - Fix for spell list ranks after level up.
+  - Fix for spell lists when ranks updates.
+  - Fix for spell lists on scr and stat changes.
+  - Fix spell mastery on updates.
+  - Add common buttons/refresh for all spells helpers.
+  - Implement the `refreshspells` and `refreshspellranks` buttons.
+  - In spell list info; show the scr_info and spellmastery_info
+  - Show general SCR bonus
+  - Tests for SCR/Spellmastery updates
+- Kill the reset workers function.
+- Reorg settings tab,
+- Refresh button for stats/realms.
+- Bonus Adder now understands PBonus and Rank bonuses.
+
+# 2026-10-28
+
+- Fix for levelup when it's not a specialised skill
+- Test-support `getAttrs`/`setAttrs` does not set nil fields.
+
+# 2026-10-27
+
+- Fix tracker to fetch characters again.
+- Remove rmuGetAttrs/rmuSetAttrs.
+- Fix the manual skillrefresh.
+- Fix for leveling up without any talents.
+- Remove a lot of debug messages.
+- BonusAdder is a bit more robust in the case of bad additions.
+
+# 2026-10-22a
+
+- Add `attr_fix` to work around an issue in Roll20 characters.
+
+# 2026-10-22
+
+- Add Arcane spell failure
+- Rearrange non-async code from rmuasync (moved to support)
+- Fix test dependencies to be more explicit
+- Spells:
+  - Fetch trickery & grace when casting spells
+  - Fix for total not being defined (again, rare error)
+  - Add a basic test for spell casting.
+  - More strictness in the spells page.
+- Fix attacks with strict
+
+# 2026-10-20
+
+- Add Arcane average option to the options in game
+- Stats
+  - Add a "Realm Stat" on the character sheet.  Like Will it's a phantom
+    stat, but having it clear is useful for Hybrids and Arcane users
+  - Kill the stat cache.  Now stuff pulls directly
+  - Stats automatically update from dependencies.
+  - Add a stat refresh button
+- Inventory Add Type (the toggle for the of item to add).  Fix handler so it toggles correctly.
+- Test Harness
+   - Handle multiple watchers on the same event.
+   - Trigger handlers when an attribute is changed.
+   - Handle triggering repeating section events.
+   - Handle repeating sections.
+   - Handle custom roll parsing.
+- Add standard suffixes for things like misc or bonus.  Avoid typos.
+- Skills update from dependencies.
+- Make PP Dev a special skill
+- Remove rmuSafe - seems like a failed idea.  Test better is the right solution.
+- Handle having pp multipliers with no PP
+- Handle invalid stats in skill updates
+- Grace & Trickery handled specifically for spell updates
+   - No longer rebuild everything for these.
+- Add new version of updateSkills & updateCategories
+   - Add test that every category updates.
+- RRs
+  - Can edit RRs miscbonus on sheet
+  - Show hybrid "realms" RRs
+  - RR & RR test now JS strict
+  - Updated dynamically
+  - Fix bug with hybrids
+  - Complete tests of nearly all realms
+  - Add refresh button
+- Fix Mental Focus and Endurance functions
+- Fix a couple of (rare?) bugs in async
+- Fix for rare bug in injuries (race condition)
+- Fix for rare bug in tracker (race condition)
+- Fix for rare bug in talents (race condition)
+- Show refresh counter for stats/skills
+- Removed used hack to get messages
+- Fix some race conditions in Edit.
+- Streamline version update process.
+- Fix build for RR changes.
+- Fix Training Packages needing a "Summoning" skill.
+- Levelup
+  - Fix a case were level could be shown as undefinied
+  - Remove pending on level/xp change.
+  - Use Roll20 dice roller to roll stat gains
+  - Report stat gains to chat (uses /whisper)
+  - Fix clear uses to not use a global.
+  - Show spent DP on the levelup summary page.
+  - Stat gains now counts organic + purchased stat gains.
+- Spell Mastery shown in info popup
+
+# 2026-09-29
+
+- Fix for options on the sheet
+
+
+# 2026-09-17
+
+- Add {Acid|Mana|Void} {Ball|Bolt} to weapon attacks.
+    Probably not helpful unless you own Arcane
+- Add bone & other as item materials
+
+# 2026-08-??
+
+Fix RR Popup @snowdragon
+
+# 2026-08-21
+Fix an issue causing creature DB to be trashed.  Simple fix while I rewrite all
+the DBs.
+
+
+
+# 2026-08-03
+
+Post GenCon updates.
+
+- Updates to some of the options.  
+- Another attempt to hide initiative tracker on PC sheets
+
 # 2026-07-28
 
 The pre-Gencon release.  Been a while with other things.  
@@ -196,12 +412,13 @@ Lots of tracker updates
 - Tracker:
   - Can add data using new as character
   - Characters now remember their tracker
-  - for All Characters methods to tracker
-  - Tracker can set everyones AP/round message
-  - Tracker can roll everyones initiative (not to turn tracker though)
+  - For All Characters methods to tracker
+  - Tracker can set every ones AP/round message
+  - Tracker can roll every ones initiative (not to turn tracker though)
   - Track base attributes
 - Add option for non-tracker initiative.
 - Clean up build so compiled/processed files go to build
+
 
 # 2026-01-08
 

@@ -84,24 +84,27 @@ function migrationCheck()
 			functionsToCall = [ ...functionsToCall, ...gatherMigrationFunctions(dataVersion)];
 		}
 
-			// if there is at least one migration to do we add "setCurrentVersion" to the end of the function list which is responsible to set the current dataversion
-			// then we call the function with name "firstFunction"
-			if (functionsToCall.length > 0) {
-				functionsToCall.push("setCurrentVersion");
-				console.log(caller, "functionsToCall", functionsToCall);
-				// shift() removes the first item of the array in place and returns it
-				const firstFunction = functionsToCall.shift();
-				window[firstFunction](functionsToCall);
-			}
+		// if there is at least one migration to do we add "setCurrentVersion" to the end of the function list which is responsible to set the current dataversion
+		// then we call the function with name "firstFunction"
+		if (functionsToCall.length > 0) {
+			functionsToCall.push("setCurrentVersion");
+			console.log(caller, "functionsToCall", functionsToCall);
+			// shift() removes the first item of the array in place and returns it
+			const firstFunction = functionsToCall.shift();
+			window[firstFunction](functionsToCall);
+		}
 	});
 }
 
-function setCurrentVersion()
+function setCurrentVersion(migrationChain)
 {
 	const caller = "setCurrentVersion:";
 	const currentVersion = versionsWithMigrations.at(-1);
+	const attrsToChange = { "data_version": currentVersion };
 	console.log(caller, "currentVersion:", currentVersion);
-	safeSetAttrs({ "data_version": currentVersion });
+	safeSetAttrs(attrsToChange, {}, function () {
+		callNextMigration(migrationChain);
+	});
 }
 
 function callNextMigration(migrationChain)
@@ -114,6 +117,53 @@ function callNextMigration(migrationChain)
 			console.log(caller, "nextMigration:", nextMigration);
 			window[nextMigration](migrationChain);
 		}
+	}
+}
+
+// Supports migration chaining, but is not intended to be run as non-last member of a migration chain due to its crashy nature
+function initializeGameType(migrationChain)
+{
+	const caller = "initializeGameType()";
+	let skipDetection = false;
+
+	// Precaution
+	/// This function must be the last item of migration chains due to the crashy nature of detectGameType().
+	/// Therefore, this function must make sure that the following conditions are met:
+	/// * The migration chain is empty, so that this function is definitely the last function called during migration.
+	///
+	/// If the conditions are not met, this function call is not the last during the running migration risking premature abort of the migration.
+	/// Therefore, the following conditions need to be met to ensure a smooth(er) process:
+	/// * No other items are this function call
+	/// * This function call is the last item
+	/// The following code aims to guarantee these conditions:
+	if (migrationChain.length > 0)
+	{
+		const initGameType = "initializeGameType";
+		skipDetection = true;
+		// Contains at least one "initializeGameType"
+		if (migrationChain.indexOf(initGameType) !== -1)
+		{
+			debugLog(caller, "Pushed to the end of the migration chain.");
+			// Remove every occurrence
+			migrationChain = migrationChain.filter(item => (item !== initGameType));
+		}
+		// Add new call to the end
+		migrationChain.push(initGameType);
+	}
+
+	// Check Game Type
+	if (skipDetection)
+	{
+		callNextMigration(migrationChain);
+	} else {
+		const gameType = detectGameType();
+		gameType.then(
+			(value) => {
+				safeSetAttrs(value, {}, function () {
+					callNextMigration(migrationChain);
+				});
+			}
+		);
 	}
 }
 /* initialization_migration_common end */

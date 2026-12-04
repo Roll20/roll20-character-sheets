@@ -4,11 +4,60 @@
 
 Consultez la [documentation](https://stephaned68.github.io/COF2e/)
 
+Testez la version beta sur [Roll20](https://app.roll20.net/join/20677494/PzCI6Q)
+
 ## Version courante
 
-v1.17.1 [Screenshot](cof2e.png)
+v1.19.0 [Screenshot](cof2e.png)
 
 ## Notes de version
+
+### Version _1.19.0_ (2026-11-30)
+
+- Fiche de PJ:
+  - Ajout d'options de dés aux jets de caractéristiques
+  - Ajout des compétences d'artisanat du Compagnon du joueur
+  - Ajout d'une option de configuration des langues (Osgild/Golarion)
+  - Reconnaissance des noms des potions dans la section _Ressources_
+  - Reconnaissance des noms des capacités de sort
+  - Ajout des modificateurs d'attaque `predilection` et `specialisation`
+  - Ajout d'un bouton pour utiliser un objet dans la section _Equipement_
+  - Ajout du jet d'attaque opposé dans la propriété de capacité `roll: xxxx`
+  - Affichage d'une icone sur les attaques liées à un équipement
+  - Ajout de la propriété d'arme `recharge` pour l'action de rechargement
+  - Déplacement du profil d'une voie de l'onglet _Configuration_ à _Capacités_
+  - Gestion des potions à la ceinture dans l'onglet _En main_
+  - Amélioration de la gestion des buffs
+
+- Fiche de PNJ:
+  - Ajout d'un bouton de transfert d'une ressource à un PJ
+  - Ajout d'une fréquence _par tour_ aux capacités
+  - Prise en compte des PC à l'import d'un statblock
+  - Prise en compte de `/2` aux DM des coups spéciaux
+  - Ajout d'un bouton pour utiliser un objet
+
+### Version _1.18.0_ (2026-09-20)
+
+- Fiche de PJ:
+  - Ajout des jets secrets au MJ (commande `/s`)
+  - Ajout du bouton d'activation des buffs dans l'onglet Attaques
+  - Amélioration des boutons Chance (affichage des DM en cas de dépense après une attaque ratée)
+  - Ajout de la condition spéciale _sans défense_ (cible avec DEF -5)
+  - Ajout de la propriété `bonus` aux équipements (bonus de compétence)
+  - Ajout des propriétés `type: parchemin`, `type: grimoire`, `type: combat` et `type: jour` aux ressources
+  - Ajout du modificateur d'attaque `crit` pour les coups critiques
+  - Ajout du modificateur d'attaque `seuil` pour les effets à partir d'un seuil au D20
+  - Fonction *LOOT* sans le script MOD ChatSetAttr
+  - Ajout d'une aide à la sélection des deux premières voies au niveau 1
+  - Ajout d'une aide à la sélection des modificateurs de peuples
+  - Ajout de la catégorie de taille du peuple
+  - Prise en compte de la petite taille pour le maniement des armes
+
+- Fiche de PNJ:
+  - Ajout des rangs de boss & filtres narratifs (Bestiaire)
+  - Ajout de la zone _Equipement divers_
+  - Prise en charge des capacités _par initiative_
+  - Fonction *LOOT* sans le script MOD ChatSetAttr
 
 ### Version _1.17.1_ (2026-07-19)
 

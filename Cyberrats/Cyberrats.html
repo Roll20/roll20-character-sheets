@@ -510,7 +510,8 @@
           <span class="hidden rangetext" name="attr_rangetext" value=""></span>
           <textarea class="maxwidth" spellcheck="false" name="attr_weapontext">Description and upgrades</textarea>
           <div class="upgrade-info" style="font-size: 0.8em; color: #666; margin-top: 2px;">
-            <span name="attr_upgrades"></span> upgrades, blows a fuse if second-highest die is <span name="attr_upgrades_plus_one"></span> or less.
+            <input type="hidden" name="attr_upgrades_plus_one" value="1">
+            <span name="attr_upgrades"></span> upgrades, blows a fuse if second-highest die is <span name="attr_upgrades_plus_one"></span> or less. With one or fewer dice, the fuse automatically blows.
           </div>
         </div>
         <hr class="armament-divider">
@@ -628,7 +629,8 @@
                     </span>
                     <textarea class="maxwidth" spellcheck="false" name="attr_weapontext">Description and upgrades</textarea>
                     <div class="upgrade-info" style="font-size: 0.8em; color: #666; margin-top: 2px;">
-                      <span name="attr_upgrades"></span> upgrades, blows a fuse if second-highest die is <span name="attr_upgrades_plus_one"></span> or less.
+                      <input type="hidden" name="attr_upgrades_plus_one" value="1">
+                      <span name="attr_upgrades"></span> upgrades, blows a fuse if second-highest die is <span name="attr_upgrades_plus_one"></span> or less. With one or fewer dice, the fuse automatically blows.
                     </div>
                   </div>
                   <hr class="armament-divider">
@@ -1537,6 +1539,24 @@
       </div>
     </section>
 
+    <section class="cycleeffects">
+      <div class="sectiontop">
+        <h2>CYCLE EFFECTS</h2>
+      </div>
+      <p>Add effects from enemies and Operatives below, then click CYCLE! to post them all to chat.</p>
+      <fieldset class="repeating_cycleeffects">
+        <label>Effect name
+          <input type="text" name="attr_effectname" placeholder="Effect name (optional)">
+        </label>
+        <label>Description
+          <textarea name="attr_effectdescription" placeholder="What happens each cycle?"></textarea>
+        </label>
+      </fieldset>
+      <div class="centerbtn">
+        <button class="btn" type="action" name="act_cycle">CYCLE!</button>
+      </div>
+    </section>
+
     <section class="camprogress">
         <h2 class="enemyheader">Military</h2>
       <div class="prog military">
@@ -1921,6 +1941,24 @@
       </div>
       <div class="centerbtn">
         <button class="dropbtn btn" type="action" name="act_drops">Generate Drops!</button>
+      </div>
+    </section>
+
+    <section class="cycleeffects">
+      <div class="sectiontop">
+        <h2>CYCLE EFFECTS</h2>
+      </div>
+      <p>Add effects below, then click CYCLE! to post them all to chat.</p>
+      <fieldset class="repeating_cycleeffects">
+        <label>Effect name
+          <input type="text" name="attr_effectname" placeholder="Effect name (optional)">
+        </label>
+        <label>Description
+          <textarea name="attr_effectdescription" placeholder="What happens each cycle?"></textarea>
+        </label>
+      </fieldset>
+      <div class="centerbtn">
+        <button class="btn" type="action" name="act_cycle">CYCLE!</button>
       </div>
     </section>
 
@@ -2408,6 +2446,37 @@
            {{range}}
         </div>
       {{/range}}
+      {{#actionRoll}}
+        <div class="sheet-roll">
+          <div class="sheet-main-roll">{{attribute}}: {{computed::action}}</div>
+          <div class="sheet-results-roll">{{results}}</div>
+        </div>
+        <div class="sheet-result">
+          {{#rollBetween() computed::action 1 2}}
+            <span class="sheet-reprecussion">{{success_at_cost}}</span>
+          {{/rollBetween() computed::action 1 2}}
+          {{#rollBetween() computed::action 3 4}}
+            <span class="sheet-reprecussion">You succeed, but {{success_at_cost}}</span>
+          {{/rollBetween() computed::action 3 4}}
+          {{#rollBetween() computed::action 5 6}}
+            <span class="sheet-success">Success!</span>
+          {{/rollBetween() computed::action 5 6}}
+        </div>
+        <div class="sheet-fuse">
+          {{#automaticFuse}}
+            One or fewer dice: the fuse automatically blows.
+          {{/automaticFuse}}
+          {{^automaticFuse}}
+            Fuse die: {{computed::fuse}} (blows on {{fuseThreshold}} or less).
+            {{#rollTotal() computed::blown 1}}
+              You blew a fuse!
+            {{/rollTotal() computed::blown 1}}
+            {{#rollTotal() computed::blown 0}}
+              Fuse intact.
+            {{/rollTotal() computed::blown 0}}
+          {{/automaticFuse}}
+        </div>
+      {{/actionRoll}}
       
 
 </rolltemplate>
@@ -2440,6 +2509,20 @@
   <div class="result">
     {{drops}} 
   </div>
+</rolltemplate>
+
+
+<rolltemplate class="sheet-rolltemplate-cycle">
+  <div class="sheet-cycle-header">CYCLE EFFECTS</div>
+  {{#message}}
+    <div class="sheet-cycle-description">{{message}}</div>
+  {{/message}}
+  {{#allprops() message}}
+    <div class="sheet-cycle-effect">
+      <div class="sheet-cycle-name">{{key}}</div>
+      <div class="sheet-cycle-description">{{value}}</div>
+    </div>
+  {{/allprops() message}}
 </rolltemplate>
 
 
@@ -2882,7 +2965,7 @@ function getMechMshop(mechType) {
     case "Leftovers":
       return "The first Power or Munition you use on your turn each round does not cost any Biotech or Diesel.";
     case "The Predatower":
-      return "On your turn, you may spend 1 <Biotech> to roll a die. If you roll less than or equal to your highest Attribute, gain 2 Diesel. You may do this as often as you'd like. This is not an action.";
+      return "On your turn, you may spend 1 Biotech to roll a die. If you roll less than or equal to your highest Attribute, gain 2 Diesel. You may do this as often as you'd like. This is not an action.";
     case "Spider":
       return "At the start of each mission, gain a number of chits equal to your Cyber score. At any point before or after a roll, you can give yourself or a Close ally 1 chit to increase that roll by 1.";
     default:
@@ -3261,7 +3344,8 @@ function getDropForRoll(faction, roll) {
       return DropTableRewards.FUEL;
       break;
     case EnemyFactions.SWARM: 
-      if(roll >= 5) return DropTableRewards.HEALTH;
+      if(roll >= 6) return DropTableRewards.CONSTRUCTION_PIECE;
+      if(roll >= 4) return DropTableRewards.HEALTH;
       return DropTableRewards.FUEL;
       break;
     case EnemyFactions.INTERLOPER_SPACE: 
@@ -3435,6 +3519,7 @@ on("clicked:repeating_weapon:rollweapon", function(eventInfo) {
 });
 
 on("clicked:repeating_arm:rollarm", function(eventInfo) {
+    const blownAttribute = eventInfo.sourceAttribute.replace(/_rollarm$/, "_blown");
     getAttrs([
       "repeating_arm_armname",
       "repeating_arm_rangetext",
@@ -3442,6 +3527,13 @@ on("clicked:repeating_arm:rollarm", function(eventInfo) {
       "repeating_arm_upgrades",
       "repeating_arm_harm",
       "repeating_arm_blown",
+      "smash",
+      "sly",
+      "cyber",
+      "dicemod",
+      "smash_fail",
+      "sly_fail",
+      "cyber_fail",
     ], function(values) {
           if(values.repeating_arm_blown === "on") {
             const armamentName = values.repeating_arm_armname;
@@ -3455,10 +3547,31 @@ on("clicked:repeating_arm:rollarm", function(eventInfo) {
             values.repeating_arm_rangetext = "";
           }
           
-      startRoll(`&{template:weapon} {{title=Armament}} {{name=@{character_name}}} {{description=${values.repeating_arm_weapontext}}}  {{weaponname=${values.repeating_arm_armname}}} {{harm=${values.repeating_arm_harm}}} {{range=${values.repeating_arm_rangetext}}}`,(results) => {
-          finishRoll(results.rollId, {});
-        }
-      );
+      // Attribute query
+      startRoll("! {{attribute=[[?{Attribute|Smash,0|Sly,1|Cyber,2}]]}}", (selection) => {
+        finishRoll(selection.rollId, {});
+        const attribute = ["smash", "sly", "cyber"][selection.results.attribute.result];
+        const numDice = (parseInt(values[attribute]) || 0) + (parseInt(values.dicemod) || 0);
+        const poolSize = numDice <= 0 ? 2 : numDice;
+        const diceNames = Array.from({ length: poolSize }, (_, index) => `die${index}`);
+        const poolRolls = diceNames.map(name => `{{${name}=[[d6]]}}`).join(" ");
+        const diceResults = poolSize === 1 ? "$[[0]]" : getResults(poolSize);
+        const fuseThreshold = (parseInt(values.repeating_arm_upgrades) || 0) + 1;
+        const automaticFuse = numDice <= 1 ? "{{automaticFuse=true}}" : "";
+
+        startRoll(`&{template:weapon} {{title=Armament}} {{name=@{character_name}}} {{description=${values.repeating_arm_weapontext}}} {{weaponname=${values.repeating_arm_armname}}} {{harm=${values.repeating_arm_harm}}} {{range=${values.repeating_arm_rangetext}}} {{actionRoll=true}} {{attribute=${attribute}}} ${poolRolls} {{results=${diceResults}}} {{action=[[0]]}} {{fuse=[[0]]}} {{blown=[[0]]}} {{fuseThreshold=${fuseThreshold}}} {{success_at_cost=${values[attribute + "_fail"]}}} ${automaticFuse}`, (results) => {
+          const dice = diceNames.map(name => results.results[name].result).sort((a, b) => b - a);
+          const blown = numDice <= 1 || dice[1] <= fuseThreshold;
+          finishRoll(results.rollId, {
+            action: numDice <= 0 ? dice[dice.length - 1] : dice[0],
+            fuse: numDice <= 1 ? 0 : dice[1],
+            blown: blown ? 1 : 0
+          });
+          if(blown) {
+            setAttrs({ [blownAttribute]: "on" });
+          }
+        });
+      });
   });
 });
 
@@ -3680,6 +3793,17 @@ on("change:hivedecayroom1 change:hivedecayroom2 change:hivedecayroom3 change:hiv
 
 on("sheet:opened", () => {
 console.log("Load");
+  getSectionIDs("repeating_arm", (ids) => {
+    if(ids.length === 0) return;
+    getAttrs(ids.map(id => `repeating_arm_${id}_upgrades`), (values) => {
+      const thresholds = {};
+      ids.forEach(id => {
+        thresholds[`repeating_arm_${id}_upgrades_plus_one`] =
+          (parseInt(values[`repeating_arm_${id}_upgrades`]) || 0) + 1;
+      });
+      setAttrs(thresholds);
+    });
+  });
   // Initialize our default values. Not necessary if we used translation.
   getAttrs(["smash_fail", "cyber_fail", "sly_fail", "smash", "sly", "cyber", "dicemod", "sublockedroom6"], (values) => {
     const sm = values.smash_fail;
@@ -3889,6 +4013,43 @@ on("clicked:secondaryMech", function() {
 
 
 
+function escapeCycleText(text) {
+  // Sanitize text so it won't be interpreted as roll syntax, template properties.
+  return text.replace(/[&<>{}\[\]@%?=|\r\n]/g, character => `&#${character.charCodeAt(0)};`);
+}
+
+on("clicked:cycle", function() {
+  getSectionIDs("repeating_cycleeffects", function(ids) {
+    const attributes = ["_reporder_repeating_cycleeffects"];
+    ids.forEach(id => {
+      attributes.push(`repeating_cycleeffects_${id}_effectname`, `repeating_cycleeffects_${id}_effectdescription`);
+    });
+
+    getAttrs(attributes, function(values) {
+      const savedOrder = (values._reporder_repeating_cycleeffects || "").split(",");
+      const orderedIDs = savedOrder.filter((id, index) => ids.includes(id) && savedOrder.indexOf(id) === index);
+      ids.forEach(id => {
+        if (!orderedIDs.includes(id)) orderedIDs.push(id);
+      });
+
+      const effects = [];
+      orderedIDs.forEach(id => {
+        const name = (values[`repeating_cycleeffects_${id}_effectname`] || "").trim();
+        const description = (values[`repeating_cycleeffects_${id}_effectdescription`] || "").trim();
+        if (name || description) {
+          const heading = `${effects.length + 1}. ${name || "Unnamed effect"}`;
+          effects.push(`{{${escapeCycleText(heading)}=${escapeCycleText(description || "No description provided.")}}}`);
+        }
+      });
+
+      const output = effects.length ? effects.join(" ") : "{{message=No cycle effects have been added.}}";
+      startRoll(`&{template:cycle} ${output}`, function(results) {
+        finishRoll(results.rollId, {});
+      });
+    });
+  });
+});
+
 on("clicked:drops", function() {
    getAttrs(["briDead", "milDead", "intDead", "divDead", "bonusDrops", "briny", "spaceIntDead", "swarmDead", "spaceDead"], (values) => {
     const isBriny = values.briny === "on";
@@ -4073,8 +4234,4 @@ const basebuttonlist = ["mainbase", "subbase", "hivebase"];
     });
 
 </script>
-
-
-
-
 
