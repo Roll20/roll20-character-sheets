@@ -1,0 +1,227 @@
+// Shared styles: fonts, colours, the sheet frame, containers, headings, inputs
+
+@use "tokens" as *;
+
+.wf {
+  @include tokens;
+
+  // Sheet frame
+  position: relative;
+  background-color: var(--color-white);
+  border: 6px double var(--color-orange);
+  padding: 0.5em;
+  margin-inline: 1em;
+  font-family: var(--font-text);
+
+  // Form fields
+  label {
+    font-family: var(--font-text-header);
+    margin-bottom: 0;
+    padding-right: 0;
+  }
+
+  textarea,
+  input {
+    background-color: var(--color-white);
+    border-radius: 0;
+    font-family: var(--font-text-input);
+  }
+
+  input[type="text"] {
+    padding-left: 0.5em;
+    border: 1px solid rgba(var(--color-rgb), 0.5);
+  }
+
+  input[type="number"] {
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    text-align: center;
+    font-family: var(--font-text-input);
+    border: 1px solid rgba(var(--color-rgb), 0.5);
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  textarea {
+    width: auto;
+    min-height: 3em;
+    max-height: 10em;
+    resize: vertical;
+    margin: 0;
+    padding: 0 0.25em;
+    border: 1px solid rgba(var(--color-rgb), 0.5);
+    scrollbar-width: thin;
+  }
+
+  // Layout
+  .wf__header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    margin-bottom: 1em;
+  }
+
+  // Input + label pairs
+  .wf-input {
+    padding: 0.25em;
+
+    label {
+      color: var(--text-normal);
+      text-transform: uppercase;
+
+      span {
+        vertical-align: bottom;
+        font-size: 1em;
+      }
+    }
+
+    input[type="text"] {
+      width: 100%;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      margin-right: 0.25em;
+    }
+
+    // checkbox + text side by side, no extra gap from line breaks in the markup
+    // (skills have their own layout)
+    &:not(.wf-skill) label:has(> input[type="checkbox"], > input[type="radio"]) {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    &:has(> textarea) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    &.inline {
+      display: grid;
+      gap: 0.25em;
+      grid-template-columns: 1fr 3fr;
+    }
+
+    // Big orange style names
+    &--style {
+      --container-color: var(--color-orange);
+      display: inline-block;
+      width: 100%;
+      padding: 0;
+
+      label {
+        text-align: start;
+        font-weight: 700;
+        color: var(--container-color);
+        text-transform: uppercase;
+        font-family: var(--font-text-header);
+        font-size: 2em;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // A value / max pair under one label
+  .wf-valuemax {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 0.25em;
+    padding: 0.25em;
+    align-items: flex-end;
+
+    > label {
+      color: var(--container-color);
+      text-transform: uppercase;
+      margin-bottom: 0.25em;
+    }
+
+    .wf-input {
+      display: grid;
+      min-width: 0;
+      background-color: var(--color-white);
+
+      label {
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
+      // fill the column instead of the browser's default number width
+      input[type="number"] {
+        width: 100%;
+        min-width: 0;
+        margin: auto;
+      }
+    }
+  }
+
+  .wf-heading {
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--text-normal, var(--color-black));
+    font-family: var(--font-text-header);
+    grid-column: 1 / -1;
+  }
+
+  .wf__body {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5em;
+  }
+
+  .wf-container {
+    padding: 0 0.5em 0.5em;
+    border: 4px solid var(--border-color, var(--color-black));
+  }
+
+  .wf__portrait {
+    padding: 0;
+    max-height: 20em;
+    overflow: hidden;
+    background-color: var(--color-parchment);
+
+    img {
+      -o-object-fit: cover;
+      object-fit: cover;
+      -o-object-position: top;
+      object-position: top;
+      height: 100%;
+      width: 100%;
+      border: none;
+    }
+  }
+
+  label:has(:checked) span {
+    text-decoration: underline;
+  }
+
+  // Roll20 adds these around each row of a repeating section
+  .repcontainer .repitem + .repitem {
+    margin-top: 0.25em;
+    padding-top: 0.25em;
+    border-top: 1px dashed var(--border-color);
+  }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .wf textarea {
+    &::-webkit-scrollbar {
+      width: 0.5rem;
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--input-color-active);
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .wf .wf__body {
+    grid-template-columns: 1fr;
+  }
+}

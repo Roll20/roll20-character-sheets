@@ -1,0 +1,17 @@
+export const conditions = [
+  { label: "Burned" },
+  { label: "Caught" },
+  { label: "Confused", level: true },
+  { label: "Discordant" },
+  { label: "Expanded" },
+  { label: "Exposed" },
+  { label: "Fatigued", level: true },
+  { label: "Frightened", level: true },
+  { label: "Invigorated", level: true },
+  { label: "Hidden" },
+  { label: "Poisoned", level: true },
+  { label: "Rehabilitating", level: true, max: "6" },
+  { label: "Rested", level: true },
+  { label: "Stunned", level: true },
+  { label: "Wounded", level: true, max: "3" },
+];
