@@ -4,6 +4,21 @@ All notable changes to the Mythras sheet will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
+## Unreleased
+### Added
+- JSON import reads two optional lists, `arcane_magic_spells` and `divine_magic_spells`, for Classic Fantasy characters. Each creates an Arcane Magic or Divine Magic tradition linked to Arcane Casting/Arcane Knowledge or Channel/Piety, with its spells as abilities of that type.
+- JSON import handles how Mythras Encounter Generator (MEG) Classic Fantasy templates record magic:
+  - Channel and Piety together create a Divine Magic tradition, and Arcane Casting and Arcane Knowledge together create an Arcane Magic tradition, even with no spell list, as Sorcery and Theism skills already do.
+  - `sorcery_spells` are imported as Arcane Magic spells when the character has Arcane Casting and Arcane Knowledge but not Invocation and Shaping.
+  - `folk_spells` are imported as Divine Magic spells when the character has Channel and Piety but not Folk Magic.
+  - Without this, those spells were imported with no tradition.
+  - Imported Arcane and Divine Magic spells get the intensity advanced trait, as Mysticism talents do.
+
+### Fixed
+- Channel now uses INT+CHA, per Classic Fantasy 1.0.
+- Piety is now a known professional skill (CHA+POW), so imports create it as a professional skill rather than a passion. This includes Piety skills that name the deity, such as "Piety (Loth)" or "Piety: Plague God", which keep their full name.
+- JSON import no longer fails with a TypeError when `cult_rank` is missing and the character has Folk Magic, Animism, Mysticism, Sorcery or Theism skills.
+
 ## 3.8
 ### Fixed
 - Corrected damage modifier calculations for table values above 50
