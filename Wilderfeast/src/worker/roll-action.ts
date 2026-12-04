@@ -40,13 +40,15 @@ export function rollAction(approach: Approach): void {
 
     const action = getTranslationByKey("action") || "Action";
     const frightened = getTranslationByKey("frightened") || "Frightened";
-    // Frightened lowers the action die
+    // Frightened lowers the action die, but zero is the minimum
     const frightenedLevel = values.frightened === "on" ? Number(values.frightened_level) : 0;
-    const frightenedPenalty = frightenedLevel > 0 ? `+ ${-frightenedLevel}[${frightened}]` : "";
-    properties.roll_action = `[[1d${wild ? 20 : 8}[${action}] ${frightenedPenalty}]]`;
+    const frightenedPenalty = frightenedLevel > 0 ? ` - ${frightenedLevel}[${frightened}]` : "";
+    properties.roll_action = `[[1d${wild ? 20 : 8}[${action}]${frightenedPenalty}]]`;
 
     const roll = await startRoll(rollText("action", properties));
-    finishRoll(roll.rollId);
+    finishRoll(roll.rollId, {
+      roll_action: Math.max(0, roll.results.roll_action.result),
+    });
   });
 }
 
