@@ -1,4 +1,10 @@
+import { version } from "../data/Version";
 import { rollAction } from "./roll-action";
+
+// Handle sheet version
+on("sheet:opened", () => {
+  setAttrs({ version }, { silent: true });
+});
 
 // Handle conditions that affect other attributes
 on("change:fatigued change:fatigued_level", () => {
