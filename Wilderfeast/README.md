@@ -38,7 +38,14 @@ $ npm run format
 
 # Lint and fix the TypeScript, SCSS, and .astro files
 $ npm run lint
+
+# Run the tests
+$ npm test
 ```
+
+## Tests
+
+The tests use [Vitest](https://vitest.dev) and sit next to the code they test, like `src/worker/roll-action.test.ts`. Roll20's sheetworker functions (`getAttrs`, `setAttrs`, `startRoll`, etc.) only exist on Roll20, so `src/worker/mock-roll20.ts` stands in for them and keeps the attributes in memory. Check out the tests for examples.
 
 ## Folders
 
@@ -48,8 +55,8 @@ src/
 ├── components/         # one .astro file per section
 ├── data/               # skills, styles, conditions, etc.
 ├── styles/             # shared SCSS
-├── templates/          # roll templates
-├── worker/             # sheetworkers
+├── templates/          # roll templates and their tests
+├── worker/             # sheetworkers and their tests
 ├── types/              # types for Roll20
 └── pages/index.astro   # the page Astro builds
 ```
