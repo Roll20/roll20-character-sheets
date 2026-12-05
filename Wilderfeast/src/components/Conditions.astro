@@ -1,0 +1,76 @@
+---
+import { conditions } from "../data/Conditions";
+---
+
+<div class="wf-container wf-red col-span-4 wf__conditions grid">
+  <h3 class="wf-heading" data-i18n="conditions">
+    Conditions
+  </h3>
+  {conditions.map((condition) => {
+    const name = condition.name;
+    const label = name[0].toUpperCase() + name.slice(1);
+    return (
+      <div class="wf-input wf-condition">
+        <label>
+          <input name={`attr_${name}`} type="checkbox" />
+          <span data-i18n={name}>{label}</span>
+          {condition.level && (
+            <Fragment>
+              &nbsp;<span>X</span>
+            </Fragment>
+          )}
+        </label>
+        {condition.level && (
+          <input
+            class="wf-condition__level"
+            name={`attr_${name}_level`}
+            type="number"
+            value="1"
+            min="1"
+            placeholder="0"
+            max={condition.max}
+          />
+        )}
+      </div>
+    );
+  })}
+</div>
+
+<style is:global lang="scss">
+  .wf {
+    .wf__conditions {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .wf-condition {
+      display: flex;
+      padding: 0;
+
+      label {
+        margin: auto 0;
+      }
+
+      span {
+        opacity: 0.5;
+        color: var(--color-black);
+      }
+
+      &:has(:checked) span {
+        color: var(--container-color);
+        font-weight: 700;
+        opacity: 1;
+      }
+
+      .wf-condition__level {
+        opacity: 0;
+        width: 3.5em;
+        margin-left: auto;
+        color: var(--text-normal);
+      }
+
+      &:has(:checked) .wf-condition__level {
+        opacity: 1;
+      }
+    }
+  }
+</style>
