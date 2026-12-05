@@ -1,6 +1,6 @@
 # Welcome to Wilderfeast
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue.svg?cacheSeconds=2592000)
+![Version](https://img.shields.io/badge/version-2.0-blue.svg?cacheSeconds=2592000)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
 
@@ -41,6 +41,9 @@ $ npm run lint
 
 # Run the tests
 $ npm test
+
+# Check the types
+$ npm run typecheck
 ```
 
 ## Tests
