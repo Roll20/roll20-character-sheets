@@ -437,10 +437,11 @@
     </div>
     <div class="tcg-section tcg-import-section">
       <input type="checkbox" name="attr_toggle-import" class="tcg-toggle" id="toggle-import" value="1">
-      <label class="tcg-header-title" for="toggle-import"><span>Import / Export</span></label>
+      <label class="tcg-header-title" for="toggle-import"><span>Import</span></label>
       <div class="tcg-content">
         <div class="tcg-import-panel">
           <textarea name="attr_import_json" title="@{import_json}" rows="8" placeholder="JSON"></textarea>
+          <span class="tcg-import-error" name="attr_import_error" role="alert"></span>
           <div class="tcg-options" style="display: none;">
             <label>
               <input type="checkbox" name="attr_import_ignore_errors" value="1">
@@ -753,6 +754,9 @@ const PK={
 };
 
 const ImportadorJSON={
+ mensagens:{
+  formatoImportacaoInvalido:"Use a Unit Builder JSON with a unit ID and name. Sheet exports cannot be imported. Your character data has not been changed."
+ },
  dicionario:{
   camposFicha:{
    creature:"unit.creature | collections.Race.Tags",
@@ -992,8 +996,13 @@ const ImportadorJSON={
   return destino;
  },
  preparar(dados){
-  let unit=dados.unit||{},
-   cols=dados.collections||{},
+  let unit=dados?.unit;
+  if(!unit||typeof unit!="object"||Array.isArray(unit)||
+   typeof unit.id!="string"||!unit.id.trim()||
+   typeof unit.name!="string"||!unit.name.trim()){
+   throw new Error(this.mensagens.formatoImportacaoInvalido);
+  }
+  let cols=dados.collections||{},
    allActions=this.lista(dados.actions),
    passiveActions=this.passives(allActions),
    traitSource=this.unicosPorId([...this.lista(dados.traits),...passiveActions]),
@@ -1256,7 +1265,7 @@ const ImportadorJSON={
  async aplicarNoRoll20(final){
   if(!final)return;
   this.normalizarFinal(final);
-  await PK.salvarAtributos({...final.atributos,...this.estadoSecoes(final),...this.estadosDestaque(final.atributos),...this.estadosValores(final.atributos),popup_state:""},{silent:true});
+  await PK.salvarAtributos({...final.atributos,...this.estadoSecoes(final),...this.estadosDestaque(final.atributos),...this.estadosValores(final.atributos),import_error:"",popup_state:""},{silent:true});
   await PK.salvarRepeating("weapons",(final.attacks||[]).concat(final.actions||[]));
   await PK.salvarRepeating("traits",final.traits||[]);
   await PK.salvarRepeating("spells",final.spells||[]);
@@ -1455,11 +1464,16 @@ simularRepeating(secao,itens=[],final=null){
   },{silent:true});
  },
  async acaoImportar(){
-  let a=await PK.pegarAtributos(["import_json","import_ignore_errors"]),
-   r=this.parse(a.import_json||"");
+  try{
+   let a=await PK.pegarAtributos(["import_json","import_ignore_errors"]),
+    r=this.parse(a.import_json||"");
 
-  if(!r.ok&&!a.import_ignore_errors)throw new Error(r.errors.join("\n"));
-  return this.importarTexto(a.import_json||"",{salvar:1});
+   if(!r.ok&&!a.import_ignore_errors)throw new Error(r.errors.join("\n"));
+   return await this.importarTexto(a.import_json||"",{salvar:1});
+  }catch(e){
+   await PK.salvarAtributos({import_error:e.message||String(e)},{silent:true});
+   throw e;
+  }
  },
  async acaoSalvarSlot(){
   let a=await PK.pegarAtributos(["import_json","popup_save_slot"]),
@@ -1490,6 +1504,7 @@ simularRepeating(secao,itens=[],final=null){
  },
  async acaoLimparImport(){
   return PK.salvarAtributos({
+   import_error:"",
    import_json:"",
    popup_save_slot:"0",
    popup_load_slot:"0",
@@ -1500,6 +1515,7 @@ simularRepeating(secao,itens=[],final=null){
  },
  async acaoLimparTudo(){
   return PK.salvarAtributos({
+   import_error:"",
    import_json:"",
    import_json_slot_1:"",
    import_json_slot_2:"",
