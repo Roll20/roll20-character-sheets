@@ -1786,7 +1786,7 @@ on('clicked:reg_sleep-action', async (info) => {
 		let LENew = resultsOnly["le"];
 		let LEChanged = resultsOnly["lerequired"];
 
-		if (LEChanged === 1 && duration > 0)
+		if (LEChanged === 1)
 		{
 
 			// No need for calculations in case the regeneration is fixed
@@ -1852,13 +1852,6 @@ on('clicked:reg_sleep-action', async (info) => {
 				LERegTotal = resultsOnly["lefixed"];
 			}
 			LERegTotal = Math.max(LERegTotal, regLimitLower["le"]);
-		} else if (LEChanged === 1 && duration === 0) {
-			// No sleep, no regeneration
-			LERegTotal = 0;
-			computed["lebase"] = 0;
-			computed["lead"] = 0;
-			computed["leko"] = 0;
-			LEChanged = 0;
 		}
 		/// Finish
 		LENew += LERegTotal;
@@ -1877,28 +1870,13 @@ on('clicked:reg_sleep-action', async (info) => {
 		let AUChanged = 0;
 
 		if (
-			(
-				(resultsOnly["aurequired"] === 1)
-				||
-				(Object.hasOwn(resultsOnly, "sleepdisordercase"))
-			)
-			&&
-			(duration > 0)
+			(resultsOnly["aurequired"] === 1)
+			||
+			(Object.hasOwn(resultsOnly, "sleepdisordercase"))
 		)
 		{
 			// Calculations
 			AUNew = DSAround(sleepDisorderAULimit * AUMax);
-		} else if (
-			(
-				(resultsOnly["aurequired"] === 1)
-				||
-				(Object.hasOwn(resultsOnly, "sleepdisordercase"))
-			)
-			&&
-			(duration === 0)
-		)
-		{
-			AUNew = AU;
 		}
 
 		/// Always show the non-maximum AU, even if it did not change due to the second bad night in a row
@@ -1927,24 +1905,20 @@ on('clicked:reg_sleep-action', async (info) => {
 		const overexertion = resultsOnly["ox"];
 		const overexertionMax = resultsOnly["oxmax"];
 		const overexertionMin = 0;
-		let exhaustionNew = 0;
+		let exhaustionNew = exhaustion;
 		let exhaustionLoss = 0;
 		let exhaustionAddiction = 0;
 		let exhaustionChange = 0;
-		let overexertionNew = 0;
+		let overexertionNew = overexertion;
 		let overexertionLoss = 0;
 		let overexertionAddiction = 0;
 		let overexertionChange = 0;
 
 		/// Regeneration can only take place if not under severe food restriction or even mild addiction withdrawal
 		if (
-			(duration > 0)
-			&&
-			(
-				(resultsOnly["xhrequired"])
-				||
-				(resultsOnly["oxrequired"])
-			)
+			(resultsOnly["xhrequired"])
+			||
+			(resultsOnly["oxrequired"])
 		)
 		{
 			// Determine regeneration case
@@ -2045,18 +2019,6 @@ on('clicked:reg_sleep-action', async (info) => {
 					debugLog(caller, "Default case of exhaustion/overexertion regCase triggered. Should not happen.");
 					break;
 			}
-		} else if (
-			(duration === 0)
-			&&
-			(
-				(resultsOnly["xhrequired"])
-				||
-				(resultsOnly["oxrequired"])
-			)
-		)
-		{
-			exhaustionNew = exhaustion;
-			overexertionNew = overexertion;
 		}
 		/// Finish
 		/// Show exhaustion if there is overexertion even if no regeneration took place
@@ -2087,7 +2049,7 @@ on('clicked:reg_sleep-action', async (info) => {
 		let AEMetal = 0;
 		let AENew = resultsOnly["ae"];
 
-		if (resultsOnly["aerequired"] === 1 && duration > 0)
+		if (resultsOnly["aerequired"] === 1)
 		{
 			// No need for calculations in case the regeneration is fixed
 			/// Calculate the total amount of regeneration from all sources
@@ -2183,16 +2145,6 @@ on('clicked:reg_sleep-action', async (info) => {
 				AERegTotal = resultsOnly["aefixed"];
 			}
 			AERegTotal = Math.max(AERegTotal, regLimitLower["ae"]);
-		} else if (resultsOnly["aerequired"] === 1 && duration === 0)
-		{
-			// No sleep, no regeneration
-			AERegTotal = 0;
-			AEBase = 0;
-			AEAD = 0;
-			AESS = 0;
-			AEIN = 0;
-			AERT = 0;
-			AEMetal = 0;
 		}
 		/// Finish
 		if (resultsOnly["aerequired"] === 1)
@@ -2218,8 +2170,6 @@ on('clicked:reg_sleep-action', async (info) => {
 		let raptureGain = 0;
 
 		if (
-			(duration > 0)
-			&&
 			(resultsOnly["kerequired"] === 1)
 			&&
 			(resultsOnly["rtrequired"] === 1)
@@ -2242,19 +2192,6 @@ on('clicked:reg_sleep-action', async (info) => {
 			raptureGain = Math.abs(KEChange);
 			raptureNew += raptureLoss + raptureGain;
 			raptureNew = Math.max(raptureMin, raptureNew);
-		} else if (
-			(duration === 0)
-			&&
-			(resultsOnly["kerequired"] === 1)
-			&&
-			(resultsOnly["rtrequired"] === 1)
-		)
-		{
-			KERegTotal = 0;
-			KENew = resultsOnly["ke"];
-			raptureGain = 0;
-			raptureLoss = 0;
-			raptureNew = resultsOnly["rt"];
 		}
 		/// Finish
 		if (resultsOnly["kerequired"] === 1 && resultsOnly["rtrequired"] === 1)
@@ -2333,7 +2270,6 @@ on('clicked:reg_sleep-action', async (info) => {
 		);
 	}
 });
-
 
 // Generating Regeneration Roll (Deep Breath)
 on(
