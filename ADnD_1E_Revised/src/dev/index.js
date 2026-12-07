@@ -7798,7 +7798,7 @@ on(
       finishRoll(roll.rollId, {
         //'name of key': 'computed value'
         // hides "hits AC" in roll based on sheet settings
-        bestAChit: hideBestAC ? 99 : bestAC,
+        bestAChit: hideBestAC ? 99 : bestAC >= 10 ? '≥10' : bestAC,
         ammoTracking: isRanged ? weaponTracking : 99,
         ammo: currentAmmo,
         ammoMax: ammoMax,
