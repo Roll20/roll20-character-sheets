@@ -152,10 +152,13 @@ const isAlphaNumericWithSpaces = async (attr) => {
 };
 
 // Number Validation
-const numbersOnly = async (attr) => {
+const numbersOnly = async (attr, isDec) => {
   // numbers and/or - + symbols before number are allowed
-  // add a `(?:\.[0-9]+)?` after the `[0-9]+` bit if decimals are allowed
-  return /^[-+]?[0-9]+$/.test(attr) ? 1 : 0;
+  if (isDec) {
+    return /^[-+]?[0-9]+(?:\.[0-9]+)?$/.test(attr) ? 1 : 0;
+  } else {
+    return /^[-+]?[0-9]+$/.test(attr) ? 1 : 0;
+  }
 };
 
 // generate a unique ID 100 % of the time
@@ -216,9 +219,13 @@ on(
       'hitpoints_3_class',
     ]);
     const output = {};
+    let isDec = 0;
     const attr = v[`${eventInfo.sourceAttribute}`];
+    if (`${eventInfo.sourceAttribute} === 'hitpoints_1_class' || ${eventInfo.sourceAttribute} === 'hitpoints_2_class' || ${eventInfo.sourceAttribute} === 'hitpoints_3_class'`) {
+      isDec = 1;
+    }
     // validate input
-    const isNumber = await numbersOnly(attr);
+    const isNumber = await numbersOnly(attr, isDec);
     // clog(`NUMBER?: ${isNumber}`);
     // write to a hidden checkbox in html ie 'X_error', CSS to style
     output[`${eventInfo.sourceAttribute}_error`] = isNumber;
@@ -814,9 +821,9 @@ const migrateHP = async (current_version, final_version) => {
   const v = await getAttrsAsync(['hitpoints_max', 'hitpoints_1_class', 'hitpoints_2_class', 'hitpoints_3_class']);
   const output = {};
   const hitPointsMax = int(v.hitpoints_max);
-  const hitpoints_1_class = int(v.hitpoints_1_class);
-  const hitpoints_2_class = int(v.hitpoints_2_class);
-  const hitpoints_3_class = int(v.hitpoints_3_class);
+  const hitpoints_1_class = float(v.hitpoints_1_class).toFixed(2);
+  const hitpoints_2_class = float(v.hitpoints_2_class).toFixed(2);
+  const hitpoints_3_class = float(v.hitpoints_3_class).toFixed(2);
   const totalClassHP = Math.max(0, hitpoints_1_class) + Math.max(0, hitpoints_2_class) + Math.max(0, hitpoints_3_class);
 
   // If older sheet has no HP per class but has a total max, migrate it to class 1
@@ -3444,9 +3451,9 @@ const calcHP = async () => {
   // if monster do not sync, otherwise follow user settings
   syncHpFlag = isMonster ? 0 : syncHpFlag;
   const hitPointsMax = int(v.hitpoints_max);
-  const hitpoints_1_class = Math.max(0, int(v.hitpoints_1_class));
-  const hitpoints_2_class = Math.max(0, int(v.hitpoints_2_class));
-  const hitpoints_3_class = Math.max(0, int(v.hitpoints_3_class));
+  const hitpoints_1_class = Math.max(0, float(v.hitpoints_1_class).toFixed(2));
+  const hitpoints_2_class = Math.max(0, float(v.hitpoints_2_class).toFixed(2));
+  const hitpoints_3_class = Math.max(0, float(v.hitpoints_3_class).toFixed(2));
   const class1 = hitpoints_1_class !== 0 ? 1 : 0;
   const class2 = hitpoints_2_class !== 0 ? 1 : 0;
   const class3 = hitpoints_3_class !== 0 ? 1 : 0;
