@@ -874,7 +874,7 @@ const weaponMacroUpdate = async (current_version, final_version) => {
   console.trace('weaponMacroUpdate called');
   const idArray = await getSectionIDsAsync('repeating_weapon');
   const fields = idArray.map((id) => `repeating_weapon_${id}_weapon_macro_text`);
-  const v = await getAttrsAsync(['default_attack_macro', ...fields]);
+  const v = await getAttrsAsync(['default_attack_macro_text', ...fields]);
   const output = {};
   const replacements = {
     weapon_old:
@@ -912,8 +912,8 @@ const weaponMacroUpdate = async (current_version, final_version) => {
     }
   });
   // ensures that the on-sheet default also gets updated
-  if (oldVersions.includes(v.default_attack_macro)) {
-    output.default_attack_macro = replacements.weapon_current;
+  if (oldVersions.includes(v.default_attack_macro_text)) {
+    output.default_attack_macro_text = replacements.weapon_current;
   }
 
   output.sheet_version = current_version;
@@ -3885,9 +3885,9 @@ const repeatingNWPString = ['nwp_attribute', 'nwp_attribute_value', 'nwp_macro_t
 const repeatingNWPAll = [...repeatingNWPNumber, ...repeatingNWPString];
 
 const setAttackMacro = async (id) => {
-  const v = await getAttrsAsync(['default_attack_macro']);
+  const v = await getAttrsAsync(['default_attack_macro_text']);
   const output = {};
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   // clog(`set repeating_weapon_${id}_weapon_macro_text macro-text`);
   output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
   await setAttrsAsync(output, {silent: true});
@@ -4027,15 +4027,15 @@ on('sheet:opened', async (eventInfo) => {
   await setAttrsAsync(output, {silent: true});
 });
 
-on('change:default_attack_macro', async (eventInfo) => {
+on('change:default_attack_macro_text', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
-  const v = await getAttrsAsync(['default_attack_macro']);
-  const currentMacroText = v.default_attack_macro;
+  const v = await getAttrsAsync(['default_attack_macro_text']);
+  const currentMacroText = v.default_attack_macro_text;
   if (currentMacroText !== '') return;
 
   // macro has been reset. set default
   const output = {};
-  output.default_attack_macro = attackMacroDefault;
+  output.default_attack_macro_text = attackMacroDefault;
   // clog(`Macro has been Reset`);
   await setAttrsAsync(output, {silent: true});
 });
@@ -4043,13 +4043,13 @@ on('change:default_attack_macro', async (eventInfo) => {
 on('change:repeating_weapon:weapon_macro_text', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
   const id = eventInfo.sourceAttribute.split('_')[2];
-  const v = await getAttrsAsync([`repeating_weapon_${id}_weapon_macro_text`, 'default_attack_macro']);
+  const v = await getAttrsAsync([`repeating_weapon_${id}_weapon_macro_text`, 'default_attack_macro_text']);
   const currentMacroText = v[`repeating_weapon_${id}_weapon_macro_text`];
   if (currentMacroText !== '') return;
 
   // macro has been reset. set default
   const output = {};
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
   // clog(`Macro has been Reset`);
   await setAttrsAsync(output, {silent: true});
@@ -4059,8 +4059,8 @@ on('change:repeating_weapon:weapon_macro_text', async (eventInfo) => {
 on('clicked:updateweaponsmacros', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
   const output = {};
-  const v = await getAttrsAsync(['default_attack_macro']);
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const v = await getAttrsAsync(['default_attack_macro_text']);
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   const idArrayWeapons = await getSectionIDsAsync('weapon');
   _.each(idArrayWeapons, (id) => {
     output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
@@ -5135,7 +5135,7 @@ const calcHitTable = async (eventInfo) => {
   if (classSelected === 2 || classSelected === 6) {
     if (!fighter5Selected) {
       // regular progression
-      console.log(`Change detected: fighter5Selected:${fighter5Selected} Regular progression`);
+      // console.log(`Change detected: fighter5Selected:${fighter5Selected} Regular progression`);
       if (levelSelected === 0) {
         output[`thac-10`] = 26;
         output[`thac-9`] = 25;
@@ -5369,7 +5369,7 @@ const calcHitTable = async (eventInfo) => {
       }
     } else {
       // 5% progression
-      console.log(`Change detected: fighter5Selected:${fighter5Selected} 5% progression`);
+      // console.log(`Change detected: fighter5Selected:${fighter5Selected} 5% progression`);
       if (levelSelected === 0) {
         output[`thac-10`] = 26;
         output[`thac-9`] = 25;
