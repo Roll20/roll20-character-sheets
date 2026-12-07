@@ -2,7 +2,7 @@
 <script type="text/worker">
   //# sourceURL=SWADE.js
 const sheetVersionPrefix = 'Official Savage Worlds v';
-const sheetVersion = '1.00.32';
+const sheetVersion = '1.00.33';
 
 // Define colors for Logs
 const r20color = '#E948C9';
@@ -426,7 +426,7 @@ const upgradeSheet = function (
   let setSheetVersion = sheetVersionPrefix + sheetVersion;
   log('shetSheetVersion', setSheetVersion, 'lime');
   setattrvals['character_sheet'] = setSheetVersion;
-  getAttrs(['character_sheet', 'initializeStatblock', 'wci'], function (v) {
+  getAttrs(['character_sheet', 'initializeStatblock', 'wci', 'racename'], function (v) {
     if (v.wci === '') {
       setattrvals['WCI'] = '✪';
     }
@@ -595,6 +595,17 @@ const upgradeSheet = function (
     if (versionthree < 0.31) {
       log('Sheet Version', 'Upgrading to version 0.0.31', '#CCCCFF');
       setattrvals['newcontent'] = 'unread';
+    }
+    if (versionthree < 0.33) {
+      log('Sheet Version', 'Upgrading to version 0.0.33', '#CCCCFF');
+      setattrvals['newcontent'] = 'unread';
+      //Race was renamed to Ancestry, relabels sheets still showing the old default label
+      if (v.racename === 'Race') {
+        setattrvals['racename'] = getTranslationByKey('race');
+      }
+      //Weapons and gear now default to carried, also recalculates the load for rows that were never ticked
+      repeatingSimpleSumWCheck('weapons', 'weaponweight', 'weapontotalweightcarried', 'weaponcarried', 'on');
+      repeatingSimpleSumWCheck('gear', 'totalItemWeight', 'geartotalweightcarried', 'itemcarried', 'on');
     }
     setAttrs(setattrvals);
     //setAttrs(setattrvals, { silent: true });
@@ -861,19 +872,13 @@ traits.forEach(trait => {
   });
 });
 
-//Set Starting Attributes to d6
+//Set Starting Attributes to d6 on a fresh character only
 on('change:attsatdsix', function (eventInfo) {
-  let defaultdtype = '4';
-  if (eventInfo.newValue === '1') {
-    //console.log("### Set default starting Die Type to d6");
-    defaultdtype = '6';
-  }
-  setAttrs({
-    agility: defaultdtype,
-    smarts: defaultdtype,
-    spirit: defaultdtype,
-    strength: defaultdtype,
-    vigor: defaultdtype,
+  if (eventInfo.newValue !== '1') return;
+  getAttrs(attributeNames, v => {
+    if (attributeNames.every(att => +v[att] === 4)) {
+      setAttrs(Object.fromEntries(attributeNames.map(att => [att, '6'])));
+    }
   });
 });
 
@@ -1104,17 +1109,18 @@ on('change:wealth change:wealthwild', function (eventInfo) {
 
 //Hanlde themes
 on('change:sheet_theme', function (eventInfo) {
-  //Make the changes
+  //Make the changes. Compendium drops can set the theme as a number
   const updatedValues = {};
-  if (eventInfo.newValue === '1') {
+  const theme = `${eventInfo.newValue}`;
+  if (theme === '1') {
     //Deadlands
     updatedValues.logo = 'Deadlands';
     updatedValues.background = '2';
-  } else if (eventInfo.newValue === '2') {
+  } else if (theme === '2') {
     //Pathfinder
     updatedValues.logo = 'Pathfinder';
     updatedValues.background = '2';
-  } else if (eventInfo.newValue === '3') {
+  } else if (theme === '3') {
     //Rifts
     updatedValues.logo = 'Rifts';
     updatedValues.background = '3';
@@ -1503,20 +1509,17 @@ on(
         let stackCalc = 0;
         //cycle through each row
         log('Cycle through', 'About to start', 'darkorange');
-        for (let b = 0; b < listOfFields.length; b++) {
+        for (let b = 0; b < idArray.length; b++) {
           log('Checking it out', 'Cycling through the armor', 'darkorange');
           //Check if Armor is worn; armorworn = 1
           eToughness =
             parseInt(v[`repeating_armor_${idArray[b]}_embeddedtoughness`]) || 0;
           let eStack =
-            parseInt(v[`repeating_armor_${idArray[b]}_armorstack`]) || 0;
-          if (v[`repeating_armor_${idArray[b]}_armorWorn`] === '1') {
+            parseFloat(v[`repeating_armor_${idArray[b]}_armorstack`]) || 0;
+          const areaProtected = `${v[`repeating_armor_${idArray[b]}_AreaProtected`]}`;
+          if (`${v[`repeating_armor_${idArray[b]}_armorWorn`]}` === '1') {
             //armor is worn, now check if it covers the Torso
-            if (
-              v[`repeating_armor_${idArray[b]}_AreaProtected`] !== '1' &&
-              v[`repeating_armor_${idArray[b]}_AreaProtected`] !== '6' &&
-              v[`repeating_armor_${idArray[b]}_AreaProtected`] !== '7'
-            ) {
+            if (areaProtected !== '1' && areaProtected !== '6' && areaProtected !== '7') {
               //area protected is not Head, Arms, or Legs only; check if it stacks
               if (eStack === 0) {
                 //armor doesn't stack
@@ -2212,7 +2215,7 @@ const PHEGSingular = {
     'armors':'armor',
     'vehicle':'vehicle',
     'specialabilities':'specialability',
-    'race':'character',
+    'ancestry':'character',
     'iconic_framework':'character'
 };
 //Lookup proxy handlers. These functions are used int he proxies to return an appropriate value from the lookup objects above, even when a given key does not exist in those objects.
@@ -2279,6 +2282,8 @@ const compendiumDataLookup = function({queue, callback, origBlock,IDPathways}){
     lookupBurndown(queue, productArray, searchArray, callback, origBlock,IDPathways);
 };
 
+const dataSource = (block) => / armor/i.test(block.subcategory) ? block.subcategory : block.Category;
+
 //Actually queries the compendium to get details on the items in each category using the searchArray assembled in compendiumLookup
 //ARGUMENTS
 //statblocks (array): the objects whose attachments are looked up, starting with the object dropped from the compendium
@@ -2296,9 +2301,7 @@ const lookupBurndown = function(statblocks, productArray, searchArray, callback,
                 origBlock[`data-${category}`] = origBlock[`data-${category}`].map((obj) => {
                     obj.lookupType = obj.lookupType || category;
                     let fullPHEG = getPHEGDetails(obj, productArray, dataArr);
-                    fullPHEG.datasource = fullPHEG.datasource ||
-                        origBlock.subcategory || 
-                        origBlock.Category;
+                    fullPHEG.datasource = fullPHEG.datasource || dataSource(origBlock);
                     return fullPHEG;
                 });
             }
@@ -2323,7 +2326,7 @@ const additionalLookups = function(statblock,origBlock){
                             let jArr = JSON.parse(nVal);
                             if(Array.isArray(jArr)){
                                 jArr = jArr.map((o)=>{
-                                    o.datasource = obj.data.subcategory || obj.data.Category;
+                                    o.datasource = dataSource(obj.data);
                                     if(!o.datasource){
                                         delete o.datasource;
                                     }
@@ -2376,7 +2379,7 @@ const getPHEGDetails = function(phegObj, productArray, dataArr) {
     });
     
     if (!compendiumObj) { //If we didn't find an object matching the expansion pathways and the object name, just find the first item with a matching name
-        compendiumObj = dataArr?.find((dataObj) => (dataObj.data[nameAttrLookup[phegObj.type]] || dataObj.name) === objName);
+        compendiumObj = dataArr?.find((dataObj) => (dataObj.data[nameAttrLookup[phegObj.lookupType]] || dataObj.name) === objName);
         if (!compendiumObj) { //If there still isn't a matching compendium object, return the original PHEG
             phegObj.data[requiredAttrLookup[phegObj.type]] = phegObj.data[requiredAttrLookup[phegObj.type]] || phegObj.name;
             return phegObj;
@@ -2430,6 +2433,17 @@ const resetCompendiumFields = function () {
   //return setObj;
 };
 //Start Compendium Drop
+//Parses nested lists as JSON strings them as such. Older single quoted data still passes through the regex cleanup
+const parseCompendiumData = function (jsonData) {
+  try {
+    return Object.fromEntries(
+      Object.entries(JSON.parse(jsonData)).map(([key, value]) => [key, typeof value === 'string' && /^\s*\[/.test(value) ? JSON.parse(value) : value])
+    );
+  } catch (err) {
+    return JSON.parse(cleanCompendiumData(jsonData));
+  }
+};
+
 const cleanCompendiumData = function (jsonData) {
   const leftRegEx = /(\"\[)/g;
   const rightRegEx = /(\]\")/g;
@@ -2565,6 +2579,7 @@ const armorWeaponFields = [
   'weapon',
   'range',
   'rof',
+  'damageatt',
   'dmgnumdice',
   'dmgdietype',
   'dmgbonusnum',
@@ -2689,17 +2704,17 @@ const determineWeaponOptions = function (
   }
   [shortRange] = rangeMatch;
   shortRange = +shortRange;
+  const categories = `${jsonObj.category1} ${jsonObj.category2}`;
   if (jsonObj.weaponskill) {
     targetObj[`${section}_weaponskill`] = jsonObj.weaponskill;
   } else if (!Number.isNaN(shortRange)) {
-    shortRange === 0
-      ? /*Set Skill to Fighting*/
-        (targetObj[`${section}_weaponskill`] = 'fighting')
-      : shortRange < 12
-      ? /*Set Skill to Athletics*/
-        (targetObj[`${section}_weaponskill`] = 'athletics')
-      : /*Set Skill to Shooting*/
-        (targetObj[`${section}_weaponskill`] = 'shooting');
+    //Melee weapons default to Fighting. Grenades, explosives, alchemical items and short ranged Str based weapons are thrown
+    targetObj[`${section}_weaponskill`] =
+      shortRange === 0 || /melee/i.test(categories)
+        ? 'fighting'
+        : /grenades|explosive|dynamite|alchemical/i.test(categories) || (jsonObj.damageatt === 'strength' && shortRange <= 4)
+        ? 'athletics'
+        : 'shooting';
   }
   //if damageatt is not passed, set to na
   typeof jsonObj['damageatt'] === 'undefined'
@@ -2948,7 +2963,7 @@ const getDropInfo = function (jsonObj, targetObj, repSection, attributes, prefix
     'shipweapons':dropShipweapons,
     'paweapons':dropArmorweapons,
     'raweapons':dropArmorweapons,
-    race:dropCharacterType,
+    ancestry:dropCharacterType,
     iconic_framework:dropCharacterType
   };
   [repSection,fields] = dropSwitch.hasOwnProperty(repSection) ?
@@ -3080,10 +3095,12 @@ const prepCharacterType = function({jsonObj}){
     log('Not a droppable character aspect',`Attempted to drop ${jsonObj.Name}`, r20color);
     return null;
   }
-  if(jsonObj.subcategory === 'Race'){
+  //Race was renamed to Ancestry
+  const characterType = jsonObj.subcategory.toLowerCase().replace(/\s+/g,'_').replace(/^race$/,'ancestry');
+  if(characterType === 'ancestry'){
     jsonObj.race = jsonObj.display_name || jsonObj.Name;
   }
-  return jsonObj.subcategory.toLowerCase().replace(/\s+/g,'_');
+  return characterType;
 };
 
 const prepVehicularWeapons = function({}){
@@ -3108,11 +3125,8 @@ const compendiumDrop = function (category) {
         CompendiumContent:'',
         CompendiumData:''
       };
-      //clean the data
-      v.CompendiumData = cleanCompendiumData(v.CompendiumData);
-      log('JSON data', v.CompendiumData, r20color);
       //parse the JSON Object
-      let jObj = JSON.parse(v.CompendiumData);
+      let jObj = parseCompendiumData(v.CompendiumData);
       const dropSwitch = {
         Abilities:prepAbilities,
         Weapons:prepWeapons,
@@ -3187,39 +3201,8 @@ const compendiumBestiary = function () {
     function (monster) {
       log('settings_bar3max', monster['settings_bar3max'], r20color);
       debug({ jsonObj: monster.CompendiumData });
-      //let monsterStats = resetCompendiumFields();
-      const leftRegEx = /(\"\[)/g;
-      const rightRegEx = /(\]\")/g;
-      const newLineRegEx = /(\\\\n)/g;
-      const slashRegEx = /(\\\")/g;
-      const singleQuote = /(\{')/g; //replace with {"
-      const singleQuoteColonRight = /(':)/g; //replace with ":
-      const doubleSingleQuote = /('')/g; //replace with ""
-      const singleQuotecolonLeft = /(: ')/g; //replace with : "
-      const singleQuoteCommaSeparated = /(', ')/g; //replace with ", "
-      const doubleQuoteCommaSingle = /(\", ')/g; //replace with ", "
-      const spaceSingleQuote = /( ')/g; //replace with , "
-      const doubleComma = /(,,)/g; //replace with ,
-      let monsterString = monster.CompendiumData;
-      monsterString = monsterString.replace(leftRegEx, '[');
-      monsterString = monsterString.replace(rightRegEx, ']');
-      monsterString = monsterString.replace(newLineRegEx, '\\n');
-      log('monsterString Brackets Replaced', monsterString, r20color);
-      monsterString = monsterString.replace(slashRegEx, '"');
-      log('Monster String', 'monsterString Remove single Quotes', r20color);
-      monsterString = monsterString.replace(singleQuote, '{"');
-      monsterString = monsterString.replace(singleQuoteColonRight, '":');
-      monsterString = monsterString.replace(doubleSingleQuote, '""');
-      monsterString = monsterString.replace(singleQuotecolonLeft, ': "');
-      monsterString = monsterString.replace(singleQuoteCommaSeparated, '", "');
-      monsterString = monsterString.replace(doubleQuoteCommaSingle, '", "');
-      monsterString = monsterString.replace(spaceSingleQuote, ', "');
-      monsterString = monsterString.replace(doubleComma, ',');
-      //monsterString = monsterString.replace("'","\"");
-      log('monsterString', monsterString, r20color);
       let monsterStats = {};
-      //let monsterObj = JSON.parse(monster.CompendiumData);
-      let monsterObj = JSON.parse(monsterString);
+      let monsterObj = parseCompendiumData(monster.CompendiumData);
       debug({ 'Monster Stats': monsterStats });
       debug({ monsterObj });
       let woundsMax = 0;
@@ -3312,6 +3295,11 @@ const compendiumBestiary = function () {
           });
           //set Skills
           log('Skills', 'Begin setting Skills', r20color);
+          //Fantasy Companion's Alchemy uses the Weird Science slot, both are Smarts based arcane skills
+          if (lookupObj.alchemy) {
+            lookupObj.weirdscience = lookupObj.alchemy;
+            monsterStats['weirdsciencename'] = getTranslationByKey('alchemy');
+          }
           skillnamelist.forEach(skillname => {
             if (
               typeof lookupObj[`${skillname}`] !== 'undefined' &&
@@ -3996,7 +3984,7 @@ on(
         }
         console.log('___ Stuff so far: ' + dmgdisplay + ' ___');
         //Step Three:  Determine if we need to add a Modifier
-        let checkString = value[`repeating_${pa}weapons_dmgbonusnum`];
+        let checkString = `${value[`repeating_${pa}weapons_dmgbonusnum`]}`;
         //will match anything from a single number to #d#!+/-###
         //const modFormat = /^(\d*d?\d{1,2}!)?([\+-]?\d{0,3})$/g;
         const modFormat = /^(-?\d*)((d?)(\d{1,2}))(!?)?([\+-]?)(\d{0,3})$/g;
@@ -4026,7 +4014,7 @@ on(
           //modifier is not null
           if (dmgformula.length > 0) {
             dmgformula += '+' + modifier;
-            dmgdisplay += '+' + modifier;
+            dmgdisplay += (/^-/.test(modifier) ? '' : '+') + modifier;
           } else {
             dmgformula = modifier;
             dmgdisplay = modifier;
@@ -4161,7 +4149,7 @@ on(
         }
         console.log('___ Stuff so far: ' + dmgdisplay + ' ___');
         //Step Three:  Determine if we need to add a Modifier
-        let checkString = value.repeating_spells_spelldmgbonusnum;
+        let checkString = `${value.repeating_spells_spelldmgbonusnum}`;
         //will match anything from a single number to #d#!+/-###
         //const modFormat = /^(\d*d?\d{1,2}!)?([\+-]?\d{0,3})$/g;
         const modFormat = /^(-?\d*)((d?)(\d{1,2}))(!?)?([\+-]?)(\d{0,3})$/g;
@@ -4191,7 +4179,7 @@ on(
           //modifier is not null
           if (dmgformula.length > 0) {
             dmgformula += '+' + modifier;
-            dmgdisplay += '+' + modifier;
+            dmgdisplay += (/^-/.test(modifier) ? '' : '+') + modifier;
           } else {
             dmgformula = modifier;
             dmgdisplay = modifier;
@@ -4602,7 +4590,7 @@ on(
     }
     if (eventInfo.newValue === '2' || eventInfo.newValue === '0') {
       console.log('Make sure the drop down is populated with skill names');
-      setSkillDropdown(parts[1], field, 'get names', parts[2]);
+      setSkillDropdown(parts[1], field, 'get names', parts.slice(2, -1).join('_'));
     } else {
       console.log('No need to update anything...');
     }
@@ -6918,7 +6906,7 @@ on(
               <input class="sizeCat" type="hidden" name="attr_sizecategory"/><span class="reach" data-i18n="reach"></span>
               <h3 class="groupHeading">
                 <button class="benny" type="roll" name="roll_use_benny" value="/em uses a benny.">
-                  <div class="imagecontainer"><img src="https://gitlab.com/peginc/swade/-/raw/master/src/assets/benny/benny-chip-front.png"/><span class="hiddenInput" data-i18n="bennies"></span></div>
+                  <div class="imagecontainer"><img src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Official%20Savage%20Worlds/images/benny-chip-front.png"/><span class="hiddenInput" data-i18n="bennies"></span></div>
                 </button>
                 <!--
                 button(type="roll", class="benny" value="/em uses a benny.") 
@@ -8079,7 +8067,7 @@ on(
           <input type="hidden" name="attr_vbonusdamage" value="1d6"/>
           <input class="vdamage" type="checkbox" name="attr_RaiseHBRule" value="2" checked="checked"/>
           <fieldset class="repeating_weapons" style="width: 100%;">
-            <div class="weaponfull">
+            <div class="weaponfull"><input class="carriedFlag" type="hidden" name="attr_weaponcarried" value="on"/><span class="statblock notCarried" data-i18n-title="not-carried" title="Not carried"></span>
               <button class="weaponItem button" type="roll" name="roll_tWeapon" value="@{weaponroll}"> 
                 <input class="weaponbutton" type="hidden" name="attr_weaponbutton" value="1"/><span class="buttonand" data-i18n="attack-and-damage-abbr">Atk+Dmg</span><span class="buttondo" data-i18n="damage">Damage</span><span class="buttonma" data-i18n="multi-attack-and-damage-abbr">
                    Atk<sup>x</sup>+Dmg</span>
@@ -8103,7 +8091,7 @@ on(
               <input class="weaponItem weaponweight" type="number" step="any" name="attr_weaponweight" title="@{repeating_weapons_$#_weaponweight}" data-i18n-placeholder="weight-abbr" placeholder="Wt"/>
               <!-- div(class='weaponItem weaponcarried')-->
               <label class="weaponItem weaponcarried">
-                <input class="itemCarried isCarried" type="checkbox" name="attr_weaponcarried" title="@{repeating_weapons_$#_weaponcarried}"/><span class="isCarriedIcon"> </span>
+                <input class="itemCarried isCarried" type="checkbox" name="attr_weaponcarried" title="@{repeating_weapons_$#_weaponcarried}" checked="checked"/><span class="isCarriedIcon"> </span>
               </label>
               <input class="moreConfig hiddenInput" type="checkbox" name="attr_showweaponconfig" checked="checked"/>
               <label class="configCog">
@@ -8312,7 +8300,7 @@ on(
           </fieldset>
           <!--Armor-->
           <fieldset class="repeating_armor">
-            <div class="armor">
+            <div class="armor"><input class="carriedFlag" type="hidden" name="attr_ArmorCarried" value="on"/><span class="statblock notCarried" data-i18n-title="not-carried" title="Not carried"></span>
               <label class="armorWorn">
                 <input class="isWorn" type="checkbox" name="attr_armorWorn" value="1" checked="checked"/><span class="isWornIcon"> </span>
               </label>
@@ -8395,14 +8383,14 @@ on(
           </fieldset>
           <!--Gear-->
           <fieldset class="repeating_gear">
-            <div class="base gearRow gearList"><span class="statblock gearItem" name="attr_item"></span>
+            <div class="base gearRow gearList"><input class="carriedFlag" type="hidden" name="attr_itemcarried" value="on"/><span class="statblock notCarried" data-i18n-title="not-carried" title="Not carried"></span><span class="statblock gearItem" name="attr_item"></span>
               <input class="itemqty" type="hidden" value="1" name="attr_itemqty"/><span class="statblock openParens showQuantity">&nbsp;(</span><span class="statblock gearItem showQuantity" name="attr_itemqty"></span><span class="statblock showQuantity">)</span>
               <input class="standard item" type="text" placeholder="Item" name="attr_item" title="@{repeating_gear_$#_item}"/>
               <input class="standard itemqty" type="number" value="1" data-i18n-title="quantity" name="attr_itemqty"/>
               <input class="itemweight" type="number" data-i18n-placeholder="weight" placeholder="weight" step="any" name="attr_itemWeight" title="@{repeating_gear_$#_itemWeight}"/>
               <div class="itemcarried">
                 <label class="gearCarriedLabel">
-                  <input class="gearitemCarried gearisCarried" type="checkbox" name="attr_itemcarried"/><span class="gearisCarriedIcon"></span>
+                  <input class="gearitemCarried gearisCarried" type="checkbox" name="attr_itemcarried" checked="checked"/><span class="gearisCarriedIcon"></span>
                 </label>
               </div>
               <input type="hidden" name="attr_totalItemWeight" value="0"/>
@@ -12901,7 +12889,7 @@ on(
                 <div class="bennies">
                   <input class="bennies" type="number" name="attr_bennies" value="0"/>
                   <button class="benny" type="roll" name="roll_use_benny" value="/em uses a benny.">
-                    <div class="imagecontainer"><img src="https://gitlab.com/peginc/swade/-/raw/master/src/assets/benny/benny-chip-front.png"/><span class="hiddenInput" data-i18n="bennies"></span></div>
+                    <div class="imagecontainer"><img src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Official%20Savage%20Worlds/images/benny-chip-front.png"/><span class="hiddenInput" data-i18n="bennies"></span></div>
                   </button>
                 </div>
                 <div class="conviction">
@@ -13202,14 +13190,14 @@ on(
               <h4 class="itemweight" data-i18n="weight-abbr">Wt</h4>
               <h4 class="itemcarried" data-i18n="carried">Carried</h4>
               <fieldset class="repeating_gear">
-                <div class="base gearRow gearList"><span class="statblock gearItem" name="attr_item"></span>
+                <div class="base gearRow gearList"><input class="carriedFlag" type="hidden" name="attr_itemcarried" value="on"/><span class="statblock notCarried" data-i18n-title="not-carried" title="Not carried"></span><span class="statblock gearItem" name="attr_item"></span>
                   <input class="itemqty" type="hidden" value="1" name="attr_itemqty"/><span class="statblock openParens showQuantity">&nbsp;(</span><span class="statblock gearItem showQuantity" name="attr_itemqty"></span><span class="statblock showQuantity">)</span>
                   <input class="standard item" type="text" placeholder="Item" name="attr_item" title="@{repeating_gear_$#_item}"/>
                   <input class="standard itemqty" type="number" value="1" data-i18n-title="quantity" name="attr_itemqty"/>
                   <input class="itemweight" type="number" data-i18n-placeholder="weight" placeholder="weight" step="any" name="attr_itemWeight" title="@{repeating_gear_$#_itemWeight}"/>
                   <div class="itemcarried">
                     <label class="gearCarriedLabel">
-                      <input class="gearitemCarried gearisCarried" type="checkbox" name="attr_itemcarried"/><span class="gearisCarriedIcon"></span>
+                      <input class="gearitemCarried gearisCarried" type="checkbox" name="attr_itemcarried" checked="checked"/><span class="gearisCarriedIcon"></span>
                     </label>
                   </div>
                   <input type="hidden" name="attr_totalItemWeight" value="0"/>
@@ -13508,7 +13496,7 @@ on(
                 <input class="weaponItem weaponweight" type="number" step="any" name="attr_weaponweight" title="@{repeating_weapons_$#_weaponweight}" data-i18n-placeholder="weight-abbr" placeholder="Wt"/>
                 <!-- div(class='weaponItem weaponcarried')-->
                 <label class="weaponItem weaponcarried">
-                  <input class="itemCarried isCarried" type="checkbox" name="attr_weaponcarried" title="@{repeating_weapons_$#_weaponcarried}"/><span class="isCarriedIcon"> </span>
+                  <input class="itemCarried isCarried" type="checkbox" name="attr_weaponcarried" title="@{repeating_weapons_$#_weaponcarried}" checked="checked"/><span class="isCarriedIcon"> </span>
                 </label>
                 <input class="moreConfig hiddenInput" type="checkbox" name="attr_showweaponconfig" checked="checked"/>
                 <label class="configCog">
@@ -14706,7 +14694,7 @@ on(
                 </div>
                 <div class="vehicleStatContainer"> 
                   <div class="vehicleCrewBox"> 
-                    <input class="shipMainStatsInput" type="number" name="attr_vehiclecrew"/>
+                    <input class="shipMainStatsInput" type="text" name="attr_vehiclecrew"/>
                   </div>
                   <label class="shipMainStatLabel" data-i18n="crew">Crew:</label>
                 </div>
@@ -15240,7 +15228,7 @@ on(
                 </div>
                 <div class="vehicleStatContainer"> 
                   <div class="vehicleCrewBox"> 
-                    <input class="shipMainStatsInput" type="number" name="attr_ra_vehiclecrew"/>
+                    <input class="shipMainStatsInput" type="text" name="attr_ra_vehiclecrew"/>
                   </div>
                   <label class="shipMainStatLabel" data-i18n="crew">Crew:</label>
                 </div>
@@ -16064,6 +16052,35 @@ on(
       </div>
       <div class="releasenotesTab">
         <h1 class="groupHeader documentationHeader" data-i18n="release-notes">Release Notes</h1>
+        <!-- Release 1.00.33-->
+        <label class="rowlabel">
+          <input class="releasenotes" type="checkbox" name="attr_releasenotes10033" value="1"/><span class="releasenotesVersion">
+            <h4 class="rnversion"><span data-i18n="version"></span>1.00.33</h4></span>
+        </label>
+        <input class="releasenotes" type="checkbox" style="display:none;" name="attr_releasenotes10033" value="1"/>
+        <div class="releasenotes"> 
+          <h2 class="releaseNotesSubHeader" data-i18n="minor-release">Minor Release</h2>
+          <p data-i18n="minor-release-info">This release focuses on Minor Enhancements and Bug Fixes</p>
+          <h2 class="releaseNotesSubHeader" data-i18n="enhancements">Enhancements</h2>
+          <ul class="releaseNotesList"> 
+            <li> <span class="black" data-i18n="ancestry-rename">Race is now called Ancestry, in line with the latest Savage Worlds books. If you renamed the label yourself, your label is kept.</span></li>
+            <li> <span class="black" data-i18n="dropped-gear-indicator">Weapons, armor, and gear that are not carried are now dimmed and struck through in the statblock view.</span></li>
+            <li> <span class="black" data-i18n="alchemy-support">Fantasy Companion Alchemists: Alchemy uses the Weird Science skill. Rename Weird Science to Alchemy under Change Skill Names in the Configuration tab, and characters dragged from the compendium with Alchemy now get it automatically.</span></li>
+            <li> <span class="black" data-i18n="carried-by-default">New weapons and gear now start as carried. Items that were never marked as carried now count toward your load, so your load total may go up.</span></li>
+          </ul>
+          <h2 class="releaseNotesSubHeader" data-i18n="bugs-fixed">Bugs Fixed</h2>
+          <ul class="releaseNotesList"> 
+            <li> <span class="black" data-i18n="attributes-reset">Fixed attributes being reset to d6 (or d4) on existing characters when Roll20 applied the default sheet settings.</span></li>
+            <li> <span class="black" data-i18n="compendium-weapon-skill">Weapons dragged from the compendium now pick the right skill: melee weapons that can be thrown use Fighting, firearms and bows use Shooting, and grenades and thrown weapons use Athletics.</span></li>
+            <li> <span class="black" data-i18n="bennies-image">Fixed the broken Bennies image.</span></li>
+            <li> <span class="black" data-i18n="compendium-weapon-damage">Fixed some compendium weapons showing the default d4 damage instead of their own.</span></li>
+            <li> <span class="black" data-i18n="compendium-sheet-theme">Fixed characters dragged from the compendium not switching to their setting's sheet theme.</span></li>
+            <li> <span class="black" data-i18n="armor-half-stack-toughness">Fixed Toughness from armor set to stack at 50% being ignored.</span></li>
+            <li> <span class="black" data-i18n="armor-area-toughness">Fixed head, arm, and leg armor dragged from the compendium adding to torso Toughness.</span></li>
+            <li> <span class="black" data-i18n="negative-damage-display">Negative damage bonuses now show as xdx-x instead of xdx+-x.</span></li>
+            <li> <span class="black" data-i18n="armor-weapon-damage-attribute">Power and robot armor weapons dragged from the compendium now keep their damage attribute.</span></li>
+          </ul>
+        </div>
         <!-- Release 1.00.31-->
         <label class="rowlabel">
           <input class="releasenotes" type="checkbox" name="attr_releasenotes10031" value="1"/><span class="releasenotesVersion">
