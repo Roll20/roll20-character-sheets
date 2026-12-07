@@ -7973,7 +7973,7 @@ Lists Selected <input type='number' name='comp_cmbaselistcount'> / 6
       <span>Attack Mod</span>
         <span><input type='number' name='attr_othermod' step='1'></span>
       <span>DB Mod</span>
-        <span><input type='text' name='attr_dbmod'></span>
+        <span><input type='text' class='smalltext' name='attr_dbmod'></span>
       <!--
       <span>Called Shot</span>
       <span class='span2'>
@@ -11076,7 +11076,7 @@ Uses (Lvl/Total) <span name='attr_traps_usecount'></span> / <span name='attr_tra
 <button type='action' name='act_refreshxp' class='fancybutton'>XP</button> (<span name='attr_xprefresh'></span>)<!--/button-->
 <button type='action' name='act_refreshlevel' class='fancybutton'>Level</button> (<span name='attr_levelrefresh'></span>)<!--/button-->
 <button type='action' name='act_refreshspellranks' class='fancybutton'>SpellRanks</button> (<span name='attr_spellranksrefresh'></span>)<!--/button-->
-<button type='action' name='act_refreshspells' class='fancybutton'>Spells</button> (<span name='attr_spellsrefresh'></span>)<!--/button-->
+<button type='action' name='act_refreshspell' class='fancybutton'>Spells</button> (<span name='attr_spellrefresh'></span>)<!--/button-->
 <button type='action' name='act_refreshscr' class='fancybutton'>SCR</button> (<span name='attr_scrrefresh'></span>)<!--/button-->
 <button type='action' name='act_refreshmovementdb' class='fancybutton'>Move DB</button> (<span name='attr_movementdbrefresh'></span>)<!--/button-->
 
@@ -11185,7 +11185,7 @@ Uses (Lvl/Total) <span name='attr_traps_usecount'></span> / <span name='attr_tra
 
 <p>Apply an injury.  Format is an Uppercase letter, followed by a number.  Letters
 are H hits, P penalty (positive number only),F fatigue (again, positive), B bleed,
-S staggered R pRone, K Knocked back, G grappled %, Q/W/E Stun 25/50/77,
+S staggered R pRone, K Knocked back, G grappled %, Q/W/E Stun 25/50/75,
 X breakage roll, D death (n rounds),
 Location (1 head, 2, chest, 3 arms, 4 leg) and O side (1 Left, 2 right).  For
 bleed and penalties you need side and  location.  A Z ends the list.<p>
@@ -11347,7 +11347,7 @@ Sheet Version: <span name='attr_version'></span>
 
 <br>
 
-Revision a28bc4284b40290433c08215cb53ab53ce204187
+Revision 47d624c4d554506615c38047952e3520c6db5f18
 
 
 <hr>
@@ -11619,6 +11619,20 @@ class BonusAdder {
     return this;
   }
 
+  // Caps the current total: if it's over max, reduce it to max.
+  //  Does nothing if we are at or under the cap.
+  //  Only applies to what has been added so far.
+  addCap(max, str) {
+    if (typeof(max) != 'number') {
+      rmuerror(`Trying to addCap to BonusAdder ${this.text[0]} for ${str} got a ${max}`);
+      return this;
+    }
+    if (this.total > max) {
+      this.add(max - this.total, str);
+    }
+    return this; // chainable
+  }
+
   // Adds a sub-adder: its total is added under `heading` at the current
   // level, and its own breakdown is indented beneath it.
   //  20 Bonus Title
@@ -11816,17 +11830,18 @@ function counterincrement(name) {
   });
 }
 
-onCheck("clicked:refreshstats", () => { counterincrement("statrefresh") })
-onCheck("clicked:refreshspecialstats", () => { counterincrement("statspecialrefresh") })
-onCheck("clicked:refreshcategories", () => { counterincrement("categoryrefresh") })
-onCheck("clicked:refreshskills", () => { counterincrement("skillrefresh") })
-onCheck("clicked:refreshrrs", () => { counterincrement("rrrefresh") })
+onCheck("clicked:refreshstat", () => { counterincrement("statrefresh") })
+onCheck("clicked:refreshspecialstat", () => { counterincrement("specialstatrefresh") })
+onCheck("clicked:refreshcategory", () => { counterincrement("categoryrefresh") })
+onCheck("clicked:refreshskill", () => { counterincrement("skillrefresh") })
+onCheck("clicked:refreshrr", () => { counterincrement("rrrefresh") })
 onCheck("clicked:refreshxp", () => { counterincrement("xprefresh") })
 onCheck("clicked:refreshlevel", () => { counterincrement("levelrefresh") })
 onCheck("clicked:refreshspellranks", () => { counterincrement("spellranksrefresh") })
-onCheck("clicked:refreshspells", () => { counterincrement("spellsrefresh") })
+onCheck("clicked:refreshspell", () => { counterincrement("spellrefresh") })
 onCheck("clicked:refreshscr", () => { counterincrement("scrrefresh") })
 onCheck("clicked:refreshmovementdb", () => { counterincrement("movementdbrefresh") })
+
 
 
 
@@ -14005,57 +14020,9 @@ function lookupSkillResult(skill, skillinfo, umroll, total) {
 
 
 
-onCheck('change:repeating_favorite:favskill', (ev) => {
-    const basename = ev.sourceAttribute.replace("_favskill","");
-    RMUSkills.updateFavoriteSkill(ev.newValue, basename);
+onCheck('change:repeating_favorite:favskill', () => {
+    RMUSkills.updateFavorites();
 });
-
-RMUSkills.updateFavoriteSKillsDefault = function(attrname) {
-  'use strict';
-      setAttrs({[`${attrname}_ranks`]: '?', [`${attrname}_bonus`]: '?'});
-      return;
-
-}
-
-RMUSkills.updateFavoriteSkillSpecialisation = function(skillname, attrname) {
-  'use strict';
-  const splitindex = skillname.search(/:/);
-  if (splitindex == -1) {
-    return RMUSkills.updateFavoriteSKillsDefault(attrname);
-  }
-  const specskill = skillname.substring(0, splitindex);
-  const specialisation = skillname.substring(splitindex + 1).trim();
-  const skill =  RMUSkills.getSkillByDisplayName(specskill);
-  if (!skill) {
-    rmuerror("Can't find skill", specskill)
-    return RMUSkills.updateFavoriteSKillsDefault(attrname);
-  }
-  if (!skill.dynamicspecializations) {
-    rmuerror("Not a dynamic skill... giveup");
-    return RMUSkills.updateFavoriteSKillsDefault(attrname);
-  }
-  const prefix = `repeating_specialization${skill.aname}`;
-  getSectionIDs(prefix, (idarray) => {
-      let toget = [];
-      for (const id of idarray) {
-	  toget.push(`${prefix}_${id}_ranks`);
-	  toget.push(`${prefix}_${id}_bonus`);
-	  toget.push(`${prefix}_${id}_name`);
-      }
-      getAttrs(toget, (skills) => {
-	for (const id of idarray) {
-	  const name = skills[`${prefix}_${id}_name`] || "";
-	  const ntrim = name.trim();
-	  if (ntrim === specialisation) {
-	    setAttrs({
-		  [`${attrname}_ranks`]: skills[`${prefix}_${id}_ranks`] || '-',
-		  [`${attrname}_bonus`]: skills[`${prefix}_${id}_bonus`]});
-	    return; // Done
-	  }
-	}
-      });
-  });
-}
 
 // callback (optional) is called as callback(total, roll) once the roll is
 // finished: total includes all modifiers, roll is the open-ended die roll.
@@ -14347,35 +14314,116 @@ onCheck("clicked:repeating_favorite:rollskillmod", (ev) => {
       RMUSkills.startSkillRoll(basename, true);
     });
 
-RMUSkills.updateFavoriteSkill = function(skillname, basename) {
+/**
+ * Refresh the ranks & bonus of all the favorites.
+ * done (optional) is always called when finished.
+ */
+RMUSkills.updateFavorites = function(done) {
   'use strict';
-    const skill = RMUSkills.getSkillByDisplayName(skillname);
-    if (!skill) {
-      return RMUSkills.updateFavoriteSkillSpecialisation(skillname, basename);
+  const finish = () => { if (typeof done === 'function') done(); };
+
+  getSectionIDs('repeating_favorite', (ids) => {
+    if (ids.length === 0) {
+      finish();
+      return;
     }
-    let toget = [`${skill.aname}_ranks`, `${skill.aname}_bonus`];
-    getAttrs(toget, (attrs) => {
-	setAttrs({
-	    [`${basename}_ranks`]: attrs[`${skill.aname}_ranks`] || '-',
-	    [`${basename}_bonus`]: attrs[`${skill.aname}_bonus`]});
+    const favnames = ids.map((id) => `repeating_favorite_${id}_favskill`);
+    getAttrs(favnames, (favs) => {
+      // Either we have a skill (or fixed specialization), and so know it's
+      // name; or it's "Skill: Name" for a dynamic specialization.
+      const favorites = ids.map((id) => {
+	const name = (favs[`repeating_favorite_${id}_favskill`] || '').trim();
+	const fav = { basename: `repeating_favorite_${id}` };
+	const skill = RMUSkills.getSkillByDisplayName(name);
+	const split = name.indexOf(':');
+	if (skill) {
+	  fav.source = skill.aname;
+	} else if (split !== -1) {
+	  const parent = RMUSkills.getSkillByDisplayName(name.substring(0, split).trim());
+	  if (parent && parent.dynamicspecializations) {
+	    fav.section = `repeating_specialization${parent.aname}`;
+	    fav.specialization = name.substring(split + 1).trim();
+	  }
+	}
+	return fav;
+      });
+
+      const sections = new Set(favorites.filter((f) => f.section).map((f) => f.section));
+      RMUSkills.getRowsForSections([...sections], (rows) => {
+	const toget = [];
+	favorites.forEach((f) => {
+	  if (f.source) {
+	    toget.push(f.source + rankssuffix, f.source + bonussuffix);
+	  }
+	});
+	rows.forEach((row) => {
+	  toget.push(row + namesuffix, row + rankssuffix, row + bonussuffix);
+	});
+
+	getAttrs(toget, (data) => {
+	  const updates = {};
+	  favorites.forEach((f) => {
+	    let source = f.source;
+	    if (f.section) {
+	      source = rows.find((row) => row.startsWith(f.section + '_') &&
+		  (data[row + namesuffix] || '').trim() === f.specialization);
+	    }
+	    updates[f.basename + rankssuffix] = source ? (data[source + rankssuffix] || '-') : '?';
+	    updates[f.basename + bonussuffix] = source ? (data[source + bonussuffix] ?? '?') : '?';
+	  });
+	  setAttrs(updates, finish);
+	});
+      });
     });
+  });
 }
 
-RMUSkills.updateFavorites = function() {
+// Gets all the rows (eg "repeating_section_id") for a list of sections.
+RMUSkills.getRowsForSections = function(sections, done) {
   'use strict';
-  getSectionIDsPending('repeating_favorite', (ids) => {
-      let toget = []
-      ids.forEach(id => {
-	  toget.push(`repeating_favorite_${id}_favskill`);
-      });
-      getAttrsPending(toget, (stuff) => {
-	  ids.forEach(id => {
-	      const skillname = stuff[`repeating_favorite_${id}_favskill`];
-	      const basename = `repeating_favorite_${id}`;
-	      RMUSkills.updateFavoriteSkill(skillname, basename);
-	  });
-      });
+  let outstanding = sections.length;
+  const rows = [];
+  if (outstanding === 0) {
+    done(rows);
+    return;
+  }
+  sections.forEach((section) => {
+    getSectionIDs(section, (ids) => {
+      ids.forEach((id) => rows.push(`${section}_${id}`));
+      outstanding --;
+      if (outstanding === 0) done(rows);
+    });
+  });
+}
 
+/**
+ * A skill bonus changed; so refresh everything with a copy of a skill bonus:
+ * the favorites and the attacks.
+ *
+ * A single stat change can change dozens of skills, so only one refresh is run
+ * at a time (per character).  If anything changes during it, we run once more.
+ */
+const skillRefresh = {};
+RMUSkills.refreshSkillDependents = function() {
+  'use strict';
+  const id = getActiveCharacterId();
+  if (skillRefresh[id]) {
+    skillRefresh[id] = 'dirty';
+    return;
+  }
+  skillRefresh[id] = 'running';
+  const finished = () => {
+    const again = (skillRefresh[id] === 'dirty');
+    delete skillRefresh[id];
+    if (again) RMUSkills.refreshSkillDependents();
+  };
+  RMUSkills.updateFavorites(() => {
+    // Some tests load skills without attacks
+    if (typeof attacks === 'undefined') {
+      finished();
+    } else {
+      attacks.updateAttackBonuses(finished);
+    }
   });
 }
 
@@ -14475,6 +14523,21 @@ RMUSkills.newDynamicSpecializedSkillUpdate = function(ev, skillinfo) {
   RMUSkills.edsSkillSpecUpdate(newskillinfo)
 }
 
+// Something that affects every row of a dynamic skill changed (eg the parent's
+// bonus): So update them all.
+RMUSkills.updateAllDynamicSpecializations = function(skillinfo) {
+  'use strict';
+  RMUSkills.getRowsForSections([`repeating_specialization${skillinfo.aname}`], (rows) => {
+    rows.forEach((row) => {
+      RMUSkills.edsSkillSpecUpdate({
+	specializationof: skillinfo.aname,
+	aname: row,
+	category: skillinfo.category
+      });
+    });
+  });
+}
+
 // So this things like Influence (Charm is edsSkillSpecUpdate)
 RMUSkills.newSpcializedSkillsCommon = function (skillinfo) {
   'use strict';
@@ -14524,10 +14587,10 @@ RMUSkills.edsSkillSpecUpdate = function (specinfo) {
   const skillbonusinfo = specinfo.specializationof + infosuffix;
   const specranks = specinfo.aname + rankssuffix;
   const specranksinfo = specinfo.aname + rankssuffix + infosuffix;
-  const specbonusmisc = specinfo.aname + bonussuffix + miscsuffix;
+  const specbonusmisc = specinfo.aname + miscsuffix;
   const pbonusname = specinfo.specializationof + pbonussuffix;
 
-  const toget = [specranks, specranksinfo, skillbonusinfo, 
+  const toget = [specranks, specranksinfo, specbonusmisc,
 	pbonusname, skillbonusinfo, skillbonus];
   if (specinfo.stat) {
     toget.push(specinfo.stat);
@@ -14643,75 +14706,85 @@ RMUSkills.edsDynamicRankUpdate = function(ev) {
 // Auto generated list.
 // Animal
 onCheck("change:categoryrefresh change:animal_misc change:ag change:em", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("animal")); });
-onCheck("change:repeating_specializationanimalhandling:ranks change:repeating_specializationanimalhandling:misc change:repeating_specializationanimalhandling:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("animalhandling")); });onCheck("change:skillrefresh change:animalhandling_ranks change:animalhandling_bonus_misc change:animalhandling_pbonus change:animal_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("animalhandling")); });
+onCheck("change:repeating_specializationanimalhandling:ranks change:repeating_specializationanimalhandling:misc change:repeating_specializationanimalhandling:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("animalhandling")); });
+onCheck("change:animalhandling_bonus change:animalhandling_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("animalhandling")); });  
+onCheck("change:skillrefresh change:animalhandling_ranks change:animalhandling_misc change:animalhandling_pbonus change:animal_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("animalhandling")); });
 onCheck("change:repeating_specializationanimalhandling:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationriding:ranks change:repeating_specializationriding:misc change:repeating_specializationriding:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("riding")); });onCheck("change:skillrefresh change:riding_ranks change:riding_bonus_misc change:riding_pbonus change:animal_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("riding")); });
+onCheck("change:repeating_specializationriding:ranks change:repeating_specializationriding:misc change:repeating_specializationriding:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("riding")); });
+onCheck("change:riding_bonus change:riding_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("riding")); });  
+onCheck("change:skillrefresh change:riding_ranks change:riding_misc change:riding_pbonus change:animal_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("riding")); });
 onCheck("change:repeating_specializationriding:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
 // Awareness
 onCheck("change:categoryrefresh change:awareness_misc change:in change:re", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("awareness")); });
-onCheck("change:skillrefresh change:perception_ranks change:perception_bonus_misc change:perception_pbonus change:awareness_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("perception")); });
+onCheck("change:skillrefresh change:perception_ranks change:perception_misc change:perception_pbonus change:awareness_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("perception")); });
 onCheck("change:perception_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:tracking_ranks change:tracking_bonus_misc change:tracking_pbonus change:awareness_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("tracking")); });
+onCheck("change:skillrefresh change:tracking_ranks change:tracking_misc change:tracking_pbonus change:awareness_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("tracking")); });
 onCheck("change:tracking_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Battle Expertise
 onCheck("change:categoryrefresh change:battleexpertise_misc", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("battleexpertise")); });
-onCheck("change:repeating_specializationbattlestyle:ranks change:repeating_specializationbattlestyle:misc change:repeating_specializationbattlestyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("battlestyle")); });onCheck("change:skillrefresh change:battlestyle_ranks change:battlestyle_bonus_misc change:battlestyle_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("battlestyle")); });
+onCheck("change:repeating_specializationbattlestyle:ranks change:repeating_specializationbattlestyle:misc change:repeating_specializationbattlestyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("battlestyle")); });
+onCheck("change:battlestyle_bonus change:battlestyle_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("battlestyle")); });  
+onCheck("change:skillrefresh change:battlestyle_ranks change:battlestyle_misc change:battlestyle_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("battlestyle")); });
 onCheck("change:repeating_specializationbattlestyle:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:skillrefresh change:maneuveringinarmor_ranks change:maneuveringinarmor_bonus_misc change:maneuveringinarmor_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("maneuveringinarmor")); });
+onCheck("change:skillrefresh change:maneuveringinarmor_ranks change:maneuveringinarmor_misc change:maneuveringinarmor_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("maneuveringinarmor")); });
 onCheck("change:maneuveringinarmor_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:mountedcombat_ranks change:mountedcombat_bonus_misc change:mountedcombat_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mountedcombat")); });
+onCheck("change:skillrefresh change:mountedcombat_ranks change:mountedcombat_misc change:mountedcombat_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mountedcombat")); });
 onCheck("change:mountedcombat_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:protect_ranks change:protect_bonus_misc change:protect_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("protect")); });
+onCheck("change:skillrefresh change:protect_ranks change:protect_misc change:protect_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("protect")); });
 onCheck("change:protect_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:restrictedquarters_ranks change:restrictedquarters_bonus_misc change:restrictedquarters_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("restrictedquarters")); });
+onCheck("change:skillrefresh change:restrictedquarters_ranks change:restrictedquarters_misc change:restrictedquarters_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("restrictedquarters")); });
 onCheck("change:restrictedquarters_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:subduing_ranks change:subduing_bonus_misc change:subduing_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("subduing")); });
+onCheck("change:skillrefresh change:subduing_ranks change:subduing_misc change:subduing_pbonus change:battleexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("subduing")); });
 onCheck("change:subduing_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Body Discipline
 onCheck("change:categoryrefresh change:bodydiscipline_misc change:co change:sd", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("bodydiscipline")); });
-onCheck("change:skillrefresh change:adrenaldefense_ranks change:adrenaldefense_bonus_misc change:adrenaldefense_pbonus change:bodydiscipline_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenaldefense")); });
+onCheck("change:skillrefresh change:adrenaldefense_ranks change:adrenaldefense_misc change:adrenaldefense_pbonus change:bodydiscipline_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenaldefense")); });
 onCheck("change:adrenaldefense_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:adrenalfocus_ranks change:adrenalfocus_bonus_misc change:adrenalfocus_pbonus change:bodydiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalfocus")); });
+onCheck("change:skillrefresh change:adrenalfocus_ranks change:adrenalfocus_misc change:adrenalfocus_pbonus change:bodydiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalfocus")); });
 onCheck("change:adrenalfocus_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:adrenalspeed_ranks change:adrenalspeed_bonus_misc change:adrenalspeed_pbonus change:bodydiscipline_bonus change:qu", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalspeed")); });
+onCheck("change:skillrefresh change:adrenalspeed_ranks change:adrenalspeed_misc change:adrenalspeed_pbonus change:bodydiscipline_bonus change:qu", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalspeed")); });
 onCheck("change:adrenalspeed_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:adrenalstrength_ranks change:adrenalstrength_bonus_misc change:adrenalstrength_pbonus change:bodydiscipline_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalstrength")); });
+onCheck("change:skillrefresh change:adrenalstrength_ranks change:adrenalstrength_misc change:adrenalstrength_pbonus change:bodydiscipline_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("adrenalstrength")); });
 onCheck("change:adrenalstrength_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationdisciplinestyle:ranks change:repeating_specializationdisciplinestyle:misc change:repeating_specializationdisciplinestyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("disciplinestyle")); });onCheck("change:skillrefresh change:disciplinestyle_ranks change:disciplinestyle_bonus_misc change:disciplinestyle_pbonus change:bodydiscipline_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("disciplinestyle")); });
+onCheck("change:repeating_specializationdisciplinestyle:ranks change:repeating_specializationdisciplinestyle:misc change:repeating_specializationdisciplinestyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("disciplinestyle")); });
+onCheck("change:disciplinestyle_bonus change:disciplinestyle_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("disciplinestyle")); });  
+onCheck("change:skillrefresh change:disciplinestyle_ranks change:disciplinestyle_misc change:disciplinestyle_pbonus change:bodydiscipline_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("disciplinestyle")); });
 onCheck("change:repeating_specializationdisciplinestyle:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
 // Brawn
 onCheck("change:categoryrefresh change:brawn_misc change:co change:sd", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("brawn")); });
-onCheck("change:skillrefresh change:bodydevelopment_ranks change:bodydevelopment_bonus_misc change:bodydevelopment_pbonus change:brawn_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("bodydevelopment")); });
+onCheck("change:skillrefresh change:bodydevelopment_ranks change:bodydevelopment_misc change:bodydevelopment_pbonus change:brawn_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("bodydevelopment")); });
 onCheck("change:bodydevelopment_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:fortitude_ranks change:fortitude_bonus_misc change:fortitude_pbonus change:brawn_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("fortitude")); });
+onCheck("change:skillrefresh change:fortitude_ranks change:fortitude_misc change:fortitude_pbonus change:brawn_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("fortitude")); });
 onCheck("change:fortitude_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:weighttraining_ranks change:weighttraining_bonus_misc change:weighttraining_pbonus change:brawn_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("weighttraining")); });
+onCheck("change:skillrefresh change:weighttraining_ranks change:weighttraining_misc change:weighttraining_pbonus change:brawn_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("weighttraining")); });
 onCheck("change:weighttraining_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Combat Expertise
 onCheck("change:categoryrefresh change:combatexpertise_misc", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("combatexpertise")); });
-onCheck("change:skillrefresh change:blindfighting_ranks change:blindfighting_bonus_misc change:blindfighting_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("blindfighting")); });
+onCheck("change:skillrefresh change:blindfighting_ranks change:blindfighting_misc change:blindfighting_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("blindfighting")); });
 onCheck("change:blindfighting_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationcombatstyle:ranks change:repeating_specializationcombatstyle:misc change:repeating_specializationcombatstyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("combatstyle")); });onCheck("change:skillrefresh change:combatstyle_ranks change:combatstyle_bonus_misc change:combatstyle_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("combatstyle")); });
+onCheck("change:repeating_specializationcombatstyle:ranks change:repeating_specializationcombatstyle:misc change:repeating_specializationcombatstyle:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("combatstyle")); });
+onCheck("change:combatstyle_bonus change:combatstyle_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("combatstyle")); });  
+onCheck("change:skillrefresh change:combatstyle_ranks change:combatstyle_misc change:combatstyle_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("combatstyle")); });
 onCheck("change:repeating_specializationcombatstyle:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:skillrefresh change:disarm_ranks change:disarm_bonus_misc change:disarm_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("disarm")); });
+onCheck("change:skillrefresh change:disarm_ranks change:disarm_misc change:disarm_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("disarm")); });
 onCheck("change:disarm_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:footwork_ranks change:footwork_bonus_misc change:footwork_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("footwork")); });
+onCheck("change:skillrefresh change:footwork_ranks change:footwork_misc change:footwork_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("footwork")); });
 onCheck("change:footwork_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:multipleattacks_ranks change:multipleattacks_bonus_misc change:multipleattacks_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("multipleattacks")); });
+onCheck("change:skillrefresh change:multipleattacks_ranks change:multipleattacks_misc change:multipleattacks_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("multipleattacks")); });
 onCheck("change:multipleattacks_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:reversestrike_ranks change:reversestrike_bonus_misc change:reversestrike_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("reversestrike")); });
+onCheck("change:skillrefresh change:reversestrike_ranks change:reversestrike_misc change:reversestrike_pbonus change:combatexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("reversestrike")); });
 onCheck("change:reversestrike_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Combat Training
 onCheck("change:categoryrefresh change:combattraining_misc change:ag change:st", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("combattraining")); });
-onCheck("change:meleeweapons_bonus_misc change:combattraining_bonus change:st", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("meleeweapons")); });
-onCheck("change:blade_ranks change:blade_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("blade")) });  
-onCheck("change:chain_ranks change:chain_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("chain")) });  
-onCheck("change:hafted_ranks change:hafted_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("hafted")) });  
-onCheck("change:greaterblade_ranks change:greaterblade_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterblade")) });  
-onCheck("change:greaterchain_ranks change:greaterchain_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterchain")) });  
-onCheck("change:greaterhafter_ranks change:greaterhafter_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterhafter")) });  
-onCheck("change:polearm_ranks change:polearm_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("polearm")) });  
-onCheck("change:meleeexotic_ranks change:meleeexotic_bonus_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("meleeexotic")) });  
+onCheck("change:skillrefresh change:meleeweapons_misc change:combattraining_bonus change:st", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("meleeweapons")); });
+onCheck("change:blade_ranks change:skillrefresh change:blade_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("blade")) });  
+onCheck("change:chain_ranks change:skillrefresh change:chain_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("chain")) });  
+onCheck("change:hafted_ranks change:skillrefresh change:hafted_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("hafted")) });  
+onCheck("change:greaterblade_ranks change:skillrefresh change:greaterblade_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterblade")) });  
+onCheck("change:greaterchain_ranks change:skillrefresh change:greaterchain_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterchain")) });  
+onCheck("change:greaterhafter_ranks change:skillrefresh change:greaterhafter_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("greaterhafter")) });  
+onCheck("change:polearm_ranks change:skillrefresh change:polearm_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("polearm")) });  
+onCheck("change:meleeexotic_ranks change:skillrefresh change:meleeexotic_misc change:meleeweapons_pbonus change:meleeweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("meleeexotic")) });  
 onCheck("change:blade_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:chain_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:hafted_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
@@ -14720,30 +14793,30 @@ onCheck("change:greaterchain_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) 
 onCheck("change:greaterhafter_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:polearm_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:meleeexotic_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:rangedweapons_bonus_misc change:combattraining_bonus change:ag", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("rangedweapons")); });
-onCheck("change:bow_ranks change:bow_bonus_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("bow")) });  
-onCheck("change:crossbow_ranks change:crossbow_bonus_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("crossbow")) });  
-onCheck("change:sling_ranks change:sling_bonus_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("sling")) });  
-onCheck("change:thrown_ranks change:thrown_bonus_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("thrown")) });  
-onCheck("change:rangedexotic_ranks change:rangedexotic_bonus_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("rangedexotic")) });  
+onCheck("change:skillrefresh change:rangedweapons_misc change:combattraining_bonus change:ag", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("rangedweapons")); });
+onCheck("change:bow_ranks change:skillrefresh change:bow_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("bow")) });  
+onCheck("change:crossbow_ranks change:skillrefresh change:crossbow_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("crossbow")) });  
+onCheck("change:sling_ranks change:skillrefresh change:sling_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("sling")) });  
+onCheck("change:thrown_ranks change:skillrefresh change:thrown_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("thrown")) });  
+onCheck("change:rangedexotic_ranks change:skillrefresh change:rangedexotic_misc change:rangedweapons_pbonus change:rangedweapons_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("rangedexotic")) });  
 onCheck("change:bow_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:crossbow_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:sling_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:thrown_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:rangedexotic_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:shield_ranks change:shield_bonus_misc change:shield_pbonus change:combattraining_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("shield")); });
+onCheck("change:skillrefresh change:shield_ranks change:shield_misc change:shield_pbonus change:combattraining_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("shield")); });
 onCheck("change:shield_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:unarmed_bonus_misc change:combattraining_bonus", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("unarmed")); });
-onCheck("change:strikes_ranks change:strikes_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("strikes")) });  
-onCheck("change:sweepsthrows_ranks change:sweepsthrows_bonus_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("sweepsthrows")) });  
-onCheck("change:wrestling_ranks change:wrestling_bonus_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("wrestling")) });  
-onCheck("change:beak_ranks change:beak_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("beak")) });  
-onCheck("change:bite_ranks change:bite_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("bite")) });  
-onCheck("change:claw_ranks change:claw_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("claw")) });  
-onCheck("change:horn_ranks change:horn_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("horn")) });  
-onCheck("change:ram_ranks change:ram_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ram")) });  
-onCheck("change:stinger_ranks change:stinger_bonus_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("stinger")) });  
-onCheck("change:trample_ranks change:trample_bonus_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("trample")) });  
+onCheck("change:skillrefresh change:unarmed_misc change:combattraining_bonus", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("unarmed")); });
+onCheck("change:strikes_ranks change:skillrefresh change:strikes_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("strikes")) });  
+onCheck("change:sweepsthrows_ranks change:skillrefresh change:sweepsthrows_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("sweepsthrows")) });  
+onCheck("change:wrestling_ranks change:skillrefresh change:wrestling_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("wrestling")) });  
+onCheck("change:beak_ranks change:skillrefresh change:beak_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("beak")) });  
+onCheck("change:bite_ranks change:skillrefresh change:bite_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("bite")) });  
+onCheck("change:claw_ranks change:skillrefresh change:claw_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("claw")) });  
+onCheck("change:horn_ranks change:skillrefresh change:horn_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("horn")) });  
+onCheck("change:ram_ranks change:skillrefresh change:ram_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ram")) });  
+onCheck("change:stinger_ranks change:skillrefresh change:stinger_misc change:ag change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("stinger")) });  
+onCheck("change:trample_ranks change:skillrefresh change:trample_misc change:st change:unarmed_pbonus change:unarmed_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("trample")) });  
 onCheck("change:strikes_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:sweepsthrows_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:wrestling_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
@@ -14756,55 +14829,57 @@ onCheck("change:stinger_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:trample_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Composition
 onCheck("change:categoryrefresh change:composition_misc change:em change:in", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("composition")); });
-onCheck("change:skillrefresh change:illusioncrafting_ranks change:illusioncrafting_bonus_misc change:illusioncrafting_pbonus change:composition_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("illusioncrafting")); });
+onCheck("change:skillrefresh change:illusioncrafting_ranks change:illusioncrafting_misc change:illusioncrafting_pbonus change:composition_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("illusioncrafting")); });
 onCheck("change:illusioncrafting_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:musicalcomposition_ranks change:musicalcomposition_bonus_misc change:musicalcomposition_pbonus change:composition_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("musicalcomposition")); });
+onCheck("change:skillrefresh change:musicalcomposition_ranks change:musicalcomposition_misc change:musicalcomposition_pbonus change:composition_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("musicalcomposition")); });
 onCheck("change:musicalcomposition_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:writing_ranks change:writing_bonus_misc change:writing_pbonus change:composition_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("writing")); });
+onCheck("change:skillrefresh change:writing_ranks change:writing_misc change:writing_pbonus change:composition_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("writing")); });
 onCheck("change:writing_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Crafting
 onCheck("change:categoryrefresh change:crafting_misc change:ag change:me", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("crafting")); });
-onCheck("change:skillrefresh change:culinary_ranks change:culinary_bonus_misc change:culinary_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("culinary")); });
+onCheck("change:skillrefresh change:culinary_ranks change:culinary_misc change:culinary_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("culinary")); });
 onCheck("change:culinary_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:drawingpainting_ranks change:drawingpainting_bonus_misc change:drawingpainting_pbonus change:crafting_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("drawingpainting")); });
+onCheck("change:skillrefresh change:drawingpainting_ranks change:drawingpainting_misc change:drawingpainting_pbonus change:crafting_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("drawingpainting")); });
 onCheck("change:drawingpainting_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:fabriccraft_ranks change:fabriccraft_bonus_misc change:fabriccraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("fabriccraft")); });
+onCheck("change:skillrefresh change:fabriccraft_ranks change:fabriccraft_misc change:fabriccraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("fabriccraft")); });
 onCheck("change:fabriccraft_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:leathercraft_ranks change:leathercraft_bonus_misc change:leathercraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("leathercraft")); });
+onCheck("change:skillrefresh change:leathercraft_ranks change:leathercraft_misc change:leathercraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("leathercraft")); });
 onCheck("change:leathercraft_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:metalcraft_ranks change:metalcraft_bonus_misc change:metalcraft_pbonus change:crafting_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("metalcraft")); });
+onCheck("change:skillrefresh change:metalcraft_ranks change:metalcraft_misc change:metalcraft_pbonus change:crafting_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("metalcraft")); });
 onCheck("change:metalcraft_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:stonecraft_ranks change:stonecraft_bonus_misc change:stonecraft_pbonus change:crafting_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stonecraft")); });
+onCheck("change:skillrefresh change:stonecraft_ranks change:stonecraft_misc change:stonecraft_pbonus change:crafting_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stonecraft")); });
 onCheck("change:stonecraft_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:woodcraft_ranks change:woodcraft_bonus_misc change:woodcraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("woodcraft")); });
+onCheck("change:skillrefresh change:woodcraft_ranks change:woodcraft_misc change:woodcraft_pbonus change:crafting_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("woodcraft")); });
 onCheck("change:woodcraft_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Delving
 onCheck("change:categoryrefresh change:delving_misc change:em change:in", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("delving")); });
-onCheck("change:skillrefresh change:attunement_ranks change:attunement_bonus_misc change:attunement_pbonus change:delving_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("attunement")); });
+onCheck("change:skillrefresh change:attunement_ranks change:attunement_misc change:attunement_pbonus change:delving_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("attunement")); });
 onCheck("change:attunement_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:runes_ranks change:runes_bonus_misc change:runes_pbonus change:delving_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("runes")); });
+onCheck("change:skillrefresh change:runes_ranks change:runes_misc change:runes_pbonus change:delving_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("runes")); });
 onCheck("change:runes_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Environmental
 onCheck("change:categoryrefresh change:environmental_misc change:in change:me", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("environmental")); });
-onCheck("change:skillrefresh change:navigation_ranks change:navigation_bonus_misc change:navigation_pbonus change:environmental_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("navigation")); });
+onCheck("change:skillrefresh change:navigation_ranks change:navigation_misc change:navigation_pbonus change:environmental_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("navigation")); });
 onCheck("change:navigation_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationpiloting:ranks change:repeating_specializationpiloting:misc change:repeating_specializationpiloting:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("piloting")); });onCheck("change:skillrefresh change:piloting_ranks change:piloting_bonus_misc change:piloting_pbonus change:environmental_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("piloting")); });
+onCheck("change:repeating_specializationpiloting:ranks change:repeating_specializationpiloting:misc change:repeating_specializationpiloting:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("piloting")); });
+onCheck("change:piloting_bonus change:piloting_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("piloting")); });  
+onCheck("change:skillrefresh change:piloting_ranks change:piloting_misc change:piloting_pbonus change:environmental_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("piloting")); });
 onCheck("change:repeating_specializationpiloting:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:survival_bonus_misc change:environmental_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("survival")); });
-onCheck("change:survivialalpine_ranks change:survivialalpine_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialalpine")) });  
-onCheck("change:survivialoceans_ranks change:survivialoceans_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialoceans")) });  
-onCheck("change:survivialunderground_ranks change:survivialunderground_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialunderground")) });  
-onCheck("change:survivialicecaps_ranks change:survivialicecaps_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialicecaps")) });  
-onCheck("change:survivialtundra_ranks change:survivialtundra_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtundra")) });  
-onCheck("change:survivialboreal_ranks change:survivialboreal_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialboreal")) });  
-onCheck("change:survivialshrublands_ranks change:survivialshrublands_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialshrublands")) });  
-onCheck("change:survivialprairies_ranks change:survivialprairies_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialprairies")) });  
-onCheck("change:survivialtemperate_ranks change:survivialtemperate_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtemperate")) });  
-onCheck("change:survivialhotdeserts_ranks change:survivialhotdeserts_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialhotdeserts")) });  
-onCheck("change:survivialsavannas_ranks change:survivialsavannas_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialsavannas")) });  
-onCheck("change:survivialtropical_ranks change:survivialtropical_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtropical")) });  
-onCheck("change:survivialurban_ranks change:survivialurban_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialurban")) });  
-onCheck("change:survivialxeno_ranks change:survivialxeno_bonus_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialxeno")) });  
+onCheck("change:skillrefresh change:survival_misc change:environmental_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("survival")); });
+onCheck("change:survivialalpine_ranks change:skillrefresh change:survivialalpine_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialalpine")) });  
+onCheck("change:survivialoceans_ranks change:skillrefresh change:survivialoceans_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialoceans")) });  
+onCheck("change:survivialunderground_ranks change:skillrefresh change:survivialunderground_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialunderground")) });  
+onCheck("change:survivialicecaps_ranks change:skillrefresh change:survivialicecaps_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialicecaps")) });  
+onCheck("change:survivialtundra_ranks change:skillrefresh change:survivialtundra_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtundra")) });  
+onCheck("change:survivialboreal_ranks change:skillrefresh change:survivialboreal_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialboreal")) });  
+onCheck("change:survivialshrublands_ranks change:skillrefresh change:survivialshrublands_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialshrublands")) });  
+onCheck("change:survivialprairies_ranks change:skillrefresh change:survivialprairies_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialprairies")) });  
+onCheck("change:survivialtemperate_ranks change:skillrefresh change:survivialtemperate_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtemperate")) });  
+onCheck("change:survivialhotdeserts_ranks change:skillrefresh change:survivialhotdeserts_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialhotdeserts")) });  
+onCheck("change:survivialsavannas_ranks change:skillrefresh change:survivialsavannas_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialsavannas")) });  
+onCheck("change:survivialtropical_ranks change:skillrefresh change:survivialtropical_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialtropical")) });  
+onCheck("change:survivialurban_ranks change:skillrefresh change:survivialurban_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialurban")) });  
+onCheck("change:survivialxeno_ranks change:skillrefresh change:survivialxeno_misc change:survival_pbonus change:survival_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("survivialxeno")) });  
 onCheck("change:survivialalpine_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:survivialoceans_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:survivialunderground_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
@@ -14821,22 +14896,22 @@ onCheck("change:survivialurban_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev
 onCheck("change:survivialxeno_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Gymnastic
 onCheck("change:categoryrefresh change:gymnastic_misc change:ag change:qu", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("gymnastic")); });
-onCheck("change:skillrefresh change:acrobatics_ranks change:acrobatics_bonus_misc change:acrobatics_pbonus change:gymnastic_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("acrobatics")); });
+onCheck("change:skillrefresh change:acrobatics_ranks change:acrobatics_misc change:acrobatics_pbonus change:gymnastic_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("acrobatics")); });
 onCheck("change:acrobatics_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:contortions_ranks change:contortions_bonus_misc change:contortions_pbonus change:gymnastic_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("contortions")); });
+onCheck("change:skillrefresh change:contortions_ranks change:contortions_misc change:contortions_pbonus change:gymnastic_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("contortions")); });
 onCheck("change:contortions_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:jumping_ranks change:jumping_bonus_misc change:jumping_pbonus change:gymnastic_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("jumping")); });
+onCheck("change:skillrefresh change:jumping_ranks change:jumping_misc change:jumping_pbonus change:gymnastic_bonus change:st", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("jumping")); });
 onCheck("change:jumping_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Lore
 onCheck("change:categoryrefresh change:lore_misc change:me", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("lore")); });
-onCheck("change:creaturelore_bonus_misc change:lore_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("creaturelore")); });
-onCheck("change:creatureloreartificial_ranks change:creatureloreartificial_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreartificial")) });  
-onCheck("change:creatureloredemon_ranks change:creatureloredemon_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloredemon")) });  
-onCheck("change:creatureloredragon_ranks change:creatureloredragon_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloredragon")) });  
-onCheck("change:creatureloreelemental_ranks change:creatureloreelemental_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreelemental")) });  
-onCheck("change:creatureloreextraplaner_ranks change:creatureloreextraplaner_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreextraplaner")) });  
-onCheck("change:creaturelorefaerie_ranks change:creaturelorefaerie_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creaturelorefaerie")) });  
-onCheck("change:creatureloreundead_ranks change:creatureloreundead_bonus_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreundead")) });  
+onCheck("change:skillrefresh change:creaturelore_misc change:lore_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("creaturelore")); });
+onCheck("change:creatureloreartificial_ranks change:skillrefresh change:creatureloreartificial_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreartificial")) });  
+onCheck("change:creatureloredemon_ranks change:skillrefresh change:creatureloredemon_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloredemon")) });  
+onCheck("change:creatureloredragon_ranks change:skillrefresh change:creatureloredragon_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloredragon")) });  
+onCheck("change:creatureloreelemental_ranks change:skillrefresh change:creatureloreelemental_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreelemental")) });  
+onCheck("change:creatureloreextraplaner_ranks change:skillrefresh change:creatureloreextraplaner_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreextraplaner")) });  
+onCheck("change:creaturelorefaerie_ranks change:skillrefresh change:creaturelorefaerie_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creaturelorefaerie")) });  
+onCheck("change:creatureloreundead_ranks change:skillrefresh change:creatureloreundead_misc change:creaturelore_pbonus change:creaturelore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creatureloreundead")) });  
 onCheck("change:creatureloreartificial_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:creatureloredemon_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:creatureloredragon_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
@@ -14844,124 +14919,140 @@ onCheck("change:creatureloreelemental_ranks_misc", (ev) => { RMUSkills.edsRankUp
 onCheck("change:creatureloreextraplaner_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:creaturelorefaerie_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:creatureloreundead_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationhistoriclore:ranks change:repeating_specializationhistoriclore:misc change:repeating_specializationhistoriclore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("historiclore")); });onCheck("change:skillrefresh change:historiclore_ranks change:historiclore_bonus_misc change:historiclore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("historiclore")); });
+onCheck("change:repeating_specializationhistoriclore:ranks change:repeating_specializationhistoriclore:misc change:repeating_specializationhistoriclore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("historiclore")); });
+onCheck("change:historiclore_bonus change:historiclore_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("historiclore")); });  
+onCheck("change:skillrefresh change:historiclore_ranks change:historiclore_misc change:historiclore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("historiclore")); });
 onCheck("change:repeating_specializationhistoriclore:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationlanguage:ranks change:repeating_specializationlanguage:misc change:repeating_specializationlanguage:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("language")); });onCheck("change:skillrefresh change:language_ranks change:language_bonus_misc change:language_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("language")); });
+onCheck("change:repeating_specializationlanguage:ranks change:repeating_specializationlanguage:misc change:repeating_specializationlanguage:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("language")); });
+onCheck("change:language_bonus change:language_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("language")); });  
+onCheck("change:skillrefresh change:language_ranks change:language_misc change:language_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("language")); });
 onCheck("change:repeating_specializationlanguage:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:materialslore_bonus_misc change:lore_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("materialslore")); });
-onCheck("change:materialslorebone_ranks change:materialslorebone_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorebone")) });  
-onCheck("change:materialslorefabric_ranks change:materialslorefabric_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorefabric")) });  
-onCheck("change:materialsloreleather_ranks change:materialsloreleather_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialsloreleather")) });  
-onCheck("change:materialsloremetal_ranks change:materialsloremetal_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialsloremetal")) });  
-onCheck("change:materialslorestone_ranks change:materialslorestone_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorestone")) });  
-onCheck("change:materialslorewood_ranks change:materialslorewood_bonus_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorewood")) });  
+onCheck("change:skillrefresh change:materialslore_misc change:lore_bonus change:re", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("materialslore")); });
+onCheck("change:materialslorebone_ranks change:skillrefresh change:materialslorebone_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorebone")) });  
+onCheck("change:materialslorefabric_ranks change:skillrefresh change:materialslorefabric_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorefabric")) });  
+onCheck("change:materialsloreleather_ranks change:skillrefresh change:materialsloreleather_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialsloreleather")) });  
+onCheck("change:materialsloremetal_ranks change:skillrefresh change:materialsloremetal_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialsloremetal")) });  
+onCheck("change:materialslorestone_ranks change:skillrefresh change:materialslorestone_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorestone")) });  
+onCheck("change:materialslorewood_ranks change:skillrefresh change:materialslorewood_misc change:materialslore_pbonus change:materialslore_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("materialslorewood")) });  
 onCheck("change:materialslorebone_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:materialslorefabric_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:materialsloreleather_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:materialsloremetal_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:materialslorestone_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:materialslorewood_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationraciallore:ranks change:repeating_specializationraciallore:misc change:repeating_specializationraciallore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("raciallore")); });onCheck("change:skillrefresh change:raciallore_ranks change:raciallore_bonus_misc change:raciallore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("raciallore")); });
+onCheck("change:repeating_specializationraciallore:ranks change:repeating_specializationraciallore:misc change:repeating_specializationraciallore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("raciallore")); });
+onCheck("change:raciallore_bonus change:raciallore_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("raciallore")); });  
+onCheck("change:skillrefresh change:raciallore_ranks change:raciallore_misc change:raciallore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("raciallore")); });
 onCheck("change:repeating_specializationraciallore:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationregionlore:ranks change:repeating_specializationregionlore:misc change:repeating_specializationregionlore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("regionlore")); });onCheck("change:skillrefresh change:regionlore_ranks change:regionlore_bonus_misc change:regionlore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("regionlore")); });
+onCheck("change:repeating_specializationregionlore:ranks change:repeating_specializationregionlore:misc change:repeating_specializationregionlore:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("regionlore")); });
+onCheck("change:regionlore_bonus change:regionlore_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("regionlore")); });  
+onCheck("change:skillrefresh change:regionlore_ranks change:regionlore_misc change:regionlore_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("regionlore")); });
 onCheck("change:repeating_specializationregionlore:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationreligionphilosophy:ranks change:repeating_specializationreligionphilosophy:misc change:repeating_specializationreligionphilosophy:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("religionphilosophy")); });onCheck("change:skillrefresh change:religionphilosophy_ranks change:religionphilosophy_bonus_misc change:religionphilosophy_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("religionphilosophy")); });
+onCheck("change:repeating_specializationreligionphilosophy:ranks change:repeating_specializationreligionphilosophy:misc change:repeating_specializationreligionphilosophy:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("religionphilosophy")); });
+onCheck("change:religionphilosophy_bonus change:religionphilosophy_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("religionphilosophy")); });  
+onCheck("change:skillrefresh change:religionphilosophy_ranks change:religionphilosophy_misc change:religionphilosophy_pbonus change:lore_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("religionphilosophy")); });
 onCheck("change:repeating_specializationreligionphilosophy:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:skillrefresh change:spelllore_ranks change:spelllore_bonus_misc change:spelllore_pbonus change:lore_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("spelllore")); });
+onCheck("change:skillrefresh change:spelllore_ranks change:spelllore_misc change:spelllore_pbonus change:lore_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("spelllore")); });
 onCheck("change:spelllore_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Magical Expertise
 onCheck("change:categoryrefresh change:magicalexpertise_misc", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("magicalexpertise")); });
-onCheck("change:repeating_specializationgrace:ranks change:repeating_specializationgrace:misc change:repeating_specializationgrace:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("grace")); });onCheck("change:skillrefresh change:grace_ranks change:grace_bonus_misc change:grace_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("grace")); });
+onCheck("change:repeating_specializationgrace:ranks change:repeating_specializationgrace:misc change:repeating_specializationgrace:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("grace")); });
+onCheck("change:grace_bonus change:grace_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("grace")); });  
+onCheck("change:skillrefresh change:grace_ranks change:grace_misc change:grace_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("grace")); });
 onCheck("change:repeating_specializationgrace:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationspelltrickery:ranks change:repeating_specializationspelltrickery:misc change:repeating_specializationspelltrickery:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("spelltrickery")); });onCheck("change:skillrefresh change:spelltrickery_ranks change:spelltrickery_bonus_misc change:spelltrickery_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("spelltrickery")); });
+onCheck("change:repeating_specializationspelltrickery:ranks change:repeating_specializationspelltrickery:misc change:repeating_specializationspelltrickery:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("spelltrickery")); });
+onCheck("change:spelltrickery_bonus change:spelltrickery_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("spelltrickery")); });  
+onCheck("change:skillrefresh change:spelltrickery_ranks change:spelltrickery_misc change:spelltrickery_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("spelltrickery")); });
 onCheck("change:repeating_specializationspelltrickery:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:skillrefresh change:transcendence_ranks change:transcendence_bonus_misc change:transcendence_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("transcendence")); });
+onCheck("change:skillrefresh change:transcendence_ranks change:transcendence_misc change:transcendence_pbonus change:magicalexpertise_bonus", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("transcendence")); });
 onCheck("change:transcendence_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Medical
 onCheck("change:categoryrefresh change:medical_misc change:in change:me", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("medical")); });
-onCheck("change:skillrefresh change:herbalism_ranks change:herbalism_bonus_misc change:herbalism_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("herbalism")); });
+onCheck("change:skillrefresh change:herbalism_ranks change:herbalism_misc change:herbalism_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("herbalism")); });
 onCheck("change:herbalism_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:medicine_ranks change:medicine_bonus_misc change:medicine_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("medicine")); });
+onCheck("change:skillrefresh change:medicine_ranks change:medicine_misc change:medicine_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("medicine")); });
 onCheck("change:medicine_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:poisonmastery_ranks change:poisonmastery_bonus_misc change:poisonmastery_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("poisonmastery")); });
+onCheck("change:skillrefresh change:poisonmastery_ranks change:poisonmastery_misc change:poisonmastery_pbonus change:medical_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("poisonmastery")); });
 onCheck("change:poisonmastery_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Mental Discipline
 onCheck("change:categoryrefresh change:mentaldiscipline_misc change:pr change:sd", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("mentaldiscipline")); });
-onCheck("change:skillrefresh change:controllycanthropy_ranks change:controllycanthropy_bonus_misc change:controllycanthropy_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("controllycanthropy")); });
+onCheck("change:skillrefresh change:controllycanthropy_ranks change:controllycanthropy_misc change:controllycanthropy_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("controllycanthropy")); });
 onCheck("change:controllycanthropy_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:meditation_ranks change:meditation_bonus_misc change:meditation_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("meditation")); });
+onCheck("change:skillrefresh change:meditation_ranks change:meditation_misc change:meditation_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("meditation")); });
 onCheck("change:meditation_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:mentalfocus_ranks change:mentalfocus_bonus_misc change:mentalfocus_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mentalfocus")); });
+onCheck("change:skillrefresh change:mentalfocus_ranks change:mentalfocus_misc change:mentalfocus_pbonus change:mentaldiscipline_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mentalfocus")); });
 onCheck("change:mentalfocus_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Movement
 onCheck("change:categoryrefresh change:movement_misc change:ag change:st", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("movement")); });
-onCheck("change:skillrefresh change:climbing_ranks change:climbing_bonus_misc change:climbing_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("climbing")); });
+onCheck("change:skillrefresh change:climbing_ranks change:climbing_misc change:climbing_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("climbing")); });
 onCheck("change:climbing_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:flying_ranks change:flying_bonus_misc change:flying_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("flying")); });
+onCheck("change:skillrefresh change:flying_ranks change:flying_misc change:flying_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("flying")); });
 onCheck("change:flying_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:running_ranks change:running_bonus_misc change:running_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("running")); });
+onCheck("change:skillrefresh change:running_ranks change:running_misc change:running_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("running")); });
 onCheck("change:running_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:swimming_ranks change:swimming_bonus_misc change:swimming_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("swimming")); });
+onCheck("change:skillrefresh change:swimming_ranks change:swimming_misc change:swimming_pbonus change:movement_bonus change:co", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("swimming")); });
 onCheck("change:swimming_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Performance Art
 onCheck("change:categoryrefresh change:performanceart_misc change:em change:pr", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("performanceart")); });
-onCheck("change:skillrefresh change:acting_ranks change:acting_bonus_misc change:acting_pbonus change:performanceart_bonus change:me", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("acting")); });
+onCheck("change:skillrefresh change:acting_ranks change:acting_misc change:acting_pbonus change:performanceart_bonus change:me", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("acting")); });
 onCheck("change:acting_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:repeating_specializationmusic:ranks change:repeating_specializationmusic:misc change:repeating_specializationmusic:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("music")); });onCheck("change:skillrefresh change:music_ranks change:music_bonus_misc change:music_pbonus change:performanceart_bonus change:me", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("music")); });
+onCheck("change:repeating_specializationmusic:ranks change:repeating_specializationmusic:misc change:repeating_specializationmusic:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("music")); });
+onCheck("change:music_bonus change:music_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("music")); });  
+onCheck("change:skillrefresh change:music_ranks change:music_misc change:music_pbonus change:performanceart_bonus change:me", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("music")); });
 onCheck("change:repeating_specializationmusic:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:skillrefresh change:stagemagic_ranks change:stagemagic_bonus_misc change:stagemagic_pbonus change:performanceart_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stagemagic")); });
+onCheck("change:skillrefresh change:stagemagic_ranks change:stagemagic_misc change:stagemagic_pbonus change:performanceart_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stagemagic")); });
 onCheck("change:stagemagic_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Power Manipulation
 onCheck("change:categoryrefresh change:powermanipulation_misc change:rs", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("powermanipulation")); });
-onCheck("change:skillrefresh change:channeling_ranks change:channeling_bonus_misc change:channeling_pbonus change:powermanipulation_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("channeling")); });
+onCheck("change:skillrefresh change:channeling_ranks change:channeling_misc change:channeling_pbonus change:powermanipulation_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("channeling")); });
 onCheck("change:channeling_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:directedspell_bonus_misc change:powermanipulation_bonus change:ag", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("directedspell")); });
-onCheck("change:elementalbolts_ranks change:elementalbolts_bonus_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("elementalbolts")) });  
-onCheck("change:illusionaryattacks_ranks change:illusionaryattacks_bonus_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("illusionaryattacks")) });  
-onCheck("change:hurling_ranks change:hurling_bonus_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("hurling")) });  
+onCheck("change:skillrefresh change:directedspell_misc change:powermanipulation_bonus change:ag", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("directedspell")); });
+onCheck("change:elementalbolts_ranks change:skillrefresh change:elementalbolts_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("elementalbolts")) });  
+onCheck("change:illusionaryattacks_ranks change:skillrefresh change:illusionaryattacks_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("illusionaryattacks")) });  
+onCheck("change:hurling_ranks change:skillrefresh change:hurling_misc change:directedspell_pbonus change:directedspell_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("hurling")) });  
 onCheck("change:elementalbolts_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:illusionaryattacks_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:hurling_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
   // Skip powerdevelopment (special)
 onCheck("change:powerdevelopment_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:powerprojection_ranks change:powerprojection_bonus_misc change:powerprojection_pbonus change:powermanipulation_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("powerprojection")); });
+onCheck("change:skillrefresh change:powerprojection_ranks change:powerprojection_misc change:powerprojection_pbonus change:powermanipulation_bonus change:sd", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("powerprojection")); });
 onCheck("change:powerprojection_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Science
 onCheck("change:categoryrefresh change:science_misc change:me change:re", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("science")); });
-onCheck("change:skillrefresh change:architecture_ranks change:architecture_bonus_misc change:architecture_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("architecture")); });
+onCheck("change:skillrefresh change:architecture_ranks change:architecture_misc change:architecture_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("architecture")); });
 onCheck("change:architecture_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:astronomy_ranks change:astronomy_bonus_misc change:astronomy_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("astronomy")); });
+onCheck("change:skillrefresh change:astronomy_ranks change:astronomy_misc change:astronomy_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("astronomy")); });
 onCheck("change:astronomy_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:engineering_ranks change:engineering_bonus_misc change:engineering_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("engineering")); });
+onCheck("change:skillrefresh change:engineering_ranks change:engineering_misc change:engineering_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("engineering")); });
 onCheck("change:engineering_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:mathematics_ranks change:mathematics_bonus_misc change:mathematics_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mathematics")); });
+onCheck("change:skillrefresh change:mathematics_ranks change:mathematics_misc change:mathematics_pbonus change:science_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("mathematics")); });
 onCheck("change:mathematics_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Social
 onCheck("change:categoryrefresh change:social_misc change:em change:in", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("social")); });
-onCheck("change:influence_bonus_misc change:social_bonus change:pr", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("influence")); });
-onCheck("change:charm_ranks change:charm_bonus_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("charm")) });  
-onCheck("change:duping_ranks change:duping_bonus_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("duping")) });  
-onCheck("change:intimidation_ranks change:intimidation_bonus_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("intimidation")) });  
+onCheck("change:skillrefresh change:influence_misc change:social_bonus change:pr", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("influence")); });
+onCheck("change:charm_ranks change:skillrefresh change:charm_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("charm")) });  
+onCheck("change:duping_ranks change:skillrefresh change:duping_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("duping")) });  
+onCheck("change:intimidation_ranks change:skillrefresh change:intimidation_misc change:influence_pbonus change:influence_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("intimidation")) });  
 onCheck("change:charm_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:duping_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:intimidation_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:leadership_ranks change:leadership_bonus_misc change:leadership_pbonus change:social_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("leadership")); });
+onCheck("change:skillrefresh change:leadership_ranks change:leadership_misc change:leadership_pbonus change:social_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("leadership")); });
 onCheck("change:leadership_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:socialawareness_ranks change:socialawareness_bonus_misc change:socialawareness_pbonus change:social_bonus change:em", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("socialawareness")); });
+onCheck("change:skillrefresh change:socialawareness_ranks change:socialawareness_misc change:socialawareness_pbonus change:social_bonus change:em", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("socialawareness")); });
 onCheck("change:socialawareness_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:trading_ranks change:trading_bonus_misc change:trading_pbonus change:social_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trading")); });
+onCheck("change:skillrefresh change:trading_ranks change:trading_misc change:trading_pbonus change:social_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trading")); });
 onCheck("change:trading_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Spellcasting
 onCheck("change:categoryrefresh change:spellcasting_misc change:rs", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("spellcasting")); });
-onCheck("change:magicalritual_bonus_misc change:spellcasting_bonus change:me", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("magicalritual")); });
-onCheck("change:alteration_ranks change:alteration_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("alteration")) });  
-onCheck("change:creation_ranks change:creation_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creation")) });  
-onCheck("change:defensive_ranks change:defensive_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("defensive")) });  
-onCheck("change:destruction_ranks change:destruction_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("destruction")) });  
-onCheck("change:elemental_ranks change:elemental_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("elemental")) });  
-onCheck("change:healing_ranks change:healing_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("healing")) });  
-onCheck("change:informational_ranks change:informational_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("informational")) });  
-onCheck("change:summoningtransportation_ranks change:summoningtransportation_bonus_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("summoningtransportation")) });  
+onCheck("change:skillrefresh change:magicalritual_misc change:spellcasting_bonus change:me", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("magicalritual")); });
+onCheck("change:alteration_ranks change:skillrefresh change:alteration_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("alteration")) });  
+onCheck("change:creation_ranks change:skillrefresh change:creation_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("creation")) });  
+onCheck("change:defensive_ranks change:skillrefresh change:defensive_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("defensive")) });  
+onCheck("change:destruction_ranks change:skillrefresh change:destruction_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("destruction")) });  
+onCheck("change:elemental_ranks change:skillrefresh change:elemental_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("elemental")) });  
+onCheck("change:healing_ranks change:skillrefresh change:healing_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("healing")) });  
+onCheck("change:informational_ranks change:skillrefresh change:informational_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("informational")) });  
+onCheck("change:summoningtransportation_ranks change:skillrefresh change:summoningtransportation_misc change:magicalritual_pbonus change:magicalritual_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("summoningtransportation")) });  
 onCheck("change:alteration_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:creation_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:defensive_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
@@ -14982,48 +15073,58 @@ onCheck("change:arcane_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:restricted_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Subterfuge
 onCheck("change:categoryrefresh change:subterfuge_misc change:ag change:sd", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("subterfuge")); });
-onCheck("change:ambush_bonus_misc change:subterfuge_bonus change:in", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("ambush")); });
-onCheck("change:ambushdirectedspells_ranks change:ambushdirectedspells_bonus_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushdirectedspells")) });  
-onCheck("change:ambushmelee_ranks change:ambushmelee_bonus_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushmelee")) });  
-onCheck("change:ambushranged_ranks change:ambushranged_bonus_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushranged")) });  
-onCheck("change:ambushshield_ranks change:ambushshield_bonus_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushshield")) });  
-onCheck("change:ambushunarmed_ranks change:ambushunarmed_bonus_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushunarmed")) });  
+onCheck("change:skillrefresh change:ambush_misc change:subterfuge_bonus change:in", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("ambush")); });
+onCheck("change:ambushdirectedspells_ranks change:skillrefresh change:ambushdirectedspells_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushdirectedspells")) });  
+onCheck("change:ambushmelee_ranks change:skillrefresh change:ambushmelee_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushmelee")) });  
+onCheck("change:ambushranged_ranks change:skillrefresh change:ambushranged_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushranged")) });  
+onCheck("change:ambushshield_ranks change:skillrefresh change:ambushshield_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushshield")) });  
+onCheck("change:ambushunarmed_ranks change:skillrefresh change:ambushunarmed_misc change:ambush_pbonus change:ambush_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("ambushunarmed")) });  
 onCheck("change:ambushdirectedspells_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:ambushmelee_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:ambushranged_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:ambushshield_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:ambushunarmed_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:concealment_ranks change:concealment_bonus_misc change:concealment_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("concealment")); });
+onCheck("change:skillrefresh change:concealment_ranks change:concealment_misc change:concealment_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("concealment")); });
 onCheck("change:concealment_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:stalking_ranks change:stalking_bonus_misc change:stalking_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stalking")); });
+onCheck("change:skillrefresh change:stalking_ranks change:stalking_misc change:stalking_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("stalking")); });
 onCheck("change:stalking_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:trickery_ranks change:trickery_bonus_misc change:trickery_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trickery")); });
+onCheck("change:skillrefresh change:trickery_ranks change:trickery_misc change:trickery_pbonus change:subterfuge_bonus change:in", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trickery")); });
 onCheck("change:trickery_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Technical
 onCheck("change:categoryrefresh change:technical_misc change:in change:re", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("technical")); });
-onCheck("change:skillrefresh change:locks_ranks change:locks_bonus_misc change:locks_pbonus change:technical_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("locks")); });
+onCheck("change:skillrefresh change:locks_ranks change:locks_misc change:locks_pbonus change:technical_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("locks")); });
 onCheck("change:locks_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:mechanics_bonus_misc change:technical_bonus change:me", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("mechanics")); });
-onCheck("change:operation_ranks change:operation_bonus_misc change:mechanics_pbonus change:mechanics_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("operation")) });  
-onCheck("change:repairconstruction_ranks change:repairconstruction_bonus_misc change:mechanics_pbonus change:mechanics_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("repairconstruction")) });  
+onCheck("change:skillrefresh change:mechanics_misc change:technical_bonus change:me", () => {RMUSkills.newFixedSpecializedSkillUpdate(RMUSkills.getSkillByName("mechanics")); });
+onCheck("change:operation_ranks change:skillrefresh change:operation_misc change:mechanics_pbonus change:mechanics_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("operation")) });  
+onCheck("change:repairconstruction_ranks change:skillrefresh change:repairconstruction_misc change:mechanics_pbonus change:mechanics_bonus", (ev) => {RMUSkills.edsSkillSpecUpdate(RMUSkills.getSkillByName("repairconstruction")) });  
 onCheck("change:operation_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 onCheck("change:repairconstruction_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
-onCheck("change:skillrefresh change:traps_ranks change:traps_bonus_misc change:traps_pbonus change:technical_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("traps")); });
+onCheck("change:skillrefresh change:traps_ranks change:traps_misc change:traps_pbonus change:technical_bonus change:ag", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("traps")); });
 onCheck("change:traps_ranks_misc", (ev) => { RMUSkills.edsRankUpdate(ev) });
 // Vocation
 onCheck("change:categoryrefresh change:vocation_misc change:em change:me", () => {RMUSkills.edsCategoryUpdate(RMUSkills.getCatByDisplayName("vocation")); });
-onCheck("change:repeating_specializationadministration:ranks change:repeating_specializationadministration:misc change:repeating_specializationadministration:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("administration")); });onCheck("change:skillrefresh change:administration_ranks change:administration_bonus_misc change:administration_pbonus change:vocation_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("administration")); });
+onCheck("change:repeating_specializationadministration:ranks change:repeating_specializationadministration:misc change:repeating_specializationadministration:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("administration")); });
+onCheck("change:administration_bonus change:administration_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("administration")); });  
+onCheck("change:skillrefresh change:administration_ranks change:administration_misc change:administration_pbonus change:vocation_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("administration")); });
 onCheck("change:repeating_specializationadministration:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationservice:ranks change:repeating_specializationservice:misc change:repeating_specializationservice:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("service")); });onCheck("change:skillrefresh change:service_ranks change:service_bonus_misc change:service_pbonus change:vocation_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("service")); });
+onCheck("change:repeating_specializationservice:ranks change:repeating_specializationservice:misc change:repeating_specializationservice:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("service")); });
+onCheck("change:service_bonus change:service_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("service")); });  
+onCheck("change:skillrefresh change:service_ranks change:service_misc change:service_pbonus change:vocation_bonus change:pr", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("service")); });
 onCheck("change:repeating_specializationservice:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
-onCheck("change:repeating_specializationtrade:ranks change:repeating_specializationtrade:misc change:repeating_specializationtrade:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("trade")); });onCheck("change:skillrefresh change:trade_ranks change:trade_bonus_misc change:trade_pbonus change:vocation_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trade")); });
+onCheck("change:repeating_specializationtrade:ranks change:repeating_specializationtrade:misc change:repeating_specializationtrade:name", (ev) => {RMUSkills.newDynamicSpecializedSkillUpdate(ev, RMUSkills.getSkillByName("trade")); });
+onCheck("change:trade_bonus change:trade_pbonus change:skillrefresh", (ev) => {RMUSkills.updateAllDynamicSpecializations(RMUSkills.getSkillByName("trade")); });  
+onCheck("change:skillrefresh change:trade_ranks change:trade_misc change:trade_pbonus change:vocation_bonus change:re", () => {RMUSkills.edsSkillUpdate(RMUSkills.getSkillByName("trade")); });
 onCheck("change:repeating_specializationtrade:ranks_misc", (ev) => { RMUSkills.edsDynamicRankUpdate(ev) });
 
 
+// Anything with a copy of a skill bonus is refreshed when it changes.
+// We don't watch ranks: the bonus depends on them, so it would just double the calls.
+onCheck("change:animalhandling_bonus change:repeating_specializationanimalhandling:bonus change:repeating_specializationanimalhandling:name change:riding_bonus change:repeating_specializationriding:bonus change:repeating_specializationriding:name change:perception_bonus change:tracking_bonus change:battlestyle_bonus change:repeating_specializationbattlestyle:bonus change:repeating_specializationbattlestyle:name change:maneuveringinarmor_bonus change:mountedcombat_bonus change:protect_bonus change:restrictedquarters_bonus change:subduing_bonus change:adrenaldefense_bonus change:adrenalfocus_bonus change:adrenalspeed_bonus change:adrenalstrength_bonus change:disciplinestyle_bonus change:repeating_specializationdisciplinestyle:bonus change:repeating_specializationdisciplinestyle:name change:bodydevelopment_bonus change:fortitude_bonus change:weighttraining_bonus change:blindfighting_bonus change:combatstyle_bonus change:repeating_specializationcombatstyle:bonus change:repeating_specializationcombatstyle:name change:disarm_bonus change:footwork_bonus change:multipleattacks_bonus change:reversestrike_bonus change:meleeweapons_bonus change:blade_bonus change:chain_bonus change:hafted_bonus change:greaterblade_bonus change:greaterchain_bonus change:greaterhafter_bonus change:polearm_bonus change:meleeexotic_bonus change:rangedweapons_bonus change:bow_bonus change:crossbow_bonus change:sling_bonus change:thrown_bonus change:rangedexotic_bonus change:shield_bonus change:unarmed_bonus change:strikes_bonus change:sweepsthrows_bonus change:wrestling_bonus change:beak_bonus change:bite_bonus change:claw_bonus change:horn_bonus change:ram_bonus change:stinger_bonus change:trample_bonus change:illusioncrafting_bonus change:musicalcomposition_bonus change:writing_bonus change:culinary_bonus change:drawingpainting_bonus change:fabriccraft_bonus change:leathercraft_bonus change:metalcraft_bonus change:stonecraft_bonus change:woodcraft_bonus change:attunement_bonus change:runes_bonus change:navigation_bonus change:piloting_bonus change:repeating_specializationpiloting:bonus change:repeating_specializationpiloting:name change:survival_bonus change:survivialalpine_bonus change:survivialoceans_bonus change:survivialunderground_bonus change:survivialicecaps_bonus change:survivialtundra_bonus change:survivialboreal_bonus change:survivialshrublands_bonus change:survivialprairies_bonus change:survivialtemperate_bonus change:survivialhotdeserts_bonus change:survivialsavannas_bonus change:survivialtropical_bonus change:survivialurban_bonus change:survivialxeno_bonus change:acrobatics_bonus change:contortions_bonus change:jumping_bonus change:creaturelore_bonus change:creatureloreartificial_bonus change:creatureloredemon_bonus change:creatureloredragon_bonus change:creatureloreelemental_bonus change:creatureloreextraplaner_bonus change:creaturelorefaerie_bonus change:creatureloreundead_bonus change:historiclore_bonus change:repeating_specializationhistoriclore:bonus change:repeating_specializationhistoriclore:name change:language_bonus change:repeating_specializationlanguage:bonus change:repeating_specializationlanguage:name change:materialslore_bonus change:materialslorebone_bonus change:materialslorefabric_bonus change:materialsloreleather_bonus change:materialsloremetal_bonus change:materialslorestone_bonus change:materialslorewood_bonus change:raciallore_bonus change:repeating_specializationraciallore:bonus change:repeating_specializationraciallore:name change:regionlore_bonus change:repeating_specializationregionlore:bonus change:repeating_specializationregionlore:name change:religionphilosophy_bonus change:repeating_specializationreligionphilosophy:bonus change:repeating_specializationreligionphilosophy:name change:spelllore_bonus change:grace_bonus change:repeating_specializationgrace:bonus change:repeating_specializationgrace:name change:spelltrickery_bonus change:repeating_specializationspelltrickery:bonus change:repeating_specializationspelltrickery:name change:transcendence_bonus change:herbalism_bonus change:medicine_bonus change:poisonmastery_bonus change:controllycanthropy_bonus change:meditation_bonus change:mentalfocus_bonus change:climbing_bonus change:flying_bonus change:running_bonus change:swimming_bonus change:acting_bonus change:music_bonus change:repeating_specializationmusic:bonus change:repeating_specializationmusic:name change:stagemagic_bonus change:channeling_bonus change:directedspell_bonus change:elementalbolts_bonus change:illusionaryattacks_bonus change:hurling_bonus change:powerdevelopment_bonus change:powerprojection_bonus change:architecture_bonus change:astronomy_bonus change:engineering_bonus change:mathematics_bonus change:influence_bonus change:charm_bonus change:duping_bonus change:intimidation_bonus change:leadership_bonus change:socialawareness_bonus change:trading_bonus change:magicalritual_bonus change:alteration_bonus change:creation_bonus change:defensive_bonus change:destruction_bonus change:elemental_bonus change:healing_bonus change:informational_bonus change:summoningtransportation_bonus change:open_bonus change:closed_bonus change:base_bonus change:arcane_bonus change:restricted_bonus change:ambush_bonus change:ambushdirectedspells_bonus change:ambushmelee_bonus change:ambushranged_bonus change:ambushshield_bonus change:ambushunarmed_bonus change:concealment_bonus change:stalking_bonus change:trickery_bonus change:locks_bonus change:mechanics_bonus change:operation_bonus change:repairconstruction_bonus change:traps_bonus change:administration_bonus change:repeating_specializationadministration:bonus change:repeating_specializationadministration:name change:service_bonus change:repeating_specializationservice:bonus change:repeating_specializationservice:name change:trade_bonus change:repeating_specializationtrade:bonus change:repeating_specializationtrade:name", () => { RMUSkills.refreshSkillDependents(); });
+
 // These skills are special for some reason.  Probably a game option or something
 onCheck("change:powerdevelopment_ranks change:powerdevelopment_misc " +
-	"change:powerdevelopment_pbonus change:powermanipulation_bonus change:sd " +
-	"change:option_ppzerorankbonus change:refreshskill", () => {
+	"change:powerdevelopment_pbonus change:powermanipulation_bonus change:co " +
+	"change:option_ppzerorankbonus change:skillrefresh", () => {
   'use strict';
   // Extra step for PP zero ranks:
   getAttrs(["option_ppzerorankbonus"], (data) => {
@@ -15960,12 +16061,13 @@ function spellListUpdateDisplayed(param) {
 // A spell list _ranks_ was updated.  Trigger update
 // of the scr bonus for this list.
 //  SCR is ranks + scr (misc + realm) + listtype
+//  Match the whole section name: 'spellopen' is also the start of 'spellopenother'.
 function spellListUpdateSCRFromRanks(ranksname) {
   'use strict';
   let bonus = -10;
-  if (ranksname.match(/spellownbase/)) bonus = 5;
-  if (ranksname.match(/spellopen/)) bonus = 0;
-  if (ranksname.match(/spellclosed/)) bonus = -5;
+  if (ranksname.match(/_spelllistspellownbase_/)) bonus = 5;
+  if (ranksname.match(/_spelllistspellopen_/)) bonus = 0;
+  if (ranksname.match(/_spelllistspellclosed_/)) bonus = -5;
 
   getAttrs(["scr", ranksname], (data) => {
       const listscr = ranksname.replace(/_ranks$/, "_scr");
@@ -15986,9 +16088,9 @@ function spellListUpdateSMFromRanks(rankname) {
   toget.push("rs");
   toget.push("me");
   let pbonus = false;
-  if (rankname.match(/spellownbase/)) pbonus = "base_pbonus";
-  if (rankname.match(/spellopen/)) pbonus = "open_pbonus";
-  if (rankname.match(/spellclosed/)) pbonus = "closed_pbonus";
+  if (rankname.match(/_spelllistspellownbase_/)) pbonus = "base_pbonus";
+  if (rankname.match(/_spelllistspellopen_/)) pbonus = "open_pbonus";
+  if (rankname.match(/_spelllistspellclosed_/)) pbonus = "closed_pbonus";
   if (pbonus) toget.push(pbonus);
 
   getAttrs(toget, data => {
@@ -16059,6 +16161,13 @@ onCheck("change:repeating_spelllistspellotherbaseother:ranks",
       (ev)=>{ spellListUpdateSMFromRanks(ev.sourceAttribute) });
 onCheck("change:repeating_spelllistspellarcane:ranks",
       (ev)=>{ spellListUpdateSMFromRanks(ev.sourceAttribute) });
+
+// Spell mastery depends on stats, so update every list.
+onCheck("change:rs change:me change:spellrefresh", () => {
+  'use strict';
+  updateAllSpellLists(spellListUpdateSMFromRanks, rankssuffix);
+});
+
 
 const spelllistgroups = ["spellownbase", "spellopen", "spellclosed",
 	"spellotherbaseownrealm", "spellopenother", "spellclosedother",
@@ -21488,7 +21597,7 @@ RMUInventory.itemfields = [ "itemname", "itemweight", "itemcount", "itemsystem",
     'use strict';
     addPendingFunction("Delete created attacks", RMUInventory.deleteCreatedAttacks);
     addPendingFunction("Add Special Equipment", RMUInventory.addSpecialEquipment);
-    addPendingFunction("Update bonuses for Attacks", attacks.updateAttackBonuses);
+    addPendingFunction("Update bonuses for Attacks", () => { attacks.updateAttackBonuses(); });
     checkPending();
   }
 
@@ -23716,7 +23825,7 @@ function sizeFromNumeric(value) {
 		updates[`${prefix}_attackmax`] = cdata?.data?.max?.match(/\d+/)[0] || 0;
 		updates[`${prefix}_attackdata`] = cdata?.data['data-attack'] || "";
 		// Once we have set it, update them all
-		setAttrs(updates, attacks.updateAttackBonuses);
+		setAttrs(updates, () => { attacks.updateAttackBonuses(); });
 		console.log("Items saved", updates);
 	    });
 	});
@@ -23727,15 +23836,20 @@ function sizeFromNumeric(value) {
     });
     
     /**/
-    attacks.updateAttackBonuses = function () {
-      getSectionIDsPending('repeating_attack', (ids) => {
+    attacks.updateAttackBonuses = function (done) {
+      const finish = () => { if (typeof done === 'function') done(); };
+      getSectionIDs('repeating_attack', (ids) => {
+	if (ids.length === 0) {
+	    finish();
+	    return;
+	}
 	let toget = []
 	ids.forEach((id) => {
 	    toget.push(`repeating_attack_${id}_attackskill`);
 	    toget.push(`repeating_attack_${id}_attackmodifier`);
 	    toget.push(`repeating_attack_${id}_attackbasefumble`);
 	});
-	getAttrsPending(toget, (attackinfo) => {
+	getAttrs(toget, (attackinfo) => {
 	    // Now I need to get the skill bonuses
 	    const skillSet = new Set();
 	    ids.forEach((id) => {
@@ -23745,7 +23859,7 @@ function sizeFromNumeric(value) {
 		    skillSet.add(attackinfo[`repeating_attack_${id}_attackskill`] + '_ranks');
 		}
 	    });
-	    getAttrsPending(Array.from(skillSet), (skills) => {
+	    getAttrs(Array.from(skillSet), (skills) => {
 		console.log("Attack bonuses retrieved", skills);
 		const updates = {}
 		ids.forEach((id) => {
@@ -23767,7 +23881,7 @@ function sizeFromNumeric(value) {
 				- Math.floor(skillranks / 5));
 		    updates[prefix + 'attackranks'] = skillranks;
 		});
-		setAttrsPending(updates);
+		setAttrs(updates, finish);
 	    });
 		
 
@@ -23775,7 +23889,7 @@ function sizeFromNumeric(value) {
       });
     }
 
-    onCheck("clicked:updateattacks", attacks.updateAttackBonuses);
+    onCheck("clicked:updateattacks", () => { attacks.updateAttackBonuses(); });
 
     // FIXME: Should add a are you sure button
     onCheck('clicked:repeating_attack:deleteattack', (ev) => {
@@ -23989,279 +24103,6 @@ onCheck("change:swimming_ranks change:encumberance_penalty change:injurypenaltie
   updatePassiveDB();
 });
 
-/**
- * The final staage of DB updates.  Take the current defense mode and movement and
-   show the final DB.
- */
-function updateActiveDB() {
-  
-
-}
-
-/*
-frontpage.updateDB = function () {
-  'use strict';
-  console.log("db update: Should not be called.  Stop doing this");
-  getAttrs(["qu", "db_misc",
-		  // Dodges
-		  "running_bonus", "running_ranks",
-		  "acrobatics_bonus", "acrobatics_ranks",
-		  "climbing_bonus", "climbing_rank",
-		  "swimming_bonus", "swimming_rank",
-		  "flying_bonus", "flying_rank",
-		  // Shields (blocks)
-		  "shield_bonus", "shield_ranks", "dbmod",
-		  "shield_type_bonus", "shield_type_nattacks",
-		  // Penalties and options
-		  "encumberance_penalty",
-		  "allpenalties",  // All injury penalties
-		  "option_dbqumultiplier", "option_dodgerunningbonus"], (ev) => {
-    console.log("DB Update", ev);
-
-    var updates = {};
-
-    updateDodge(ev, "running", "Running", "", updates);
-    updateDodge(ev, "swimming", "Swimming", "swim", updates);
-    updateDodge(ev, "climbing", "Climbing", "climb",updates);
-    updateDodge(ev, "flying", "Flying", "fly", updates);
-    updateDodge(ev, "acrobatics", "Acrobatics", "acrobatics", updates);
-
-    setAttrs(updates);
-  });
- /* 
-    // First check for our two options and set
-    const optionqumiltiplier = parseIntDefault(ev.option_dbqumultiplier, 3)
-    // True if set and set to 'ranks'
-    const optiondodgeranks = (ev.option_dodgerunningbonus && ev.option_dodgerunningbonus == 'ranks') ?
-	true : false;
-
-    const dbmiscmod = parseIntDefault(ev.dbmod, 0);
-    const basedb = +ev.qu * optionqumiltiplier + db_extra + dbmiscmod;
-    updates.db_base = basedb;
-    const encump = parseIntDefault(ev.encumberance_penalty, 0);
-    updates.db_qu = basedb;
-
-    updates.db_info = `${F(ev.qu) * optionqumiltiplier}  Quickness * ${optionqumiltiplier}\n` +
-	  `${F(dbmiscmod)}  DB Misc Mod\n` +
-	  `${F(db_extra)}  DB Extra\n` +
-	  `${T(basedb)}  Base DB`;
-
-    
-    updateDodge(ev, "running", "Running", "", updates);
-    updateDodge(ev, "swimming", "Swimming", "swim", updates);
-    updateDodge(ev, "climbing", "Climbing", "climb",updates);
-    updateDodge(ev, "flying", "Flying", "fly", updates);
-    updateDodge(ev, "acrobatics", "Acrobatics", "acrobatics", updates);
-
-    console.log("Doing updates for DB", updates);
-    setAttrs(updates);
-    return;
-
-    const runningranks = parseIntDefault(ev.running_ranks, 0);
-    const passivedodgebonus = Math.min(Math.max(0, runningranks + encump), 50)
-    const passivedodgebonusmissile = Math.min(Math.floor(passivedodgebonus / 2), 50);
-
-    const shield_ranks = Math.max(0, parseIntDefault(ev.shield_ranks, 0));
-    const shielddb = parseIntDefault(ev.shield_type_bonus, 0);
-    const passiveblockbonus = Math.min(50, shielddb + shield_ranks)
-
-    updates.db_passivedodge = basedb + passivedodgebonus;
-    updates.db_passivedodgemissile = basedb + passivedodgebonusmissile;
-    {
-      const pd2 = Math.floor(passivedodgebonus / 2);
-      updates.db_passivedodge_info = "Passive Dodge\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(passivedodgebonus)} Passive Dodge (Max 50)\n` +
-				     `    ${F(runningranks)} Running Ranks\n` +
-				     `    ${F(encump)} Encumberance penalty\n` +
-				     `${F(updates.db_passivedodge)}\n\n` +
-				     "Passive Dodge vs Missile\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(passivedodgebonusmissile)} Passive Dodge ½ (Max 50)\n` +
-				     `    ${F(runningranks)} Running Ranks\n` +
-				     `    ${F(encump)} Encumberance penalty\n` +
-				     `${T(updates.db_passivedodgemissile)}`;
-    }
-
-    const running_bonus = (optiondodgeranks) ? 
-		RMUSkills.getSkillBonus(runningranks, false) :
-		+ev.running_bonus;
-    {
-      const partial_dodge_bonus = Math.max(0, Math.floor(running_bonus / 2 + encump));
-      const partial_dodge_bonus_missile = Math.floor(partial_dodge_bonus / 2);
-      updates.db_partialdodge = basedb + partial_dodge_bonus;
-      updates.db_partialdodgemissile = basedb + Math.floor(partial_dodge_bonus / 2);
-      updates.db_partialdodge_info = "Partial Dodge\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(partial_dodge_bonus)} Partial Dodge Bonus x ½\n` +
-				     `    ${F(running_bonus)} Running Bonus\n` +
-				     `    ${F(encump)} Encumberance penalty\n` +
-				     `${T(updates.db_partialdodge)}  Total\n\n` +
-				     "Partial Dodge vs Missile\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(partial_dodge_bonus_missile)} Partial Dodge Bonus x ¼\n` +
-				     `    ${F(running_bonus)} Running Bonus\n` +
-				     `    ${F(encump)} Encumberance penalty\n` +
-				     `${T(updates.db_partialdodge)} Total`;
-
-    }
-
-    {
-      const full_dodge_bonus = Math.max(0, running_bonus + encump);
-      const full_dodge_bonus2 = Math.floor(full_dodge_bonus / 2);
-      updates.db_fulldodge = basedb + Math.max(0, running_bonus + encump);
-      updates.db_fulldodgemissile = basedb +
-	      Math.floor(Math.max(0, running_bonus + encump) / 2);
-      updates.db_fulldodge_info = "Full Dodge\n" +
-				  `${F(basedb)} Base DB\n` +
-				  `${F(full_dodge_bonus)} Dodge Bonus\n` +
-				  `    ${F(running_bonus)} Running Bonus\n` +
-				  `    ${F(encump)} Encumberance penalty\n` +
-				  `${T(updates.db_fulldodge)}  Total\n\n` +
-				  "Full Dodge vs Missile\n" +
-				  `${F(basedb)} Base DB\n` +
-				  `${F(full_dodge_bonus2)} Full Dodge Bonus x ½\n` +
-				  `    ${F(running_bonus)} Running Bonus x ½\n` +
-				  `    ${F(encump)} Encumberance penalty\n` +
-				  `${T(updates.db_fulldodgemissile)} Total`;
-    }
-
-    updates.db_shield = basedb + shielddb;
-    updates.db_shield_attacks = (ev.shield_type_nattacks > 0) ?
-	  ev.shield_type_nattacks : "-";
-
-    
-    {
-      updates.db_passiveblock = basedb + passiveblockbonus;
-      updates.db_passiveblock_info = "Passive Block\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(shielddb)} Shield DB\n` +
-				     `${F(shield_ranks)} Shield Ranks`; 
-    }
-    const shield_bonus = parseIntDefault(ev.shield_bonus, 0);
-    {
-      const sb2 = Math.floor(shield_bonus / 2);
-      updates.db_partialblock = basedb + shielddb + runningranks + 
-		  Math.round(Math.max(0, sb2) / 2) + passivedodgebonus;
-      console.log("Partial block", updates.db_partialblock, basedb, shielddb, runningranks,
-	   Math.round(Math.max(0, sb2) / 2), passivedodgebonus);
-      updates.db_partialblock_info = "Partial Block\n" +
-				     `${F(basedb)} Base DB\n` +
-				     `${F(runningranks)} Passive dodge\n` +
-				     `${F(shielddb)} Shield DB\n` +
-				     `${F(sb2)} Shield bonus x ½ (min 0)\n` +
-				     `${F(passivedodgebonus)} Passive Dodge`;
-    }
-
-    {
-      updates.db_fullblock = basedb + shielddb + runningranks + Math.max(0, shield_bonus) + passivedodgebonus;
-      updates.db_fullblock_info = "Full Block\n" +
-				  `${F(basedb)} Base DB\n` +
-				  `${F(runningranks)} Passive dodge\n` +
-				  `${F(shielddb)} Shield DB\n` +
-				  `${F(shield_bonus)} Shield bonus (min 0)\n` +
-				  `${F(passivedodgebonus)} Passive Dodge`;
-    }
-
-    {
-      updates.db_flatfooted = 0;
-      updates.db_flatfooted_info = "Flatfooted";
-    }
-    {
-      updates.db_surprised = 0;
-      updates.db_surprised_info = "Surprised";
-    }
-
-    setAttrsPending(updates);
-  })
-
-  addPendingFunction("Update Defense Mode", updateCurrentDefenseMode);
-  pendingInfo();
-  checkPending();
-}
-
-onCheck("change:qu change:db_misc change:running_bonus change:running_ranks " +
-      "change:shield_bonus change:shield_ranks change:shield_type_bonus " +
-      "change:encumberance_penalty change:dbmod " +
-      "change:option_dbqumultiplier change:option_dodgerunningbonus",
-  frontpage.updateDB);
-*/
-
-
-/* */
-onCheck("change:activedefense change:parrymod change:parrytype", (_) => {
-  //updateCurrentDefenseMode();
-});
-
-function THSIISGOINGTODIEDiabledupdateCurrentDefenseMode() {
-  console.log("updateCurrentDefenseMode called")
-  getAttrs(['activedefense',
-      'parrymod', 'parrytype',
-      
-      'db_base',
-
-      // We just get passive/partial/full for RUNNING at the moment
-      'db_passivedodge', 
-      'db_passiveblock',
-      'db_partialdodge',
-      'db_partialdodgemissile',
-      'db_partialblock',
-      'db_fulldodge',
-      'db_fulldodgemissile',
-      'db_fullblock'], (ev) => {
-	  console.log("Data", ev)
-	  const update = {};
-	  if (!ev.parrytype) {
-	    ev.parrytype = 'normal';
-	  }
-
-	  let db = parseIntDefault(ev.parrymod, 0);
-	  if (ev.parrytype == 'improved' && db >= 1) {
-	    db = Math.floor(db * 1.5);
-	  } else if (ev.parrytype == 'restricted' && db >= 1) {
-	    db = Math.floor(db / 2);
-	  }
-
-	  db += parseIntDefault(ev.db_base, 0)
-
-
-	  if (ev.activedefense == 'partialblock') {
-	    update.activedb  = `${ev.db_partialblock}`
-	    update.db = db + ev.db_partialblock;
-	  } else if (ev.activedefense == 'partialdodge') {
-	    let melee = db + ev.db_partialdodge;
-	    let missile = db + ev.db_partialdodgemissile;
-	    update.activedb = `${melee} / ${missile}`;
-	    update.db = melee;
-	  } else if (ev.activedefense == 'fullblock') {
-	    update.activedb = db + ev.db_fullblock;
-	    update.db = db + ev.db_fullblock;
-	  } else if (ev.activedefense == 'fulldodge') {
-	    let melee = db + ev.db_fulldodge;
-	    let missile = db + ev.db_fulldodgemissile;
-	    update.activedb = `${melee} / ${missile}`;
-	    update.db = melee;
-	  } else if (ev.activedefense == 'surprised') {
-	    // FIXME
-	    update.activedb = 'bad time';
-	    update.db = -100;
-	  } else if (ev.activedefense == 'flatfooted') {
-	    update.activedb = 'real bad time';
-	    update.db = -200;
-	  } else { // passive
-	    let pdb = db + Math.max(ev.db_passiveblock, ev.db_passivedodge);
-	    update.activedb = `${pdb}`;
-	    update.db = pdb
-	  }
-
-	  update.activedb_info = 'Stuff!!';
-
-	  console.log("Update is ", update)
-	  setAttrs(update);
-      });
-}
-
-
 /// HERE IS ALL MY NEW STUFF - I may be able to delete _EVERYTHING_ above this line.
 
 // Base DB: quickness * multiplier (default 3) plus any misc bonuses.
@@ -24286,15 +24127,21 @@ const movement_base_skills_all_change_str = movement_base_skills_all
 
 // The movement mode or a skill changed.  Update the base data
 // may result  in no change, and that's fine..
-onCheck("change:movementdbrefresh change:movementmode " + movement_base_skills_all_change_str , () => {
+onCheck("change:movementdbrefresh change:movementmode change:option_dodgerunningbonus " +
+      movement_base_skills_all_change_str , () => {
     'use strict';
-    const toget = ["movementmode", ...movement_base_skills_all];
+    const toget = ["movementmode", "option_dodgerunningbonus", ...movement_base_skills_all];
     getAttrs(toget, (data) => {
 	// running is our default
 	const move = data.movementmode || "running";
 	const updates = {}
 	updates.movement_db_ranks = parseIntDefault(data[move + rankssuffix], 0);
 	updates.movement_db_bonus = parseIntDefault(data[move + bonussuffix], -25);
+	// Character Companion optional rule: only the rank bonus counts (no stats, talents etc).
+	// Despite the option name, it applies to all movement modes.
+	if (data.option_dodgerunningbonus === 'ranks') {
+	  updates.movement_db_bonus = RMUSkills.getSkillBonus(updates.movement_db_ranks, false);
+	}
 	setAttrs(updates);
     });
 });
@@ -24308,13 +24155,20 @@ onCheckAuto(["movement_db_ranks", "movement_db_bonus",
 	    "shield_type_bonus", "shield_active",
 	    "activedefense", "db_base",
 	    "encumberance_penalty", "statuspenalty",
+	    "statuseffect", "grapplestatus",
 	    "dbmod", // The manual DB added (blur etc).
-	    ], ["movementmode", "db_base_info"], (data) => {
+	    "parrymod", "parrytype",
+	    "movementmode", // Flying bonus
+	    ], ["db_base_info"], (data) => {
     'use strict';
 
     // Encumberance should always be negative
     const encumberance = Math.min(0, +data.encumberance_penalty || 0);
     const injury = +data.statuspenalty || 0;
+    // Stun is -25, -50, -75 or 'staggered' (which has no number, so is no penalty here).
+    const stun = Math.min(0, parseIntDefault(data.statuseffect, 0));
+    // Grapple is stored as a positive percentage.
+    const grapple = Math.max(0, parseIntDefault(data.grapplestatus, 0));
     // "8" applies to all; "8/4" or "8,4" is melee/missile (area 0); "8/4/2" is all three.
     const dbmods = String(data.dbmod ?? '').split(/[,\/]/).map((x) => parseIntDefault(x, 0));
     const dbmodmelee = dbmods[0];
@@ -24323,6 +24177,14 @@ onCheckAuto(["movement_db_ranks", "movement_db_bonus",
     if (dbmods.length > 1) {
       dbmodmissile = dbmods[1];
       dbmodarea = dbmods[2] || 0;
+    }
+
+    // Improved parry is x1.5, restricted is half.
+    let parry = Math.max(0, parseIntDefault(data.parrymod, 0));
+    if (data.parrytype === 'improved') {
+      parry = Math.round(parry * 1.5);
+    } else if (data.parrytype === 'restricted') {
+      parry = Math.round(parry / 2);
     }
   
     const basedb = new BonusAdder("Base DB").add(+data.db_base || 0, data.db_base_info || "Base DB");
@@ -24369,6 +24231,7 @@ onCheckAuto(["movement_db_ranks", "movement_db_bonus",
 
     const movement_db_passive = new BonusAdder("Movement DB Rank Bonus")
 	    .add(+data.movement_db_ranks || 0, "Movement DB Ranks")
+	    .addCap(50, "Passive Maximum (50)")
 	    .addPenalty(encumberance, "Encumberance");
 
     const movement_db_full = new BonusAdder("Movement DB Bonus")
@@ -24381,10 +24244,13 @@ onCheckAuto(["movement_db_ranks", "movement_db_bonus",
 	    .addPenalty(encumberance, "Encumberance");
 
     const shield_skill_bonus = new BonusAdder("Shield Skill Bonus")
-	    .add((+data.shield_bonus || 0), "Shield Skill Bonus");
+	    .add(Math.max(0, +data.shield_bonus || 0), "Shield Skill Bonus (min 0)");
 
+    // The shield's own bonus counts towards the passive maximum, but is added
+    // separately below; so the ranks are capped to whatever room it leaves.
     const shield_skill_passive = new BonusAdder("Shield Skill Ranks")
-	    .add((+data.shield_ranks || 0), "Shield Skill Ranks");
+	    .add((+data.shield_ranks || 0), "Shield Skill Ranks")
+	    .addCap(Math.max(0, 50 - shield_item_bonus.getSum()), "Passive Maximum (50)");
 
     const melee = new BonusAdder("Melee");
     const missile = new BonusAdder("Missile");
@@ -24453,6 +24319,21 @@ onCheckAuto(["movement_db_ranks", "movement_db_bonus",
 	meleedefense.addPenalty(injury, "Injury");
 	missiledefense.addPenalty(injury, "Injury");
 	areadefense.addPenalty(injury, "Injury");
+      }
+      if (stun !== 0) {
+	meleedefense.addPenalty(stun, "Stun");
+	missiledefense.addPenalty(stun, "Stun");
+	areadefense.addPenalty(stun, "Stun");
+      }
+      if (grapple !== 0) {
+	meleedefense.addPenalty(-grapple, "Grapple");
+	missiledefense.addPenalty(-grapple, "Grapple");
+	areadefense.addPenalty(-grapple, "Grapple");
+      }
+
+      // Parry is melee only, and not when surprised (or flatfooted)
+      if (parry > 0 && data.activedefense !== 'surprised') {
+	melee.add(parry, "Parry");
       }
 
       melee.addAdder(meleedefense); 
@@ -25352,13 +25233,14 @@ const fatigueResults = {
 
 onCheck("change:hppenalty change:injurypenalty change:fatigue", updatePenalties);
 
-onCheck("change:bodydevelopment_bonus change:hits change:powerdevelopment_bonus change:pp_multiplier",
+onCheck("change:bodydevelopment_bonus change:hits change:hp_misc " +
+	    "change:powerdevelopment_bonus change:pp_multiplier",
 	    updateHPPP);
 
 function updateHPPP(_) {
     'use strict';
     getAttrs(['bodydevelopment_bonus', 'hp', 'pp', 'powerdevelopment_bonus', 'hits',
-	  'hp_misc', 'pp_multiplier', 'sheettype'], (ev) => {
+	  'hp_misc', 'pp_multiplier', 'sheetselect'], (ev) => {
 	let update = {}
 	let hplog = "Hit Points\n"
 	let hp = 0;
@@ -25376,11 +25258,13 @@ function updateHPPP(_) {
 	// Creatures use 'hits'; Use that instead of bodydevelopement
 	if (ev.hits) {
 	  hp = ev.hits
+	  hplog = `Hit Points\n${hp}  Hits`;
 	}
 	update.hp_max = hp;
 	update.hp_info = hplog;
 
-	if (ev.sheettype != 'playersheet') {
+	// Creatures set their PP directly
+	if (ev.sheetselect != 'creaturesheet') {
 	  let pp = ev.powerdevelopment_bonus;
 	  if (pp < 0) {
 	    pp = 0;
@@ -25397,7 +25281,11 @@ function updateHPPP(_) {
 
 	  update.pp_max = pp
 	}
-	setAttrs(update, { silent:true });
+	// The update is silent, so refresh what depends on hp_max & pp_max ourselves
+	setAttrs(update, { silent:true }, () => {
+	  updateHPPenalty();
+	  updatePPPercent();
+	});
     });
 }
 
@@ -25417,25 +25305,33 @@ function updateEnduranceBonus() {
     })
 }
 
-// FIXME: This function just don't work, but it's not called.
-// What is going on?
+onCheck("change:mentalfocus_bonus change:mentalendurance_misc", updateMentalEndurance);
+
 function updateMentalEndurance() {
   'use strict';
-  getAttrs(['mentalfocus_bonus', mentalen], (data) => {
+  getAttrs(['mentalfocus_bonus', 'mentalendurance_misc'], (data) => {
       const b = new BonusAdder("Mental Endurance");
-      b.addMisc("Other Bonus", data.mentalendurance_misc);
-      b.add(ev.mentalfocus, "Mental Focus")
-      setAttrs(b.getUpdates("mentalendurance"))
+      b.addMiscMaybe("Other Bonus", data.mentalendurance_misc);
+      b.add(parseIntDefault(data.mentalfocus_bonus, -25), "Mental Focus")
+      setAttrs({ mentalendurance: b.getBonus(), mentalendurance_info: b.getInfo() });
     })
 }
 
 
-onCheck("change:hp", (_) => {
+onCheck("change:hp", updateHPPenalty);
+
+function updateHPPenalty() {
     'use strict';
     getAttrs(['hp', 'hp_max'], (values) => {
 	let update = {};
-	let ratio = values.hp / values.hp_max;
-	let hppercent = Math.min(Math.max(ratio || 0,0) * 100,100);
+	const hp = parseInt(values.hp);
+	const hp_max = parseInt(values.hp_max);
+	// If either isn't set up yet, assume they are unhurt.
+	let ratio = 1;
+	if (!Number.isNaN(hp) && hp_max > 0) {
+	  ratio = hp / hp_max;
+	}
+	let hppercent = Math.min(Math.max(ratio, 0) * 100, 100);
 	if (ratio > 0.75) {
 	  update.hppenalty = 0;
 	} else if (ratio > 0.5) {
@@ -25448,26 +25344,28 @@ onCheck("change:hp", (_) => {
 	  update.hppenalty = -100;
 	}
 	update.hp_percent = hppercent;
-	setAttrs(update, { silent: true});
+	// Silent, so pass the penalty on ourselves
+	setAttrs(update, { silent: true}, updatePenalties);
     });
-});
+}
 
-onCheck("change:pp", (_) => {
+onCheck("change:pp", updatePPPercent);
+
+function updatePPPercent() {
     'use strict';
     getAttrs(['pp', 'pp_max'], (values) => {
       let update = {}
-      values.pp ??= 0;
-      values.pp_max ??= 0;
+      const pp = parseIntDefault(values.pp, 0);
+      const pp_max = parseIntDefault(values.pp_max, 0);
 
-      if (values.pp == values.pp_max) {
+      if (pp_max <= 0) {
 	update.pp_percent = 100;
       } else {
-	let ratio = +values.pp / +values.pp_max;
-	update.pp_percent = Math.min(Math.max(ratio || 1,0) * 100,100);
+	update.pp_percent = Math.min(Math.max(pp / pp_max, 0) * 100, 100);
       }
       setAttrs(update, { silent: true });
     });
-});
+}
 
 
 onCheck("clicked:enduranceroll", (_) => {
@@ -25521,7 +25419,7 @@ function doEnduranceRoll(type) {
 	      }
 	      if (type == 'mental') {
 		endroll += parseIntDefault(ev.mentalendurance, 0);
-		log += `) + ${ev.endurance}&nbsp;(Mental Endurance)`
+		log += `) + ${parseIntDefault(ev.mentalendurance, 0)}&nbsp;(Mental Endurance)`
 	      } else {
 		endroll += parseIntDefault(ev.endurance, 0);
 		log += `) + ${ev.endurance}&nbsp;(Endurance)`
@@ -25570,8 +25468,9 @@ function doEnduranceRoll(type) {
 	      hitupdate = `HP reduced by ${hppos} to ${updates.hp}`
 	    }
 	    if (fr.fatigue) {
-	      updates.fatigue = parseIntDefault(ev.fatigue,0) + fr.fatigue;
-	      let fppos = -fr.fatigue;
+	      // Fatigue is a penalty: recovery can't take it above 0
+	      const oldfatigue = parseIntDefault(ev.fatigue, 0);
+	      updates.fatigue = Math.min(0, oldfatigue + fr.fatigue);
 	      if (updates.fatigue < -50) {
 		// so more than 50 becomes an injury
 		injury = updates.fatigue + 50;
@@ -25581,12 +25480,11 @@ function doEnduranceRoll(type) {
 		fatigueupdate = "Fatigue penalty is -50 (capped).  Injury penalty " +
 		    `increased by ${injury} to ${updates.injurypenalty}`;
 	      } else if (fr.fatigue > 0) {
-		fatigueupdate = `Fatigue penalty increased by ${fppos} to ${updates.fatigue}`
+		// What was actually recovered, as it's capped at 0
+		const recovered = Math.max(0, updates.fatigue - oldfatigue);
+		fatigueupdate = `Fatigue penalty reduced by ${recovered} to ${updates.fatigue}`
 	      } else  {
-		if (updates.fatigue > 0) {
-		  updates.fatigue = 0;
-		}
-		fatigueupdate = `Fatigue penalty reduced by ${fppos} to ${updates.fatigue}`
+		fatigueupdate = `Fatigue penalty increased by ${-fr.fatigue} to ${updates.fatigue}`
 	      }
 	      hasfatigueupdate = 1;
 	      needUpdate = true;
@@ -25637,10 +25535,10 @@ onCheck("clicked:statusrest", (_) => {
 	  if (minutes < 0) {
 	    minutes = 0;
 	  }
-	  result = "";
+	  let result = "";
 	  if (penalty < 0) {
 	    penalty += minutes;
-	    if (penalty > 0) {
+	    if (penalty >= 0) {
 	      penalty = 0;
 	      result = "Is fully rested (No Fatigue)";
 	    } else {
@@ -25706,10 +25604,11 @@ onCheck("clicked:statussleepsave", () => {
       "journaladdingamedate", "journaladdsessiondate",
       "statussleepjournalnote",
       "option_usefx", "activetokenid",
-      "injurypenalty"];
+      "injurypenalty", "fatigue"];
     for (let id of ids) {
       toget.push('repeating_specificinjury_' + id + '_dailyrecovery');
       toget.push('repeating_specificinjury_' + id + '_summary');
+      toget.push('repeating_specificinjury_' + id + '_penalty');
     }
     getAttrs(toget, (data) => {
 	let hp = parseIntDefault(data.hp, 100);
@@ -25719,7 +25618,9 @@ onCheck("clicked:statussleepsave", () => {
 
 	// Hits: Every 2 hours is 10%
 	let hpph = Math.max(1, Math.floor(hp_max / 10))
-	hp = Math.min(hp_max, hp + hpph * hours);
+	// Full rest doubles HP & PP recovery
+	const restmul = (data.statussleepfullrest === 'on') ? 2 : 1;
+	hp = Math.min(hp_max, hp + hpph * hours * restmul);
 
 	if (hp > hporig) {
 	  logs.push(`HP now ${hp} (Recovered ${hp - hporig})`);
@@ -25741,9 +25642,16 @@ onCheck("clicked:statussleepsave", () => {
 	  logs.push(`PP now ${pp} (Lost ${pporig - pp})`);
 	  updates.pp = pp;
 	} else if (pp < pp_max) {
-	  pp = Math.min(pp_max, pp + ppph * Math.min(4, hours2));
+	  pp = Math.min(pp_max, pp + ppph * Math.min(4, hours2) * restmul);
 	  logs.push(`PP now ${pp} (Recovered ${pp - pporig})`);
 	  updates.pp = pp;
+	}
+
+	// Any rest measured in hours fully recovers fatigue.
+	const fatigue = parseIntDefault(data.fatigue, 0);
+	if (hours > 0 && fatigue < 0) {
+	  logs.push(`Fatigue fully recovered (Was ${fatigue})`);
+	  updates.fatigue = 0;
 	}
 
 	const penaltychange = calculateInjuryUpdates(data, logs, updates);
@@ -25773,7 +25681,8 @@ onCheck("clicked:statussleepsave", () => {
 
 	if (data.statussleepcreatejournal == 'on') {
 	  addJournalEntry(data.journaladdingamedate, data.journaladdsessiondate, 
-	      `Rest for ${hours}`, logdesc, 0);
+	      `Rest for ${hours} hours`,
+	      data.statussleepjournalnote ? `${data.statussleepjournalnote}\n${logdesc}` : logdesc, 0);
 	}
       });
   });
@@ -25812,10 +25721,15 @@ function calculateInjuryUpdates(data, logs, updates) {
     }
 
     const values = str.split(",");
-    const healed = parseIntDefault(values.shift());
-    if (healed == -1) {
+    let healed = parseIntDefault(values.shift(), -1);
+    // An injury with no penalty has a blank schedule: There is nothing left to heal.
+    const penalty = data[key.replace("_dailyrecovery", "_penalty")];
+    if (str === '' && parseIntDefault(penalty, -1) === 0) {
+      healed = 0;
+    }
+    if (healed < 0) {
+      // No recovery roll: leave it alone
       untreated ++;
-      rmuerror(`Unable to make in int injury recovery string ${data[key]}`)
       continue;
     }
 
@@ -25861,15 +25775,16 @@ function refreshInjuryPenalty() {
       // For each ID: See if we have daily recovery, else use the penalty
       for (let id of ids) {
 	const recovery = data['repeating_specificinjury_' + id + '_dailyrecovery'];
-	if (recovery) {
+	// 'none' is untreated, so there is no schedule yet
+	if (recovery && recovery !== 'none') {
 	  const items = recovery.split(",");
-	  const result = items.reduce((sum, num) => sum + parseIntDefault(num), 0);
+	  const result = items.reduce((sum, num) => sum + parseIntDefault(num, 0), 0);
 	  total += result;
 	} else {
-	  total += parseIntDefault(data['repeating_specificinjury_' + id + '_penalty']);
+	  total += parseIntDefault(data['repeating_specificinjury_' + id + '_penalty'], 0);
 	}
       }
-      setAttrs({injurypenalty: -total});
+      setAttrs({injurypenalty: 0 - total});
     });
 
   });
@@ -25942,17 +25857,19 @@ function updatetokenmarkers() {
       if (!info.option_usetokenmarkers || info.option_usetokenmarkers == 'no') {
 	return;
       }
-      if (info.option_usetokenmarkers == 'pc' && info.sheettype != 'playersheet') {
+      // Unset is a player sheet (as in init)
+      const sheetselect = info.sheetselect || 'playersheet';
+      if (info.option_usetokenmarkers == 'pc' && sheetselect != 'playersheet') {
 	return;
       }
-      if (info.option_usetokenmarkers == 'npc' && info.sheettype != 'creaturesheet') {
+      if (info.option_usetokenmarkers == 'npc' && sheetselect != 'creaturesheet') {
 	return;
       }
       let statusstagger = parseIntDefault(info.statusstagger, 0);
       let statusstun75 = parseIntDefault(info.statusstun75, 0);
       let statusstun50 = parseIntDefault(info.statusstun50, 0);
       let statusstun25 = parseIntDefault(info.statusstun25, 0);
-      let grapplestatus = parseIntDefault(info.statusstun25, 0);
+      let grapplestatus = parseIntDefault(info.grapplestatus, 0);
 
       let tokens = []
 
@@ -25962,20 +25879,20 @@ function updatetokenmarkers() {
 
       tokens.push((statusstagger > 0)  ? "pink" : "!pink");
       if (statusstun75 > 0) {
-	let rounds = Math.floor(statusstun75 / 4);
+	let rounds = Math.ceil(statusstun75 / 4);
 	tokens.push(`blue:${rounds}`);
       } else {
 	tokens.push("!blue");
       }
 
       if (statusstun50 > 0) {
-	let rounds = Math.floor(statusstun50 / 4);
+	let rounds = Math.ceil(statusstun50 / 4);
 	tokens.push(`green:${rounds}`);
       } else {
 	tokens.push("!green");
       }
       if (statusstun25 > 0) {
-	let rounds = Math.floor(statusstun25 / 4);
+	let rounds = Math.ceil(statusstun25 / 4);
 	tokens.push(`purple:${rounds}`);
       } else {
 	tokens.push("!purple");
@@ -27495,7 +27412,7 @@ onCheck('clicked:repeating_specificinjury:deleteitem', (ev) => {
  */
 
 //FIXME: update this boy
-const currentVersion = 22;
+const currentVersion = 23;
 
 onCheck("sheet:opened", (x) => {
     'use strict';
@@ -27529,6 +27446,8 @@ onCheck("sheet:opened", (x) => {
         }
         if (sheet.sheetselect == 'playersheet') {
 	  // We assume cache and everything is solid itself
+	  // Except favorites and attacks: they may have old copies of skills.
+	  RMUSkills.refreshSkillDependents();
         }
 
         doVersionCheck(sheet.version || currentVersion, sheet.sheetselect);
@@ -27545,7 +27464,7 @@ function doVersionCheck(version, sheettype) {
   const oldversion = version;
   if (version == 'latest') {
     // New character... we are done
-    version = 20;
+    version = 23;
   }
 
   if (version == 1) {
@@ -27625,6 +27544,14 @@ function doVersionCheck(version, sheettype) {
       }
     });
     version = 22;
+  }
+
+  if (version == 22) {
+    // Mental endurance was never calculated before the status.js fix.
+    if (sheettype != 'creaturesheet') {
+      updateMentalEndurance();
+    }
+    version = 23;
   }
 
   if (oldversion != version) {
@@ -28573,6 +28500,10 @@ onCheck("change:target_characterid", (change) => {
         return;
     }
     const myid = getActiveCharacterId();
+    // Never listen to ourselves, or our own DB becomes our target's DB
+    if (newidtarget == myid) {
+        return;
+    }
 
     // Remove myself from the old list
     /*
@@ -28586,14 +28517,16 @@ onCheck("change:target_characterid", (change) => {
 
     // Add myself to the new list
 
+    // The callback runs as us, so the list must be written back to the
+    // target with rmuSetAttrsRemote, not setAttrs.
     rmuGetAttrsRemote(newidtarget, ["target_listeners"], (remote) => {
-        let result = remote.target_listeners
-        if (result) {
-            result += ',' + myid;
-        } else {
-            result = myid;
+        const listeners = (remote.target_listeners || "").split(",")
+            .filter(item => item);
+        if (listeners.includes(myid)) {
+            return;
         }
-        setAttrs({target_listeners: result})
+        listeners.push(myid);
+        rmuSetAttrsRemote(newidtarget, {target_listeners: listeners.join(",")});
     });
 });
 
