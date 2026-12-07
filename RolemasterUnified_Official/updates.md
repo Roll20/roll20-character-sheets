@@ -1,3 +1,35 @@
+# 2026-12-08
+
+- Re-enable parry support for melee attacks
+- Remove a whole host of old code
+- Make negative shield skill _not_ penalize your DB
+  - Add test
+- Handle a wacky case were someone with the same bonus for running & flying
+    won't get their flying bonus if they move between them
+  - Add test too
+- Add support for Caps in BonusAdder
+- Fix to update mental Endurance
+- DB:
+  - Cap for passives
+  - Add stun and grapple penalties
+  - Adrenal Defense optional rules
+- Status
+  - Fix strict mode error
+  - Don't let endurance take fatigue positive
+  - Fix message for increased and reduced fatigue penalties
+  - HP Penalties agressively updated
+  - Fix for some corrupt injuries
+  - Full rest actually fully rests
+  - Fatigue heals automatically with any rest
+- Inventory test dependancies
+- Power development: Watch `co` not `sd`.
+- Don't apply profession bonuses for `open` lists to `openother`
+- Fix stun text: It's _75_ not _77_.
+- Skills
+  - Fixes for dynamic skills not updating 
+  - Fix for skillrefresh override
+  - Make sure skills trigger on the right events
+
 # 2026-12-03
 
 - Add pretty icons for the three DBs (melee, missile & area)
