@@ -152,10 +152,13 @@ const isAlphaNumericWithSpaces = async (attr) => {
 };
 
 // Number Validation
-const numbersOnly = async (attr) => {
+const numbersOnly = async (attr, isDec) => {
   // numbers and/or - + symbols before number are allowed
-  // add a `(?:\.[0-9]+)?` after the `[0-9]+` bit if decimals are allowed
-  return /^[-+]?[0-9]+$/.test(attr) ? 1 : 0;
+  if (isDec) {
+    return /^[-+]?[0-9]+(?:\.[0-9]+)?$/.test(attr) ? 1 : 0;
+  } else {
+    return /^[-+]?[0-9]+$/.test(attr) ? 1 : 0;
+  }
 };
 
 // generate a unique ID 100 % of the time
@@ -216,9 +219,13 @@ on(
       'hitpoints_3_class',
     ]);
     const output = {};
+    let isDec = 0;
     const attr = v[`${eventInfo.sourceAttribute}`];
+    if (`${eventInfo.sourceAttribute} === 'hitpoints_1_class' || ${eventInfo.sourceAttribute} === 'hitpoints_2_class' || ${eventInfo.sourceAttribute} === 'hitpoints_3_class'`) {
+      isDec = 1;
+    }
     // validate input
-    const isNumber = await numbersOnly(attr);
+    const isNumber = await numbersOnly(attr, isDec);
     // clog(`NUMBER?: ${isNumber}`);
     // write to a hidden checkbox in html ie 'X_error', CSS to style
     output[`${eventInfo.sourceAttribute}_error`] = isNumber;
@@ -814,9 +821,9 @@ const migrateHP = async (current_version, final_version) => {
   const v = await getAttrsAsync(['hitpoints_max', 'hitpoints_1_class', 'hitpoints_2_class', 'hitpoints_3_class']);
   const output = {};
   const hitPointsMax = int(v.hitpoints_max);
-  const hitpoints_1_class = int(v.hitpoints_1_class);
-  const hitpoints_2_class = int(v.hitpoints_2_class);
-  const hitpoints_3_class = int(v.hitpoints_3_class);
+  const hitpoints_1_class = float(v.hitpoints_1_class).toFixed(2);
+  const hitpoints_2_class = float(v.hitpoints_2_class).toFixed(2);
+  const hitpoints_3_class = float(v.hitpoints_3_class).toFixed(2);
   const totalClassHP = Math.max(0, hitpoints_1_class) + Math.max(0, hitpoints_2_class) + Math.max(0, hitpoints_3_class);
 
   // If older sheet has no HP per class but has a total max, migrate it to class 1
@@ -874,7 +881,7 @@ const weaponMacroUpdate = async (current_version, final_version) => {
   console.trace('weaponMacroUpdate called');
   const idArray = await getSectionIDsAsync('repeating_weapon');
   const fields = idArray.map((id) => `repeating_weapon_${id}_weapon_macro_text`);
-  const v = await getAttrsAsync(['default_attack_macro', ...fields]);
+  const v = await getAttrsAsync(['default_attack_macro_text', ...fields]);
   const output = {};
   const replacements = {
     weapon_old:
@@ -912,8 +919,8 @@ const weaponMacroUpdate = async (current_version, final_version) => {
     }
   });
   // ensures that the on-sheet default also gets updated
-  if (oldVersions.includes(v.default_attack_macro)) {
-    output.default_attack_macro = replacements.weapon_current;
+  if (oldVersions.includes(v.default_attack_macro_text)) {
+    output.default_attack_macro_text = replacements.weapon_current;
   }
 
   output.sheet_version = current_version;
@@ -1945,7 +1952,7 @@ versionator = async (current_version, final_version) => {
 };
 
 on('sheet:opened', async () => {
-  const final_version = 1.741; // must be >= last update versionator()
+  const final_version = 1.742; // must be >= last update versionator()
   const v = await getAttrsAsync(['sheet_version', 'old_character']);
   let current_version = float(v.sheet_version);
   // New Sheet?
@@ -3444,9 +3451,9 @@ const calcHP = async () => {
   // if monster do not sync, otherwise follow user settings
   syncHpFlag = isMonster ? 0 : syncHpFlag;
   const hitPointsMax = int(v.hitpoints_max);
-  const hitpoints_1_class = Math.max(0, int(v.hitpoints_1_class));
-  const hitpoints_2_class = Math.max(0, int(v.hitpoints_2_class));
-  const hitpoints_3_class = Math.max(0, int(v.hitpoints_3_class));
+  const hitpoints_1_class = Math.max(0, float(v.hitpoints_1_class).toFixed(2));
+  const hitpoints_2_class = Math.max(0, float(v.hitpoints_2_class).toFixed(2));
+  const hitpoints_3_class = Math.max(0, float(v.hitpoints_3_class).toFixed(2));
   const class1 = hitpoints_1_class !== 0 ? 1 : 0;
   const class2 = hitpoints_2_class !== 0 ? 1 : 0;
   const class3 = hitpoints_3_class !== 0 ? 1 : 0;
@@ -3885,9 +3892,9 @@ const repeatingNWPString = ['nwp_attribute', 'nwp_attribute_value', 'nwp_macro_t
 const repeatingNWPAll = [...repeatingNWPNumber, ...repeatingNWPString];
 
 const setAttackMacro = async (id) => {
-  const v = await getAttrsAsync(['default_attack_macro']);
+  const v = await getAttrsAsync(['default_attack_macro_text']);
   const output = {};
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   // clog(`set repeating_weapon_${id}_weapon_macro_text macro-text`);
   output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
   await setAttrsAsync(output, {silent: true});
@@ -4027,15 +4034,15 @@ on('sheet:opened', async (eventInfo) => {
   await setAttrsAsync(output, {silent: true});
 });
 
-on('change:default_attack_macro', async (eventInfo) => {
+on('change:default_attack_macro_text', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
-  const v = await getAttrsAsync(['default_attack_macro']);
-  const currentMacroText = v.default_attack_macro;
+  const v = await getAttrsAsync(['default_attack_macro_text']);
+  const currentMacroText = v.default_attack_macro_text;
   if (currentMacroText !== '') return;
 
   // macro has been reset. set default
   const output = {};
-  output.default_attack_macro = attackMacroDefault;
+  output.default_attack_macro_text = attackMacroDefault;
   // clog(`Macro has been Reset`);
   await setAttrsAsync(output, {silent: true});
 });
@@ -4043,13 +4050,13 @@ on('change:default_attack_macro', async (eventInfo) => {
 on('change:repeating_weapon:weapon_macro_text', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
   const id = eventInfo.sourceAttribute.split('_')[2];
-  const v = await getAttrsAsync([`repeating_weapon_${id}_weapon_macro_text`, 'default_attack_macro']);
+  const v = await getAttrsAsync([`repeating_weapon_${id}_weapon_macro_text`, 'default_attack_macro_text']);
   const currentMacroText = v[`repeating_weapon_${id}_weapon_macro_text`];
   if (currentMacroText !== '') return;
 
   // macro has been reset. set default
   const output = {};
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
   // clog(`Macro has been Reset`);
   await setAttrsAsync(output, {silent: true});
@@ -4059,8 +4066,8 @@ on('change:repeating_weapon:weapon_macro_text', async (eventInfo) => {
 on('clicked:updateweaponsmacros', async (eventInfo) => {
   // clog(`Δ detected: ${eventInfo.sourceAttribute}`);
   const output = {};
-  const v = await getAttrsAsync(['default_attack_macro']);
-  const defaultAttackMacro = v.default_attack_macro || attackMacroDefault;
+  const v = await getAttrsAsync(['default_attack_macro_text']);
+  const defaultAttackMacro = v.default_attack_macro_text || attackMacroDefault;
   const idArrayWeapons = await getSectionIDsAsync('weapon');
   _.each(idArrayWeapons, (id) => {
     output[`repeating_weapon_${id}_weapon_macro_text`] = defaultAttackMacro;
@@ -5135,7 +5142,7 @@ const calcHitTable = async (eventInfo) => {
   if (classSelected === 2 || classSelected === 6) {
     if (!fighter5Selected) {
       // regular progression
-      console.log(`Change detected: fighter5Selected:${fighter5Selected} Regular progression`);
+      // console.log(`Change detected: fighter5Selected:${fighter5Selected} Regular progression`);
       if (levelSelected === 0) {
         output[`thac-10`] = 26;
         output[`thac-9`] = 25;
@@ -5369,7 +5376,7 @@ const calcHitTable = async (eventInfo) => {
       }
     } else {
       // 5% progression
-      console.log(`Change detected: fighter5Selected:${fighter5Selected} 5% progression`);
+      // console.log(`Change detected: fighter5Selected:${fighter5Selected} 5% progression`);
       if (levelSelected === 0) {
         output[`thac-10`] = 26;
         output[`thac-9`] = 25;
@@ -7791,7 +7798,7 @@ on(
       finishRoll(roll.rollId, {
         //'name of key': 'computed value'
         // hides "hits AC" in roll based on sheet settings
-        bestAChit: hideBestAC ? 99 : bestAC,
+        bestAChit: hideBestAC ? 99 : bestAC >= 10 ? '≥10' : bestAC,
         ammoTracking: isRanged ? weaponTracking : 99,
         ammo: currentAmmo,
         ammoMax: ammoMax,
