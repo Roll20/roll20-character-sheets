@@ -19,6 +19,14 @@ Relevant character sheet versions
 * 20220821: Sheet Initialization
 * 20230618: Confirmation/Reaction Buttons
 * 20240414: Regeneration (Sleep)
+* 20240510: Aventuria spell representations
+* 20240519: Representation attributes
+* 20241002: Myranor weapons, encumbrance hints
+* 20250122: Regeneration (corrections, new stuff)
+* 20250413: Regeneration (data types)
+* 20261018: New base values, new advantages/disadvantages related to movement/encumbrance
+* 20261111: Correction for 20261018
+* 20261206: Sleep duration
 */
 function migrationCheck()
 {

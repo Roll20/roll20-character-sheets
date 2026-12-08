@@ -454,7 +454,7 @@ on(
 		const sourceType = eventInfo.sourceType;
 		/*
 		Sleep Disorder I has a 25% chance (4 on 1d4) to strike, Sleep Disorder II a 50% chance (2 on 1d2).
-		Effect is is the same in both cases.
+		The effect is the same in both cases.
 		*/
 		let sleepDisorder = { "trigger": "1d0", "effect": "1d6 - 1" };
 
@@ -1155,6 +1155,35 @@ on(
 		debugLog(caller, "eventInfo", eventInfo, "values", values);
 		let attrsToChange = {};
 
+		// Check duration
+		const sleepDisorderTrigger = values["reg_sleep_sleep_disorder_trigger"];
+		/// Sleep disorder can reduce the real sleep duration; use minimum of 2 h to get at least 1 h of sleep in all cases
+		const durationMinSleepDisorder = 2;
+		const durationAttr = "reg_sleep_duration";
+		const defaultDuration = getDefaultValue(durationAttr);
+		let duration = defaultDuration;
+
+		/// Sanity check
+		if (DSAsane(values[durationAttr], "1 to 99 int"))
+		{
+			duration = parseInt(values[durationAttr]);
+		} else {
+			attrsToChange[durationAttr] = defaultDuration;
+			debugLog(caller, `Sleep duration invalid, default value (${defaultDuration}) used.`);
+		}
+
+		// Sleep disorder, shifted minimum
+		if (
+			duration <= durationMinSleepDisorder
+			&&
+			!(sleepDisorderTrigger === "1d0")
+		)
+		{
+			duration = durationMinSleepDisorder;
+			attrsToChange[durationAttr] = durationMinSleepDisorder;
+			debugLog(caller, `Sleep duration too short for sleep disorder, set to minimum for sleep disorder (${durationMinSleepDisorder}).`);
+		}
+
 		// Combined effect of having astral energy and karma energy
 		let rapture = parseInt(values["Entrueckung"]);
 		let AEKERoll = [ "{{aert=[[0]]}}" ];
@@ -1172,7 +1201,7 @@ on(
 			values["gm_roll_opt"],
 			"&{template:reg-sleep}",
 			`{{charactername=${values["character_name"]}}}`,
-			`{{duration=[[${values["reg_sleep_duration"]}]]}}`,
+			`{{duration=[[${duration}]]}}`,
 			`{{le=[[${values["LE"]}]]}}`,
 			`{{au=[[${values["AU"]}]]}}`,
 			`{{xh=[[${values["erschoepfung"]}]]}}`,
@@ -1285,7 +1314,10 @@ on(
 			`{{spoilt=[[${values["nachteil_verwoehnt"]}]]}}`,
 			`{{spoiltsatisfied=[[${values["reg_sleep_spoilt_satisfied"]}]]}}`,
 		];
-		const nonerequiredRoll = [
+		const someRequiredRoll = [
+			"{{nonerequired=[[0]]}}"
+		];
+		const noneRequiredRoll = [
 			"{{nonerequired=[[1]]}}"
 		];
 
@@ -1484,7 +1516,9 @@ on(
 		{
 			roll = [];
 			roll = roll.concat(rollHead);
-			roll = roll.concat(nonerequiredRoll);
+			roll = roll.concat(noneRequiredRoll);
+		} else {
+			roll.concat(someRequiredRoll);
 		}
 
 		// Finishing
@@ -1581,32 +1615,29 @@ on('clicked:reg_sleep-action', async (info) => {
 
 			switch(level)
 			{
+				default:
 				case 0:
 					triggered = -1;
+					break;
+				case 1:
+					triggered = (result === 4 ? 1 : 0);
+					break;
+				case 2:
+					triggered = (result === 2 ? 1 : 2);
+					break;
+			}
+
+			switch(triggered)
+			{
+				default:
+				case -1:
+				case 0:
 					sleepDisorderAULimit = sleepDisorderAULimitInactive;
 					break;
 				case 1:
-					if (result === 4)
-					{
-						triggered = 1;
-						sleepDisorderAULimit = sleepDisorderAULimitActive;
-					} else {
-						triggered = 0;
-						sleepDisorderAULimit = sleepDisorderAULimitInactive;
-					}
-					break;
 				case 2:
-					if (result === 2)
-					{
-						triggered = 1;
-						sleepDisorderAULimit = sleepDisorderAULimitActive;
-					} else {
-						triggered = 2;
-					}
+					sleepDisorderAULimit = sleepDisorderAULimitActive;
 					break;
-				default:
-					triggered = -1;
-					sleepDisorderAULimit = sleepDisorderAULimitInactive;
 			}
 
 			sleepDisorder["level"] = level;
@@ -1755,7 +1786,7 @@ on('clicked:reg_sleep-action', async (info) => {
 		let LENew = resultsOnly["le"];
 		let LEChanged = resultsOnly["lerequired"];
 
-		if (LEChanged === 1 && duration > 0)
+		if (LEChanged === 1)
 		{
 
 			// No need for calculations in case the regeneration is fixed
@@ -1821,13 +1852,6 @@ on('clicked:reg_sleep-action', async (info) => {
 				LERegTotal = resultsOnly["lefixed"];
 			}
 			LERegTotal = Math.max(LERegTotal, regLimitLower["le"]);
-		} else if (LEChanged === 1 && duration === 0) {
-			// No sleep, no regeneration
-			LERegTotal = 0;
-			computed["lebase"] = 0;
-			computed["lead"] = 0;
-			computed["leko"] = 0;
-			LEChanged = 0;
 		}
 		/// Finish
 		LENew += LERegTotal;
@@ -1846,31 +1870,25 @@ on('clicked:reg_sleep-action', async (info) => {
 		let AUChanged = 0;
 
 		if (
-			(
-				(resultsOnly["aurequired"] === 1)
-				||
-				(Object.hasOwn(resultsOnly, "sleepdisordercase"))
-			)
-			&&
-			(duration > 0)
+			(resultsOnly["aurequired"] === 1)
+			||
+			(Object.hasOwn(resultsOnly, "sleepdisordercase"))
 		)
 		{
 			// Calculations
 			AUNew = DSAround(sleepDisorderAULimit * AUMax);
-			AUChanged = 1;
-		} else if (
-			(
-				(resultsOnly["aurequired"] === 1)
-				||
-				(Object.hasOwn(resultsOnly, "sleepdisordercase"))
-			)
-			&&
-			(duration === 0)
+		}
+
+		/// Always show the non-maximum AU, even if it did not change due to the second bad night in a row
+		if (
+			(AUNew !== AU)
+			||
+			(Object.hasOwn(resultsOnly, "sleepdisordercase"))
 		)
 		{
-			AUNew = AU;
 			AUChanged = 1;
 		}
+
 		/// Finish
 		if (AUChanged === 1)
 		{
@@ -1887,24 +1905,20 @@ on('clicked:reg_sleep-action', async (info) => {
 		const overexertion = resultsOnly["ox"];
 		const overexertionMax = resultsOnly["oxmax"];
 		const overexertionMin = 0;
-		let exhaustionNew = 0;
+		let exhaustionNew = exhaustion;
 		let exhaustionLoss = 0;
 		let exhaustionAddiction = 0;
 		let exhaustionChange = 0;
-		let overexertionNew = 0;
+		let overexertionNew = overexertion;
 		let overexertionLoss = 0;
 		let overexertionAddiction = 0;
 		let overexertionChange = 0;
 
 		/// Regeneration can only take place if not under severe food restriction or even mild addiction withdrawal
 		if (
-			(duration > 0)
-			&&
-			(
-				(resultsOnly["xhrequired"])
-				||
-				(resultsOnly["oxrequired"])
-			)
+			(resultsOnly["xhrequired"])
+			||
+			(resultsOnly["oxrequired"])
 		)
 		{
 			// Determine regeneration case
@@ -2005,18 +2019,6 @@ on('clicked:reg_sleep-action', async (info) => {
 					debugLog(caller, "Default case of exhaustion/overexertion regCase triggered. Should not happen.");
 					break;
 			}
-		} else if (
-			(duration === 0)
-			&&
-			(
-				(resultsOnly["xhrequired"])
-				||
-				(resultsOnly["oxrequired"])
-			)
-		)
-		{
-			exhaustionNew = exhaustion;
-			overexertionNew = overexertion;
 		}
 		/// Finish
 		/// Show exhaustion if there is overexertion even if no regeneration took place
@@ -2047,7 +2049,7 @@ on('clicked:reg_sleep-action', async (info) => {
 		let AEMetal = 0;
 		let AENew = resultsOnly["ae"];
 
-		if (resultsOnly["aerequired"] === 1 && duration > 0)
+		if (resultsOnly["aerequired"] === 1)
 		{
 			// No need for calculations in case the regeneration is fixed
 			/// Calculate the total amount of regeneration from all sources
@@ -2143,16 +2145,6 @@ on('clicked:reg_sleep-action', async (info) => {
 				AERegTotal = resultsOnly["aefixed"];
 			}
 			AERegTotal = Math.max(AERegTotal, regLimitLower["ae"]);
-		} else if (resultsOnly["aerequired"] === 1 && duration === 0)
-		{
-			// No sleep, no regeneration
-			AERegTotal = 0;
-			AEBase = 0;
-			AEAD = 0;
-			AESS = 0;
-			AEIN = 0;
-			AERT = 0;
-			AEMetal = 0;
 		}
 		/// Finish
 		if (resultsOnly["aerequired"] === 1)
@@ -2178,8 +2170,6 @@ on('clicked:reg_sleep-action', async (info) => {
 		let raptureGain = 0;
 
 		if (
-			(duration > 0)
-			&&
 			(resultsOnly["kerequired"] === 1)
 			&&
 			(resultsOnly["rtrequired"] === 1)
@@ -2202,19 +2192,6 @@ on('clicked:reg_sleep-action', async (info) => {
 			raptureGain = Math.abs(KEChange);
 			raptureNew += raptureLoss + raptureGain;
 			raptureNew = Math.max(raptureMin, raptureNew);
-		} else if (
-			(duration === 0)
-			&&
-			(resultsOnly["kerequired"] === 1)
-			&&
-			(resultsOnly["rtrequired"] === 1)
-		)
-		{
-			KERegTotal = 0;
-			KENew = resultsOnly["ke"];
-			raptureGain = 0;
-			raptureLoss = 0;
-			raptureNew = resultsOnly["rt"];
 		}
 		/// Finish
 		if (resultsOnly["kerequired"] === 1 && resultsOnly["rtrequired"] === 1)
@@ -2293,7 +2270,6 @@ on('clicked:reg_sleep-action', async (info) => {
 		);
 	}
 });
-
 
 // Generating Regeneration Roll (Deep Breath)
 on(

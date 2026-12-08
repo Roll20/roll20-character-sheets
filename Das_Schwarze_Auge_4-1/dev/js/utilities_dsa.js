@@ -214,6 +214,15 @@ function DSAsane (value, type) {
 				sane = false;
 			}
 			break;
+		case "0.1 to 10.0 number":
+			// Regeneration factors
+			// Must be number or parseFloat()-able number
+			// Must be float in range [0.1, 10.0]
+			if (!limitedNumberValid(value, 0.1, 10.0)) {
+				debugLog(func, `Value '${value}' check against type '${type}' failed.`);
+				sane = false;
+			}
+			break;
 		case "stat":
 			// MU, KL, IN, ...
 			// Must be number or parseInt()-able number
@@ -224,6 +233,7 @@ function DSAsane (value, type) {
 			}
 			break;
 		case "non-zero stat":
+		case "1 to 99 int":
 			// GS, WS
 			// Must be number or parseInt()-able number
 			// Must be integer in range [1, 99]
