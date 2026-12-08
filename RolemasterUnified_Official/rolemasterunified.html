@@ -7240,7 +7240,7 @@ Lists Selected <input type='number' name='comp_cmbaselistcount'> / 6
             <option value='I'>Impact</option>
             <option value='K'>Krush</option>
             <option value='L'>Electricity</option>
-            <option value='M'>Steam</option>
+            <option value='E'>Steam</option>
             <option value='O'>Cold</option>
             <option value='P'>Puncture</option>
             <option value='S'>Slash</option>
@@ -7369,7 +7369,7 @@ Lists Selected <input type='number' name='comp_cmbaselistcount'> / 6
         <option value="I">Impact</option>
         <option value="K">Krush</option>
         <option value="L">Electricity</option>
-        <option value="M">Steam</option>
+        <option value="E">Steam</option>
         <option value="O">Cold</option>
         <option value="P">Puncture</option>
         <option value="S">Slash</option>
@@ -11206,36 +11206,6 @@ Tracker Prefix <span name='attr_trackerprefix'></span><br>
 
 <hr>
 
-<h3>DBs</h3>
-
-
-
-<span style='display: grid; grid-template-columns: repeat(7, 1fr);'>
-  <span><b>Defense</b></span>
-  <span><b>Passive</b></span>
-  <span><b>Ranged</b></span>
-  <span><b>Partial</b></span>
-  <span><b>Ranged</b></span>
-  <span><b>Full</b></span>
-  <span><b>Ranged</b></span>
-
-  <span>Running</span>
-    <span name='attr_db_passiverunning'></span> <span name='attr_db_passiverangedrunning'></span> <span name='attr_db_partialdodgerunning'></span> <span name='attr_db_partialdodgerangedrunning'></span> <span name='attr_db_fulldodgerunning'></span> <span name='attr_db_fulldodgerangedrunning'></span>
-  <span>Acrobatics</span>
-    <span name='attr_db_passiveacrobatics'></span> <span name='attr_db_passiverangedacrobatics'></span> <span name='attr_db_partialdodgeacrobatics'></span> <span name='attr_db_partialdodgerangedacrobatics'></span> <span name='attr_db_fulldodgeacrobatics'></span> <span name='attr_db_fulldodgerangedacrobatics'></span>
-  <span>Swimming</span>
-    <span name='attr_db_passiveswimming'></span> <span name='attr_db_passiverangedswimming'></span> <span name='attr_db_partialdodgeswimming'></span> <span name='attr_db_partialdodgerangedswimming'></span> <span name='attr_db_fulldodgeswimming'></span> <span name='attr_db_fulldodgerangedswimming'></span>
-  <span>Climbing</span>
-    <span name='attr_db_passiveclimbing'></span> <span name='attr_db_passiverangedclimbing'></span> <span name='attr_db_partialdodgeclimbing'></span> <span name='attr_db_partialdodgerangedclimbing'></span> <span name='attr_db_fulldodgeclimbing'></span> <span name='attr_db_fulldodgerangedclimbing'></span>
-  <span>Flying</span>
-    <span name='attr_db_passiveflying'></span> <span name='attr_db_passiverangedflying'></span> <span name='attr_db_partialdodgeflying'></span> <span name='attr_db_partialdodgerangedflying'></span> <span name='attr_db_fulldodgeflying'></span> <span name='attr_db_fulldodgerangedflying'></span>
-<span>Block</span>
-    <span name='attr_db_passiveblock'></span> <span name='attr_db_passiverangedfly'></span> <span name='attr_db_partialdodgefly'></span> <span name='attr_db_partialdodgerangedfly'></span> <span name='attr_db_fulldodgefly'></span> <span name='attr_db_fulldodgerangedfly'></span>
-</span>
-
-
-<hr>
-
 <h3>Custom Spell List</h3>
 
 <p>Upload a custom spell list to your character.
@@ -11347,7 +11317,7 @@ Sheet Version: <span name='attr_version'></span>
 
 <br>
 
-Revision 47d624c4d554506615c38047952e3520c6db5f18
+Revision 8a7c68d61eb0208a31b61fa307979289196af3e3
 
 
 <hr>
@@ -13884,58 +13854,6 @@ function lookupSkillResult(skill, skillinfo, umroll, total) {
       return rv;
     }
     RMUSkills.getSkillRanksBonus = getSkillRanksBonus;
-
-    // Updates the specialiszation, and calculates the bonus for the unspecialised skill.
-    // I assume all skills in a catefory are similar, so you get -25 off the
-    // best one, or just the unspoecilased skill otherwise
-    // eg  Riding:Llama 34, Riding:Horse 22 -> Riding 11 (=34-25).
-    // eg2 No skill just gives rank bonus:  -25
-    // FIXME: this call could be done in one async call.
-    //  Get everything then just loop throush, then the set.
-    // FIXME: I don't think this is used anymore... kill it
-    function updateDynamicSpecializations(skill, pbonus, catbonus, log) {
-      let bestbonus = catbonus;
-      let bestlog = ""
-      addPendingFunction(`Update Specialisation for ${skill.display}`, () => {
-	  let largest = 0;
-	  let name = "No skill";
-
-	  bestbonus -= 25;
-	  setAttrsPending({[`${skill.aname}_bonus`]: bestbonus})
-      });
-
-      getSectionIDsPending(`repeating_specialization${skill.aname}`,
-        (idarray) => {
-            for (const id of idarray) {
-                const basename = `repeating_specialization${skill.aname}_${id}`
-                let toget = []
-                toget.push(basename + "_ranks_misc");
-                toget.push(basename + "_misc");
-                toget.push(basename + "_ranks");
-                getAttrsPending(toget,
-                    (attrs) => {
-                        let [bonus, ranks, slog] = calculateSpecBonus(skill,
-                                attrs[basename + '_ranks_misc'],
-                                attrs[basename + '_misc'], false, pbonus, catbonus, log);
-			if (bonus > bestbonus) {
-			  bestbonus = bonus;
-			  bestlog = slog;
-			}
-
-                        let update = {[basename + "_bonus"]: bonus, [basename + "_info"]: slog};
-			if (ranks != 0) {
-			  update[basename + "_ranks"] = ranks;
-			} else if (attrs[basename + "_ranks"] && attrs[basename + "_ranks"] != "")  {
-			  update[basename + "_ranks"] = " "; // So there is something there; so set space
-			}
-                        setAttrsPending(update);
-                });
-            }
-    });
-}
-
-
-
 
     function getDefaultSpecializationName(skillname, index) {
       let skill = getSkillByName(skillname);
@@ -20014,26 +19932,6 @@ function stripWeaponGroupName(name) {
   return name.replace('group', '');
 }
 
-// So the skills are combattraining1, combattraining2 etc
-function createWeaponsFinalize(profession, p, s, t, q) {
-  let costs = getCosts(profession);
-  let update = {}
-
-  let pcost = costs["combattraining1_cost"];
-  update[stripWeaponGroupName(p) + "_cost"] = pcost;
-
-  let scost = costs["combattraining2_cost"];
-  update[stripWeaponGroupName(s) + "_cost"] = scost;
-
-  let tcost = costs["combattraining3_cost"];
-  update[stripWeaponGroupName(t) + "_cost"] = tcost;
-
-  let qcost = costs["combattraining4_cost"];
-  update[stripWeaponGroupName(q) + "_cost"] = qcost;
-
-  setAttrs(update);
-}
-
 function knackupdatetotals() {
     const cmdata = getCharmancerData();
     const values = cmdata?.knacks?.values;
@@ -20392,7 +20290,7 @@ function saveCostData(pdata, kdata) {
     } else if (mcosts['Magic Ritual']) {
       updates.magicalritual_cost = mcosts['Magic Ritual'];
     } else {
-      rmuError("Unknown ritual costs");
+      rmuerror("Unknown ritual costs");
       updates.magicalritual_cost = "7/10";
     }
     updates.spellownbase_cost = mcosts['Base'];
@@ -20529,7 +20427,7 @@ onCheck("mancerfinish:newcharacter", (ev) => {
 	  // so look it up.
 	  const skillinfo = RMUSkills.getSkillByDisplayName(skillname);
 	  if (!skillinfo) {
-	    rmuError(`Saving character: Unknown skill ${skillname}`);
+	    rmuerror(`Saving character: Unknown skill ${skillname}`);
 	    continue;
 	  }
 	  // knack_select_${i} or pbonus_select_${i}
@@ -20678,11 +20576,6 @@ RMUCultures.cultureSkillsOrder = [
   "concealment",
   "stalking",
 ]
-
-RMUCultures.getCulture = function(name) {
-  return RMUCultures.cultures[name];
-}
-
 
 /** Event for charactermancer selecting culture
  */
@@ -21636,20 +21529,23 @@ RMUInventory.itemfields = [ "itemname", "itemweight", "itemcount", "itemsystem",
 	let sp = parseIntDefault(money.money_sp, 0);
 	let bp = parseIntDefault(money.money_bp, 0);
 	let cp = parseIntDefault(money.money_cp, 0);
-	let carry = Math.floor(cp / 10)
-	bp += carry;
-	cp = cp % 10;
 
-	carry = Math.floor(bp / 10)
-	sp += carry;
-	bp = bp % 10;
+	// Work in cp, so negative coins borrow from the larger ones:
+	// 1gp, -1sp becomes 9sp.  Nothing beyond gp.
+	const total = gp * 1000 + sp * 100 + bp * 10 + cp;
+	// If the total is negative, every coin is negative (or 0)
+	const sign = total < 0 ? -1 : 1;
+	let rest = Math.abs(total);
+	cp = rest % 10;
+	rest = Math.floor(rest / 10);
+	bp = rest % 10;
+	rest = Math.floor(rest / 10);
+	sp = rest % 10;
+	gp = Math.floor(rest / 10);
 
-	carry = Math.floor(sp / 10)
-	gp += carry;
-	sp = sp % 10;
-
-	// Nothing beyond gp
-	setAttrs({money_gp: gp, money_sp: sp, money_bp: bp, money_cp: cp});
+	// "|| 0" so that -0 is saved as 0
+	setAttrs({money_gp: sign * gp || 0, money_sp: sign * sp || 0,
+	    money_bp: sign * bp || 0, money_cp: sign * cp || 0});
       });
   })
 
@@ -22797,7 +22693,12 @@ function sizeFromNumeric(value) {
 	for (const {sev, type, index} of critlist) {
 	    let sevcode = numericToCritCode(sev);
 	    console.log("Known Crits", type, index)
-	    const crit = attacks.knownCrits[type][index]
+	    // Missing if the table could not be fetched; skip that critical
+	    const crit = attacks.knownCrits[type]?.[index]
+	    if (!crit) {
+		rmuerror("No critical for", type, index);
+		continue;
+	    }
 	    const results = {}
 	    // Get the C-H, C-St etc codes.
 	    for (let res in crit) {
@@ -22860,41 +22761,49 @@ function sizeFromNumeric(value) {
     attacks.getCritical = function(severity, type, index, overflow, additional, donefn) {
 	const crits = [];
 
-	attacks.generateCritList(crits, severity, type, index);
-	// FIXME: 'additional' (the attack's extra critical) is not applied yet;
-	// it needs its own critical table fetched as well.
-
 	if (type.length > 1) {
 	    type = attacks.critnameToCode[type];
 	}
+	attacks.generateCritList(crits, severity, type, index);
 
-	// If we need to fetch crits here, do that first.
-	{
-	    const tofetch = {}
-	    for (let i = 0 ; i < crits.length ; i ++) {
-		console.log(crits[i].type)
-		if (!attacks.knownCrits[crits[i].type]) {
-		    const critname = "Criticals:" + attacks.critsToName[crits[i].type];
-		    tofetch[critname] = true;
-		}
-	    }
-	    const tofetchflat = Object.keys(tofetch);
-	    console.log("Need to fetch", tofetch, tofetchflat, crits);
-	    if (tofetchflat.length > 0) {
-		getCompendiumPage("Criticals:" + attacks.critsToName[type], (data) => {
-		    // FIXME: Handle errors here & multiple
-		    console.log("fetched", data)
-		    let result = JSON.parse(data.data['data-critical'])
-		    // Save this
-		    attacks.knownCrits[type] = result;
-		    attacks.resolveCriticalList(crits, donefn);
-		});
-
-		return;
+	// Additional critical: <CritType><relative severity>, eg "H-1".
+	// Same roll index as the main critical.
+	if (additional && additional.length > 1) {
+	    // Steam used to be saved as 'M'; the tables use 'E'
+	    const addtype = additional[0] == 'M' ? 'E' : additional[0];
+	    const adddelta = parseInt(additional.substring(1));
+	    if (attacks.critsToName[addtype] && !isNaN(adddelta)) {
+		attacks.generateCritList(crits, severity + adddelta, addtype, index);
+	    } else {
+		rmuerror("Invalid additional critical", additional);
 	    }
 	}
 
-	attacks.resolveCriticalList(crits, donefn);
+	// Fetch any tables we don't have yet; they are cached in knownCrits.
+	const tofetch = [...new Set(crits.map(c => c.type))]
+	    .filter(t => !attacks.knownCrits[t]);
+	console.log("Need to fetch", tofetch, crits);
+	if (tofetch.length == 0) {
+	    attacks.resolveCriticalList(crits, donefn);
+	    return;
+	}
+
+	let outstanding = tofetch.length;
+	for (const t of tofetch) {
+	    getCompendiumPage("Criticals:" + attacks.critsToName[t], (data) => {
+		console.log("fetched", data)
+		try {
+		    attacks.knownCrits[t] = JSON.parse(data.data['data-critical']);
+		} catch (e) {
+		    // Not cached, so the next critical will try again
+		    rmuerror("Unable to fetch critical table", attacks.critsToName[t], e);
+		}
+		outstanding --;
+		if (outstanding == 0) {
+		    attacks.resolveCriticalList(crits, donefn);
+		}
+	    });
+	}
     }
 
     // Returns an object:
@@ -24016,30 +23925,7 @@ Status penalties are applied _after_
 
 
 /*
- Given a set of fields, and a prefix, works out the dodge bonus
- * for a skill.
- *
- * prefix is used to find the fields:
- *   prefix_bonus
- *   prefix_ranks
- * We also pull in Encumberance Penalty
- *
- * The info tab is text is set using the name in "name".
- *
- * The output fields have the suffix appended.
- * Generally:
- *  - running
- *  - swimming
- *  - climbing
- *  - flying
- *  - acrobatics
- *
- * Block is special; sues shield
- *  - block -> "block"
- *
- * Output is written to 'out'; as the appropriate fields.
- *
- * From Core Law:
+ * Dodging, from Core Law:
  * > Encumbrance and armor penalties greatly hinder dodging as they apply to
  * > the combatant's gained DB. These penalties apply in full to passive,
  * > partial, and full dodging, which means any moderate encumbrance or armor is
@@ -24050,58 +23936,6 @@ Status penalties are applied _after_
  * > and full dodging are also reduced by the pace penalty if the character is
  * > moving.
  */
-function updateDodge(data, prefix, display, suffix, out) {
-  'use strict';
-  const ranks = data[prefix + '_ranks'] || 0;
-  const bonus = data[prefix + '_bonus'] || -25;
-  const encumberance = data.encumberance_penalty || 0;
-  const injurypenalties = data.allpenalties || 0;
-  out = out || {}
-  suffix = suffix || "";
-
-  // True if set and set to 'ranks'
-  const optiondodgeranks = (data.option_dodgerunningbonus && data.option_dodgerunningbonus == 'ranks') ?
-    true : false;
-  // If optiondodgeranks, we use only the rank bonus, not the total skill bonus for dodge.
-  const skillbonus = optiondodgeranks ? RMUSkills.getSkillBonus(ranks, false) : bonus; 
-  console.log("Skill bonus", skillbonus, optiondodgeranks);
-
-
-  // Passive is ranks - encumberance - injurypenalties
-  out["db_passive" + suffix] = Math.max(0, ranks - encumberance - injurypenalties);
-
-  // PassiveRanged is (ranks - enumberance - injurypenalties) / 2
-  out["db_passiveranged" + suffix] = Math.max(0, Math.round((ranks - encumberance - injurypenalties) / 2));
-
-  // partial dodge is (bonus / 2) - encumberance - injurypenalties 
-  out["db_partialdodge" + suffix] = Math.max(0, Math.round(skillbonus / 2 - encumberance - injurypenalties));
-
-  // partial dodge ranged is ((bonus / 2) - encumberance - injurypenalties) / 2)
-  out["db_partialdodgeranged" + suffix] = Math.max(0, Math.round((skillbonus / 2 - encumberance - injurypenalties) / 2));
-
-  // Full dodge is bonus - encumberance - injurypenalties 
-  out["db_fulldodge" + suffix] = Math.max(0, Math.round(skillbonus - encumberance - injurypenalties));
-
-  // Full dodge ranged is (bonus - encumberance - injurypenalties) / 2
-  out["db_fulldodgeranged" + suffix] = Math.max(0, Math.round((skillbonus - encumberance - injurypenalties) / 2));
-
-  return out;
-}
-
-
-function updatePassiveDB(out, source) {
-  
-}
-
-/* Passive DB updates. */
-onCheck("change:running_ranks change:encumberance_penalty change:injurypenalties", () => {
-  updatePassiveDB();
-});
-
-
-onCheck("change:swimming_ranks change:encumberance_penalty change:injurypenalties", () => {
-  updatePassiveDB();
-});
 
 /// HERE IS ALL MY NEW STUFF - I may be able to delete _EVERYTHING_ above this line.
 
@@ -26942,6 +26776,8 @@ injury.parseInjuryString = function (str) {
    
     const injuryarray = str.split(/Z/)
 
+    // The specific injury (for healing).  All the criticals merge into
+    // one: their penalties and bleeds are added together.
     const injurydata = {};
     const updates = {};
     let reported = false;
@@ -26969,10 +26805,9 @@ injury.parseInjuryString = function (str) {
 
 	// Phase in the round - 1-4
 	const relphase = (currentphase - 1) % 4 + 1;
-	let critimmune = false
-	if (cdata.critimmune) {
-	    critimmune = cdata.critimmune.match(/P([A-Z])/)[1]
-	}
+	// Critical types the creature is proof against: a list such as "PH,PO"
+	const critimmune = [...(cdata.critimmune || "").matchAll(/P([A-Z])/g)]
+	    .map(m => m[1]);
 	// Creature is immune to bleeding results. Convert every hit
 	//of bleeding to a concussion hit.
 	const nobleed = critresist.includes('#');
@@ -27002,7 +26837,7 @@ injury.parseInjuryString = function (str) {
 	    // slurp out the crit type if necessary 
 	    const subifields = subinjury.match(/^([A-Z])([A-Z]):(.*)/)
 	    if (subifields) {
-		if (critimmune == subifields[2]) {
+		if (critimmune.includes(subifields[2])) {
 		    console.log("Proof against, skipping");
 		    sendMessage(`${cdata.character_name} ignores the ${subifields[2]} critical`);
 		    continue;
@@ -27015,7 +26850,10 @@ injury.parseInjuryString = function (str) {
 
 	    for (let res of found) {
 		var value = parseInt(res.substring(1));
-		injurydata[res[0]] = value; // Save it
+		// P and B are added up below; the rest (location, side) are saved
+		if (res[0] != 'P' && res[0] != 'B') {
+		    injurydata[res[0]] = value;
+		}
 		switch (res[0]) {
 		    case 'H':
 			hp -= value;
@@ -27024,6 +26862,7 @@ injury.parseInjuryString = function (str) {
 		    case 'P':
 			injurypenalty -= value;
 			updates.injurypenalty = injurypenalty;
+			injurydata.P = (injurydata.P || 0) + value;
 			reported = true; // Needs healing time
 			break;
 		    case 'F':
@@ -27042,6 +26881,7 @@ injury.parseInjuryString = function (str) {
 			      break;
 			  } else {
 			      reported = true;
+			      injurydata.B = (injurydata.B || 0) + value;
 			      bl.push({startphase: currentphase, phase: relphase, amount: value});
 			      // Get the total bleed
 			      let bleed = 0;
@@ -27127,7 +26967,7 @@ injury.parseInjuryString = function (str) {
 		    case 'L': case 'O': // Already saved... do nothing
 			break;
 		    default:
-			rmuerror("Can't handle ${res[0]} in injury ${str}");
+			rmuerror(`Can't handle ${res[0]} in injury ${str}`);
 			break;
 		}
 	    }
@@ -27144,6 +26984,7 @@ injury.parseInjuryString = function (str) {
 	    fatigue = -50;
 	    updates.injurypenalty = injurypenalty;
 	    updates.fatigue = fatigue;
+	    injurydata.P = (injurydata.P || 0) - foverflow;
 	    reported = true; // Needs healing time
 	}
 
@@ -27191,11 +27032,9 @@ function addSpecificInjury(injury) {
     } else {
 	updates[`${prefix}_severity`] = 'Mild';
     }
-    let ilocation = 'Right ';
-    if (injury.O == 1) {
-	ilocation = 'Left ';
-    } 
+    let ilocation = '';
     if (injury.L) {
+	ilocation = (injury.O == 1) ? 'Left ' : 'Right ';
 	if (injury.L == 1) ilocation += 'side of Chest/Abdoment';
 	else if (injury.L == 2) ilocation += 'side of Head';
 	else if (injury.L == 3) ilocation += 'Arm';
@@ -28183,7 +28022,7 @@ onCheck(trackerattackbuttons, (ev) => {
   const match = ev.triggerName.match(/tvrow(\d+).*attackattack(\d+)/);
 
   if (!match) {
-    rmuError("Unable to extrack atta k string");
+    rmuerror("Unable to extrack atta k string");
   }
 
   const attacknum = parseInt(ev.htmlAttributes['data-attacknum']);
