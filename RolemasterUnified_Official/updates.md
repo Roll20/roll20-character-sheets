@@ -1,5 +1,18 @@
 # 2026-12-08
 
+- Remove unused cultures file
+- Add tests for costs.
+- Remove duplicate prints in the output of some tests
+- Handle negative monies as borrowing
+- Remove old udpateDodge
+- Remove old (never completed) grid of DBs
+- Fix for secondary critical
+- Fix calls for rmuError, change to rmuerror.  Add tests to catch it in future.
+- Steam Criticals are now 'E'
+- Fix for multiple bleeds from a F+ criticals.
+
+# 2026-12-07
+
 - Re-enable parry support for melee attacks
 - Remove a whole host of old code
 - Make negative shield skill _not_ penalize your DB
