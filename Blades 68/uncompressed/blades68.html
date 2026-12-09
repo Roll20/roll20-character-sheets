@@ -287,7 +287,10 @@
             <textarea spellcheck="false" name="attr_heritage"></textarea>
           </div>
           <input type="hidden" name="attr_heritage" value=""/>
-          <div class="text editinfo"><span class="label title" data-i18n="heritage"></span>
+          <div class="text editinfo">
+            <div class="auto-expand label title"><span name="attr_heritage_label">Heritage</span>
+              <textarea spellcheck="false" name="attr_heritage_label">Heritage</textarea>
+            </div>
             <div class="auto-expand uppercase info"><span name="attr_heritage_info">Akoros / The Dagger Isles / Iruvia / Severos / Skovlan / Tycheros</span>
               <textarea spellcheck="false" name="attr_heritage_info">Akoros / The Dagger Isles / Iruvia / Severos / Skovlan / Tycheros</textarea>
             </div>
@@ -300,22 +303,34 @@
           </div>
           <input class="veteranhider" type="hidden" name="attr_setting_special_background" value="0"/>
           <input type="hidden" name="attr_background" value=""/>
-          <div class="text editinfo regularbackground"><span class="label title" data-i18n="background"></span>
+          <div class="text editinfo regularbackground">
+            <div class="auto-expand label title"><span name="attr_background_label">Background</span>
+              <textarea spellcheck="false" name="attr_background_label">Background</textarea>
+            </div>
             <div class="auto-expand uppercase info"><span name="attr_background_info">LEARNED / UNDERWORLD / PERFORMER / TRADE / PROFESSIONAL / ARISTOCRAT / MILITARY / LABOR</span>
               <textarea spellcheck="false" name="attr_background_info">LEARNED / UNDERWORLD / PERFORMER / TRADE / PROFESSIONAL / ARISTOCRAT / MILITARY / LABOR</textarea>
             </div>
           </div>
-          <div class="text editinfo veteranbackground specialtitle"><span class="label title" data-i18n="vet_background"></span>
+          <div class="text editinfo veteranbackground specialtitle">
+            <div class="auto-expand label title"><span name="attr_vet_background_label">Tours of Duty</span>
+              <textarea spellcheck="false" name="attr_vet_background_label">Tours of Duty</textarea>
+            </div>
             <div class="auto-expand uppercase info"><span name="attr_vet_background_info">THE IRONDALE ACTION / THE SEVRIN INVASION / UNITY WAR III / DAGGER ISLES PEACEKEEPING</span>
               <textarea spellcheck="false" name="attr_vet_background_info">THE IRONDALE ACTION / THE SEVRIN INVASION / UNITY WAR III / DAGGER ISLES PEACEKEEPING</textarea>
             </div>
           </div>
-          <div class="text editinfo intellectualbackground specialtitle"><span class="label title" data-i18n="int_background"></span>
+          <div class="text editinfo intellectualbackground specialtitle">
+            <div class="auto-expand label title"><span name="attr_int_background_label">Fields of Study</span>
+              <textarea spellcheck="false" name="attr_int_background_label">Fields of Study</textarea>
+            </div>
             <div class="auto-expand uppercase info"><span name="attr_int_background_info">HISTORY / BIOLOGY / PHILOSOPHY / SPARK-CRAFT / PARANORMAL / POLITICAL SCIENCE / HARD KNOCKS</span>
               <textarea spellcheck="false" name="attr_int_background_info">HISTORY / BIOLOGY / PHILOSOPHY / SPARK-CRAFT / PARANORMAL / POLITICAL SCIENCE / HARD KNOCKS</textarea>
             </div>
           </div>
-          <div class="text editinfo radicalbackground specialtitle"><span class="label title" data-i18n="rad_background"></span>
+          <div class="text editinfo radicalbackground specialtitle">
+            <div class="auto-expand label title"><span name="attr_rad_background_label">Radicalized By</span>
+              <textarea spellcheck="false" name="attr_rad_background_label">Radicalized By</textarea>
+            </div>
             <div class="auto-expand uppercase info"><span name="attr_rad_background_info">BLUECOATS / LABOR CONDITIONS / BIGOTRY / INEQUALITY / HORRORS OF WAR / DISCRIMINATION</span>
               <textarea spellcheck="false" name="attr_rad_background_info">BLUECOATS / LABOR CONDITIONS / BIGOTRY / INEQUALITY / HORRORS OF WAR / DISCRIMINATION</textarea>
             </div>
@@ -5667,6 +5682,11 @@ const data = {
 	}],
 	"alchemicals": ["grenade", "placed_explosive", "stun_grenade", "smoke_bomb", "psychedelic_mist", "gravity_anomaly_bomb", "resonance_nullifier", "resonance_amplifier", "anti_sparktech_grenade", "fire_bomb", "proximity_mine", "euphoric_mist", "coolant_gel_grenade"],
 	"translatedDefaults": {
+		"heritage_label": "heritage",
+		"background_label": "background",
+		"vet_background_label": "vet_background",
+		"int_background_label": "int_background",
+		"rad_background_label": "rad_background",
 		"heritage_info": "heritage_info",
 		"background_info": "background_info",
 		"vet_background_info": "vet_background_info",
@@ -6137,8 +6157,13 @@ const crewAttributes = [...new Set([].concat(...Object.keys(data.crew).map(x => 
 		"cohort1_edges",
 		"cohort1_flaws",
 		"heritage",
+		"heritage_label",
 		"heritage_info",
 		"background",
+		"background_label",
+		"vet_background_label",
+		"int_background_label",
+		"rad_background_label",
 		"background_info",
 		"vet_background_info",
 		"int_background_info",
@@ -6525,7 +6550,10 @@ const refreshDcClockSizes = () => {
 on("change:setting_dc_clock_size", refreshDcClockSizes);
 on("sheet:opened", refreshDcClockSizes);
 /* INITIALISATION AND UPGRADES */
-const suggestionFields = ["heritage_info", "background_info", "vet_background_info", "int_background_info", "rad_background_info"];
+const suggestionFields = [
+	"heritage_label", "background_label", "vet_background_label", "int_background_label", "rad_background_label",
+	"heritage_info", "background_info", "vet_background_info", "int_background_info", "rad_background_info",
+];
 on("sheet:opened", () => {
 	getAttrs(["sheet_type", "changed_attributes", "crew_type", "playbook"], v => {
 		/* Make sure sheet_type is never 0 */
@@ -6537,7 +6565,7 @@ on("sheet:opened", () => {
 	getAttrs(["version"], v => {
 		const upgradeSheet = version => {
 				console.log(`Found version ${version}.`);
-				/* v1.1: heritage/background suggestions became attributes; older sheets get the translated text */
+				/* v1.1: heritage/background labels and suggestions became attributes; older sheets get the translated text */
 				if (parseFloat(version) < 1.1) {
 					getAttrs(suggestionFields, v => {
 						const setting = {};
