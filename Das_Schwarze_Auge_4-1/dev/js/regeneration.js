@@ -2210,6 +2210,11 @@ on('clicked:reg_sleep-action', async (info) => {
 					AEMetal = AERegRemaining - AERegTotal;
 					AERegTotal += AEMetal;
 				}
+
+				// Apply regeneration factor
+				AERegTotal *= resultsOnly["factor"];
+				AERegTotal *= resultsOnly["aefactor"];
+				AERegTotal = DSAround(AERegTotal);
 			} else {
 				// required for roll template
 				AEBase = resultsOnly["aefixed"];
@@ -2220,6 +2225,7 @@ on('clicked:reg_sleep-action', async (info) => {
 				AEMetal = 0;
 				AERegTotal = resultsOnly["aefixed"];
 			}
+
 			AERegTotal = Math.max(AERegTotal, regLimitLower["ae"]);
 		}
 		/// Finish
