@@ -3566,7 +3566,7 @@ on(
 			"reg_astralmeditation_use_thonnys",
 		], function(values) {
 		// Boilerplate
-		const caller = "Action Listener for Auto-Enable Checkboxes (Karmic Meditation)";
+		const caller = "Action Listener for Auto-Enable Checkboxes (Astral Meditation)";
 		debugLog(caller, "eventInfo", eventInfo, "values", values);
 		const trigger = eventInfo["triggerName"];
 		let attrsToChange = {};
