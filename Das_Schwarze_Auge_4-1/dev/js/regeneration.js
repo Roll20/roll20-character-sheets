@@ -1953,7 +1953,11 @@ on('clicked:reg_sleep-action', async (info) => {
 		if (
 			(AUNew !== AU)
 			||
-			(Object.hasOwn(resultsOnly, "sleepdisordercase"))
+			(
+				(Object.hasOwn(resultsOnly, "sleepdisordercase"))
+				&&
+				(AUNew !== AUMax)
+			)
 		)
 		{
 			AUChanged = 1;
