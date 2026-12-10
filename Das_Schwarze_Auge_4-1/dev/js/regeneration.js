@@ -1287,7 +1287,7 @@ on(
 		];
 		const AECuffedRoll = [ `{{aecuffed=[[${values["reg_sleep_ae_mod_cuffed"]}]]}}` ];
 		const AEMetalContactRoll = [
-			`{{aefactor=[[${values["reg_sleep_ae_factor_metal_sensitive_conscious_contact"]}]]}}`,
+			`{{aemetalfactor=[[${values["reg_sleep_ae_factor_metal_sensitive_conscious_contact"]}]]}}`,
 			"{{aemetal=[[0]]}}",
 		];
 		const noAERoll = [ "{{aerequired=[[0]]}}" ];
@@ -2074,7 +2074,7 @@ on('clicked:reg_sleep-action', async (info) => {
 
 		// AE
 		/// Preparation
-		const AEMetalFactor = resultsOnly["aefactor"] ?? 1;
+		const AEMetalFactor = resultsOnly["aemetalfactor"] ?? 1;
 		let AERegTotal = 0;
 		let AEBase = 0;
 		let AEAD = 0;
