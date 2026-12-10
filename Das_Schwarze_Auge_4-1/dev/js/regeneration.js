@@ -1879,6 +1879,11 @@ on('clicked:reg_sleep-action', async (info) => {
 				computed["lebase"] = resultsOnly["lebase"];
 				computed["lead"] = resultsOnly["lead"];
 				computed["leko"] = LEKO;
+
+				/// Apply regeneration factor
+				LERegTotal *= resultsOnly["factor"];
+				LERegTotal *= resultsOnly["lefactor"];
+				LERegTotal = DSAround(LERegTotal);
 			} else {
 				// required for roll template
 				computed["lebase"] = resultsOnly["lefixed"];
@@ -1886,6 +1891,7 @@ on('clicked:reg_sleep-action', async (info) => {
 				computed["leko"] = 0;
 				LERegTotal = resultsOnly["lefixed"];
 			}
+
 			LERegTotal = Math.max(LERegTotal, regLimitLower["le"]);
 		}
 		/// Finish
