@@ -2240,6 +2240,28 @@ on('clicked:reg_sleep-action', async (info) => {
 			attrsToChange["Entrueckung"] = raptureNew;
 		}
 
+		// Make factors reliably comparable
+		/// This works around a Roll20 quirk in roll templates.
+		/// Equality comparison to "1" will evaluate to true also for decimal numbers between 1 and 2
+		/// Workaround: Use multiple of 10 and compare to 10 times the actual value.
+		{
+			const quirkFixFactor = 10;
+			const factorRollProperties =
+			[
+				'factor',
+				'lefactor',
+				'xhfactor',
+				'oxfactor',
+				'aefactor',
+				'kefactor',
+			];
+
+			for (const rollProperty of factorRollProperties)
+			{
+				computed[rollProperty] = quirkFixFactor * resultsOnly[rollProperty];
+			}
+		}
+
 		// Prettify certain output
 		{
 			let useComputed = [
