@@ -1101,6 +1101,7 @@ on(
 		"reg_sleep_ae_mod_cuffed",
 		"reg_sleep_duration",
 		"reg_sleep_mod_general", "reg_sleep_ae_mod_general", "reg_sleep_ke_mod_general", "reg_sleep_le_mod_general",
+		"reg_sleep_factor_general", "reg_sleep_le_factor_general", "reg_sleep_xh_factor_general", "reg_sleep_ox_factor_general", "reg_sleep_ae_factor_general", "reg_sleep_ke_factor_general",
 		"reg_sleep_mod_somnambulism",
 		"reg_sleep_food_restriction_effect",
 		"reg_sleep_sleep_disorder_trigger",
@@ -1140,6 +1141,7 @@ on(
 			'reg_sleep_ae_mod_cuffed',
 			'reg_sleep_duration',
 			'reg_sleep_mod_general', 'reg_sleep_ae_mod_general', 'reg_sleep_ke_mod_general', 'reg_sleep_le_mod_general',
+			'reg_sleep_factor_general', 'reg_sleep_le_factor_general', 'reg_sleep_xh_factor_general', 'reg_sleep_ox_factor_general', 'reg_sleep_ae_factor_general', 'reg_sleep_ke_factor_general',
 			'reg_sleep_mod_somnambulism',
 			'reg_sleep_food_restriction_effect',
 			'reg_sleep_sleep_disorder_trigger',
@@ -1172,6 +1174,33 @@ on(
 			debugLog(caller, `Sleep duration invalid, default value (${defaultDuration}) used.`);
 		}
 
+		// Sanitize factors
+		const factorAttrs =
+		[
+			'reg_sleep_factor_general',
+			'reg_sleep_le_factor_general',
+			'reg_sleep_xh_factor_general',
+			'reg_sleep_ox_factor_general',
+			'reg_sleep_ae_factor_general',
+			'reg_sleep_ke_factor_general',
+		];
+		const factorsSanitized = {};
+
+		for (const factorAttr of factorAttrs)
+		{
+			let factorSanitized;
+			const sane = DSAsane(values[factorAttr], "0.1 to 10.0 number");
+			if (sane)
+			{
+				factorSanitized = values[factorAttr];
+			} else {
+				factorSanitized = getDefaultValue(factorAttr);
+				attrsToChange[factorAttr] = factorSanitized;
+				debugLog(caller, `Factor '${factorAttr}' (${values[factorAttr]}) invalid, default value (${getDefaultValue(factorAttr)}) used.`);
+			}
+			factorsSanitized[factorAttr] = factorSanitized;
+		}
+
 		// Sleep disorder, shifted minimum
 		if (
 			duration <= durationMinSleepDisorder
@@ -1202,6 +1231,7 @@ on(
 			"&{template:reg-sleep}",
 			`{{charactername=${values["character_name"]}}}`,
 			`{{duration=[[${duration}]]}}`,
+			`{{factor=[[${values["reg_sleep_factor_general"]}]]}}`,
 			`{{le=[[${values["LE"]}]]}}`,
 			`{{au=[[${values["AU"]}]]}}`,
 			`{{xh=[[${values["erschoepfung"]}]]}}`,
@@ -1214,6 +1244,7 @@ on(
 			`{{lemax=[[${values["LE_max"]}]]}}`,
 			`{{lefixed=[[${values["reg_sleep_le_fixed"]}]]}}`,
 			`{{lebase=[[1d6 + [allgemeiner Modifikator](${values["reg_sleep_mod_general"]}) + [Modifikator für LE-Regeneration](${values["reg_sleep_le_mod_general"]})]]}}`,
+			`{{lefactor=[[${values["reg_sleep_le_factor_general"]}]]}}`,
 			`{{lead=[[(${values["reg_sleep_le_mod_advantages_disadvantages"]})]]}}`,
 			`{{leko=[[${values["reg_sleep_le_ko"]}]]}}`,
 			"{{lenew=[[0]]}}",
@@ -1229,6 +1260,7 @@ on(
 		const noAURoll = [ "{{aurequired=[[0]]}}" ];
 		const exhaustionRoll = [
 			`{{xhmax=[[${values["erschoepfung_max"]}]]}}`,
+			`{{xhfactor=[[${values["reg_sleep_xh_factor_general"]}]]}}`,
 			'{{xhloss=[[0]]}}',
 			'{{xhnew=[[0]]}}',
 			"{{xhrequired=[[1]]}}",
@@ -1236,6 +1268,7 @@ on(
 		const noExhaustionRoll = [ "{{xhrequired=[[0]]}}" ];
 		const overexertionRoll = [
 			`{{oxmax=[[${values["ueberanstrengung_max"]}]]}}`,
+			`{{oxfactor=[[${values["reg_sleep_ox_factor_general"]}]]}}`,
 			'{{oxloss=[[0]]}}',
 			'{{oxnew=[[0]]}}',
 			"{{oxrequired=[[1]]}}",
@@ -1245,6 +1278,7 @@ on(
 			`{{aemax=[[${values["AE_max"]}]]}}`,
 			`{{aefixed=[[${values["reg_sleep_ae_fixed"]}]]}}`,
 			`{{aebase=[[${values["reg_sleep_ae_base"]} + [allgemeiner Modifikator](${values["reg_sleep_mod_general"]}) + [Modifikator für AE-Regeneration](${values["reg_sleep_ae_mod_general"]})]]}}`,
+			`{{aefactor=[[${values["reg_sleep_ae_factor_general"]}]]}}`,
 			`{{aead=[[${values["reg_sleep_ae_mod_advantages_disadvantages"]}]]}}`,
 			`{{aess=[[${values["reg_sleep_ae_mod_special_skills"]}]]}}`,
 			`{{aein=[[${values["reg_sleep_ae_in"]}]]}}`,
@@ -1260,6 +1294,7 @@ on(
 		const KERoll = [
 			`{{kemax=[[${values["KE_max"]}]]}}`,
 			`{{kebase=[[ 0 + [Basisregeneration] 1 + [Modifikator für KE-Regeneration](${values["reg_sleep_ke_mod_general"]})]]}}`,
+			`{{kefactor=[[${values["reg_sleep_ke_factor_general"]}]]}}`,
 			"{{kenew=[[0]]}}",
 			"{{kerequired=[[1]]}}",
 			`{{rtloss=[[0]]}}`,
