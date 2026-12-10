@@ -2245,6 +2245,7 @@ on('clicked:reg_sleep-action', async (info) => {
 
 		// KE and Rapture
 		const KEOld = resultsOnly["ke"];
+		let KEBase = 0;
 		let KERegTotal = 0;
 		let KENew = KEOld;
 		let raptureNew = resultsOnly["rt"];
@@ -2259,7 +2260,12 @@ on('clicked:reg_sleep-action', async (info) => {
 		{
 			// KE
 			/// Calculations
-			KERegTotal += resultsOnly["kebase"];
+			KEBase = resultsOnly["kebase"];
+			KERegTotal += KEBase;
+			//// Apply regeneration factor
+			KERegTotal *= resultsOnly["kefactor"];
+			KERegTotal = DSAround(KERegTotal);
+
 			KERegTotal = Math.max(0, KERegTotal);
 			KENew += KERegTotal;
 			KENew = Math.min(KENew, resultsOnly["kemax"]);
@@ -2278,7 +2284,7 @@ on('clicked:reg_sleep-action', async (info) => {
 		/// Finish
 		if (resultsOnly["kerequired"] === 1 && resultsOnly["rtrequired"] === 1)
 		{
-			computed["kebase"] = KERegTotal;
+			computed["kebase"] = KEBase;
 			computed["kenew"] = KENew;
 			computed["rtgain"] = raptureGain;
 			computed["rtloss"] = raptureLoss;
