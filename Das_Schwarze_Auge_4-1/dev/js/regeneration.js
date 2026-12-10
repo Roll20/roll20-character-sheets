@@ -1232,14 +1232,14 @@ on(
 
 		// Sleep disorder, shifted minimum
 		if (
-			duration <= durationMinSleepDisorder
+			duration < durationMinSleepDisorder
 			&&
 			!(sleepDisorderTrigger === "1d0")
 		)
 		{
 			duration = durationMinSleepDisorder;
 			attrsToChange[durationAttr] = durationMinSleepDisorder;
-			debugLog(caller, `Sleep duration too short for sleep disorder, set to minimum for sleep disorder (${durationMinSleepDisorder}).`);
+			debugLog(caller, `Sleep duration (${duration}) too short for sleep disorder, set to minimum for sleep disorder (${durationMinSleepDisorder}).`);
 		}
 
 		// Combined effect of having astral energy and karma energy
