@@ -880,39 +880,50 @@ on(
 DSA is a bit complicated regarding exhaustion/overexertion. The fact that the sheet allows to deactivate one or the other or both makes it even worse. Since several regeneration types require increases/decreases to exhaustion/overexertion, this function was created to implement the logic only once.
 
 If one time effects are applied, use the default steps = 1.
+
+Factors are regeneration factors, so are not applied to build-up of exhaustion/overexertion.
 */
 
 function changeExhaustionOverexertion (
 	{
+		factor = 1,
 		xhEnabled = true,
 		xh = 0,
 		xhMax = 0,
 		xhRate = 0,
+		xhFactor = 1,
 		oxEnabled = true,
 		ox = 0,
 		oxMax = 0,
 		oxRate = 0,
+		oxFactor = 1,
 		steps = 1
 	} = {}
 ) {
 	// Boilerplate
 	const caller = "changeExhaustionOverexertion";
-	debugLog(caller, "xhEnabled", xhEnabled, "xh", xh, "xhMax", xhMax, "xhRate", xhRate, "oxEnabled", oxEnabled, "ox", ox, "oxMax", oxMax, "oxRate", oxRate, "steps", steps);
+	debugLog(caller, "factor", factor, "xhEnabled", xhEnabled, "xh", xh, "xhMax", xhMax, "xhRate", xhRate, "xhFactor", xhFactor, "oxEnabled", oxEnabled, "ox", ox, "oxMax", oxMax, "oxRate", oxRate, "oxFactor", oxFactor, "steps", steps);
 
 	// Preparation
 	const curValues = { "xh": xh, "ox": ox };
 	const minValues = { "xh": 0, "ox": 0 };
 	const maxValues = { "xh": xhMax, "ox": oxMax };
 	const rates = { "xh": xhRate, "ox": oxRate };
+	const factors = { "general": factor, "xh": xhFactor, "ox": oxFactor };
 	let results = {
 		"xhNew": 0,
 		"xhChange": 0,
 		"oxNew": 0,
 		"oxChange": 0,
 	};
-	debugLog(caller, "curValues", curValues, "minValues", minValues, "maxValues", maxValues, "rates", rates, "results", results);
+	debugLog(caller, "curValues", curValues, "minValues", minValues, "maxValues", maxValues, "rates", rates, "factors", factors, "results", results);
 
 	/// Input Sanitation
+	if (!DSAsane(factors["general"], "0.1 to 10.0 number"))
+	{
+		factors["ox"] = 1;
+		debugLog(caller, "oxFactor not sane.");
+	}
 	if (typeof xhEnabled !== 'boolean')
 	{
 		xhEnabled = true;
@@ -933,6 +944,11 @@ function changeExhaustionOverexertion (
 		rates["xh"] = 0;
 		debugLog(caller, "xhRate cannot be converted to an integer.");
 	}
+	if (!DSAsane(factors["xh"], "0.1 to 10.0 number"))
+	{
+		factors["xh"] = 1;
+		debugLog(caller, "xhFactor not sane.");
+	}
 	if (typeof oxEnabled !== 'boolean')
 	{
 		oxEnabled = true;
@@ -952,6 +968,11 @@ function changeExhaustionOverexertion (
 	{
 		rates["ox"] = 0;
 		debugLog(caller, "oxRate cannot be converted to an integer.");
+	}
+	if (!DSAsane(factors["ox"], "0.1 to 10.0 number"))
+	{
+		factors["ox"] = 1;
+		debugLog(caller, "oxFactor not sane.");
 	}
 	if (isNaN(parseInt(steps)) === true)
 	{
@@ -1038,21 +1059,25 @@ function changeExhaustionOverexertion (
 			{
 				if (results["oxNew"] > minValues["ox"])
 				{
-					results["oxNew"] += rates["ox"];
+					results["oxNew"] += factors["general"] * factors["ox"] * rates["ox"];
 				} else if (results["xhNew"] > minValues["xh"]) {
-					results["xhNew"] += rates["xh"];
+					results["xhNew"] += factors["general"] * factors["xh"] * rates["xh"];
 				} else {
 					break;
 				}
 			}
 			break;
 		case "xh-only+":
-		case "xh-only-":
 			results["xhNew"] += steps * rates["xh"];
 			break;
+		case "xh-only-":
+			results["xhNew"] += steps * factors["general"] * factors["xh"] * rates["xh"];
+			break;
 		case "ox-only+":
-		case "ox-only-":
 			results["oxNew"] += steps * rates["ox"];
+			break;
+		case "ox-only-":
+			results["oxNew"] += steps * factors["general"] * factors["ox"] * rates["ox"];
 			break;
 		case "none+":
 		case "none-":
@@ -1061,6 +1086,10 @@ function changeExhaustionOverexertion (
 			debugLog(caller, "Default case of variant switch triggered. Should not happen.");
 			break;
 	}
+	//// Rounding; required due to factors introducing decimals
+	results["xhNew"] = DSAround(results["xhNew"]);
+	results["oxNew"] = DSAround(results["oxNew"]);
+
 	//// Limiting
 	results["xhNew"] = Math.max(minValues["xh"], results["xhNew"]);
 	results["oxNew"] = Math.max(minValues["ox"], results["oxNew"]);
