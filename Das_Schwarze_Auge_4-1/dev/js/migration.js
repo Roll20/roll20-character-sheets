@@ -21,6 +21,7 @@ const versionsWithMigrations = [
 		20261018,
 		20261111,
 		20261206,
+		20261212,
 ];
 
 /*
@@ -1683,6 +1684,53 @@ function migrateTo20261206(migrationChain) {
 
 		// Set value to trigger recalculation
 		let firstSet = parseInt(valuesOuter[property]);
+		if (typeof(firstSet) === "number")
+		{
+			firstSet === validValuesPair[0] ? validValuesPair[1] : validValuesPair[0];
+		} else {
+			debugLog(caller, `firstSet not of type number. Type: ${typeof(firstSet)}.`);
+		}
+
+		// Use attribute
+		attrsToChange[property] = firstSet;
+		console.log(caller, "attrsToChange (outer)", attrsToChange);
+
+		safeSetAttrs(attrsToChange, {}, function () {
+			const attrsToChange = valuesOuter;
+			safeSetAttrs(attrsToChange, {}, function () {
+				callNextMigration(migrationChain);
+			});
+		});
+	});
+}
+
+/*
+
+* Roll property "aefactor": originally used for what is now called "aemetalfactor", now with different use (sleep regeneration factor for AE)
+
+*/
+function migrateTo20261212(migrationChain) {
+	// Boilerplate
+	const caller = "migrateTo20261212";
+	debugLog(caller, "started");
+
+	// Preparation
+	/// Use double-set with value different from current value
+	/// Only one value needs to be changed to trigger recalculation
+	/// Triggering "Action Listener for Generation of Regeneration Roll (Sleep)"
+	/// Note: There is no future-proof way to get the correct attribute
+	const attrsToGet = [ "reg_sleep_factor_general" ];
+	const validValuesPair = [ 1.1, 1.2 ];
+
+	// Trigger action listener
+	safeGetAttrs(attrsToGet, function(valuesOuter) {
+		const property = Object.keys(valuesOuter)[0];
+		const valueOriginal = valuesOuter[property];
+		const attrsToChange = [];
+		attrsToChange[property] = validValuesPair[0];
+
+		// Set value to trigger recalculation
+		let firstSet = parseFloat(valuesOuter[property]);
 		if (typeof(firstSet) === "number")
 		{
 			firstSet === validValuesPair[0] ? validValuesPair[1] : validValuesPair[0];
