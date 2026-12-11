@@ -1,3 +1,27 @@
+# 2026-12-10
+
+- Test Support:
+  - Handle multiple getCompendiumData calls
+  - Handle more Charactermancer calls
+- Training Packages:
+  - Fix test dependencies
+  - Cache TP lookups
+  - Add a Clear TP Cache button
+  - TP list updates and re-sorts as you buy skill ranks
+  - Show grants and talent prerequisites for each TP
+  - Can "purchase" 2 TPs
+    - Can purchase without all the requirements ("Requirements not met")
+    - Choose the grant, and if the TP grants items
+  - Show purchased TPs on the level up review
+  - Level up applies the TP bonus rank to the granted skill or specialisation
+  - TPs saved on the stats tab
+  - Roll bonus items for TPs that grant items; shown in chat and the journal
+  - Fix the first bonus item not showing in the TP list
+- Level up:
+  - Fix talent names not showing for talents bought at level up
+  - Fix new specialisations bought at level up having no name
+  - Fix level up sometimes finishing before the stat gain roll was applied
+
 # 2026-12-08
 
 - Remove unused cultures file
