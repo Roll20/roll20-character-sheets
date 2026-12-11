@@ -2021,14 +2021,17 @@ on('clicked:reg_sleep-action', async (info) => {
 					{
 						let result = changeExhaustionOverexertion(
 							{
+								"factor": resultsOnly["factor"],
 								"xhEnabled": resultsOnly["xhrequired"],
 								"xh": resultsOnly["xh"],
 								"xhMax": exhaustionMax,
 								"xhRate": -4,
+								"xhFactor": resultsOnly["xhfactor"],
 								"oxEnabled": resultsOnly["oxrequired"],
 								"ox": resultsOnly["ox"],
 								"oxMax": overexertionMax,
 								"oxRate": -2,
+								"oxFactor": resultsOnly["oxfactor"],
 								"steps": duration,
 							}
 						);
@@ -2065,14 +2068,17 @@ on('clicked:reg_sleep-action', async (info) => {
 						// Apply addiction effect
 						let result = changeExhaustionOverexertion(
 							{
+								"factor": resultsOnly["factor"],
 								"xhEnabled": resultsOnly["xhrequired"],
 								"xh": resultsOnly["xh"],
 								"xhMax": exhaustionMax,
 								"xhRate": exhaustionGain,
+								"xhFactor": resultsOnly["xhfactor"],
 								"oxEnabled": resultsOnly["oxrequired"],
 								"ox": resultsOnly["ox"],
 								"oxMax": overexertionMax,
 								"oxRate": 0,
+								"oxFactor": resultsOnly["oxfactor"],
 							}
 						);
 
