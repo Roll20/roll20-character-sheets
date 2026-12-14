@@ -1,0 +1,882 @@
+<div class="draconis-sheet">
+  <div class="sheet-mode-bar" role="radiogroup" aria-label="Mode de la fiche">
+    <label><input type="radio" name="attr_mode_fiche" value="character" checked /><span>Personnage</span></label>
+    <label><input type="radio" name="attr_mode_fiche" value="companion" /><span>Compagnon</span></label>
+  </div>
+  <div class="box identity-grid">
+    <div><label>Nom</label><input type="text" name="attr_character_name" /></div>
+    <div class="pj-only"><label>Âge</label><input type="text" name="attr_character_age" /></div>
+    <div class="identity-details">
+      <div class="pj-only"><label>Classe</label><input type="text" name="attr_character_classe" /></div>
+      <div class="pj-only"><label>Niveau</label><input type="number" name="attr_character_niveau" value="1" min="0" /></div>
+      <div class="pj-only"><label>Inspiration</label><input type="number" name="attr_character_inspiration" value="0" min="0" /></div>
+      <div class="companion-only"><label>Espèce / Nature</label><input type="text" name="attr_character_espece" /></div>
+      <div class="companion-only"><label>Taille</label><select name="attr_character_taille"><option value="TP">TP</option><option value="P">P</option><option value="M" selected>M</option><option value="G">G</option></select></div>
+    </div>
+    <div class="identity-languages"><label>Langues</label><textarea name="attr_character_langues" rows="5"></textarea></div>
+  </div>
+
+  <div class="box health-panel">
+    <h3>Santé &amp; États</h3>
+    <div class="health-grid">
+      <div class="pv-field">
+        <label>Point de vie</label>
+        <div class="pv-inputs">
+          <input type="number" name="attr_pv" value="10" min="0" aria-label="Points de vie actuels" />
+          <span aria-hidden="true">/</span>
+          <input type="number" name="attr_pv_max" value="10" min="0" aria-label="Points de vie maximum" />
+        </div>
+      </div>
+      <div class="hit-dice-field">
+        <label>Dés de vie</label>
+        <div class="hit-dice-inputs">
+          <input type="number" name="attr_des_vie" value="1" min="0" aria-label="Dés de vie disponibles" />
+          <span aria-hidden="true">/</span>
+          <input type="number" name="attr_des_vie_max" value="1" min="0" aria-label="Nombre total de dés de vie" />
+          <select name="attr_des_vie_type" aria-label="Type de dé de vie">
+            <option value="d4">d4</option>
+            <option value="d6">d6</option>
+            <option value="d8" selected>d8</option>
+            <option value="d10">d10</option>
+            <option value="d12">d12</option>
+          </select>
+        </div>
+      </div>
+      <div><label>Seuil de blessure</label><span class="calc-val" name="attr_seuil_blessure">3</span></div>
+      <div class="fatigue-control pj-only">
+        <label>Fatigue</label>
+        <div class="fatigue-checks" role="group" aria-label="Niveau de fatigue">
+          <label><input type="checkbox" name="attr_fatigue_1" value="1" /><span>1</span></label>
+          <label><input type="checkbox" name="attr_fatigue_2" value="1" /><span>2</span></label>
+          <label><input type="checkbox" name="attr_fatigue_3" value="1" /><span>3</span></label>
+          <label><input type="checkbox" name="attr_fatigue_4" value="1" /><span>4</span></label>
+          <label><input type="checkbox" name="attr_fatigue_5" value="1" /><span>5</span></label>
+          <label><input type="checkbox" name="attr_fatigue_6" value="1" /><span>6</span></label>
+        </div>
+        <input type="hidden" name="attr_fatigue" value="0" />
+        <input type="hidden" name="attr_fatigue_max" value="6" />
+      </div>
+      <div class="companion-only companion-volonte"><label>Points de volonté</label><div class="pv-inputs"><input type="number" name="attr_volonte" value="0" min="0" aria-label="Points de volonté actuels" /><span aria-hidden="true">/</span><input type="number" name="attr_volonte_max" value="0" min="0" aria-label="Points de volonté maximum" /></div></div>
+      <div class="companion-only companion-cr"><label>Facteur de puissance (FP)</label><input type="text" name="attr_compagnon_fp" /></div>
+      <div><label>Perception passive</label><span class="calc-val" name="attr_perception_passive">10</span></div>
+      <div><label>Classe d'armure</label><input type="number" name="attr_ca" value="10" min="0" /></div>
+      <div class="initiative-line">
+        <button type="action" class="roll-action" name="act_roll_initiative">Initiative</button>
+        <div class="initiative-modifiers">
+          <span class="calc-val" name="attr_initiative_affichage" title="Modificateur de Dextérité">0</span>
+          <input type="number" name="attr_initiative_bonus" value="0" min="0" aria-label="Bonus d'initiative" />
+        </div>
+      </div>
+    </div>
+    <div class="rest-actions">
+      <button type="action" class="roll-action" name="act_short_rest">Repos court</button>
+      <button type="action" class="roll-action" name="act_long_rest">Repos long</button>
+    </div>
+    <input type="hidden" name="attr_repos_court_type_de" value="d8" />
+    <input type="hidden" name="attr_repos_court_pv_manquants" value="0" />
+    <input type="hidden" name="attr_repos_court_des_disponibles" value="0" />
+    <input class="rest-dialog-state" type="checkbox" name="attr_repos_court_dialogue" value="1" />
+    <div class="rest-dialog-overlay">
+      <section class="rest-dialog" role="dialog" aria-modal="true" aria-label="Repos court">
+        <h3>Repos court</h3>
+        <p>Choisis le nombre de dés de vie à dépenser. Leur résultat rend des PV, sans dépasser le maximum.</p>
+        <p class="rest-dialog-summary">Dé de vie : <span name="attr_repos_court_type_de">d8</span><br />PV manquants : <span name="attr_repos_court_pv_manquants">0</span></p>
+        <label class="rest-dialog-field">Dés à dépenser (disponibles : <span name="attr_repos_court_des_disponibles">0</span>)
+          <input type="number" name="attr_repos_court_des_a_depenser" value="1" min="1" max="@{des_vie}" step="1" />
+        </label>
+        <p class="rest-dialog-error" name="attr_repos_court_erreur" role="alert"></p>
+        <div class="rest-dialog-actions">
+          <button type="action" class="rest-dialog-cancel" name="act_cancel_short_rest">Annuler</button>
+          <button type="action" class="roll-action" name="act_confirm_short_rest">Lancer et confirmer</button>
+        </div>
+      </section>
+    </div>
+    <input class="rest-dialog-state" type="checkbox" name="attr_repos_long_dialogue" value="1" />
+    <div class="rest-dialog-overlay">
+      <section class="rest-dialog" role="dialog" aria-modal="true" aria-label="Repos long">
+        <h3>Repos long</h3>
+        <div class="rest-dialog-effects">
+          <p>Points de vie restaurés au maximum.</p>
+          <p>Dés de vie récupérés : <span name="attr_repos_long_des_recuperes">0</span>.</p>
+          <p class="pj-only">Emplacements de sort restaurés au maximum.</p>
+          <p class="pj-only">Fatigue : <span name="attr_repos_long_fatigue_apercu">aucune</span>.</p>
+        </div>
+        <div class="rest-dialog-actions">
+          <button type="action" class="rest-dialog-cancel" name="act_cancel_long_rest">Annuler</button>
+          <button type="action" class="roll-action" name="act_confirm_long_rest">Confirmer le repos long</button>
+        </div>
+      </section>
+    </div>
+    <div class="conditions-field"><label>États préjudiciables</label><textarea name="attr_etats" rows="2"></textarea></div>
+  </div>
+
+  <div class="box movement-panel">
+    <h3>Scènes d'action &amp; Déplacement</h3>
+    <div class="stats-grid movement-grid">
+      <div><label>VD (m)</label><input type="number" name="attr_deplacement_vitesse" value="9" min="0" step="any" /></div>
+      <div><label>Escalade (m)</label><input type="number" name="attr_deplacement_escalade" value="4.5" min="0" step="any" /></div>
+      <div><label>Nage (m)</label><input type="number" name="attr_deplacement_nage" value="4.5" min="0" step="any" /></div>
+      <div class="pj-only"><label>Saut hauteur (m)</label><span class="calc-val" name="attr_deplacement_saut_hauteur">0.90</span></div>
+      <div class="pj-only"><label>Saut longueur (m)</label><span class="calc-val" name="attr_deplacement_saut_longueur">3.00</span></div>
+      <div class="companion-only"><label>Vol (m)</label><input type="number" name="attr_deplacement_vitesse_vol" value="9" min="0" step="any" /></div>
+      <div class="companion-only"><label>Fouissage (m)</label><input type="number" name="attr_deplacement_vitesse_fouissage" value="9" min="0" step="any" /></div>
+    </div>
+  </div>
+
+  <div class="sheet-columns">
+  <div class="col-caracs">
+    <div class="box header-pb">
+      <label>Bonus de maîtrise</label>
+      <input type="number" name="attr_maitrise_bonus" value="2" min="0" />
+      <div class="roll-visibility" role="radiogroup" aria-label="Visibilité des jets">
+        <span>Visibilité des jets</span>
+        <div class="roll-visibility-options">
+          <label><input type="radio" name="attr_visibilite_jets" value="public" checked /> Tous</label>
+          <label><input type="radio" name="attr_visibilite_jets" value="gm" /> MJ</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_force">Force</button>
+        <input type="number" name="attr_stat_force" value="10" min="0" />
+        <span class="mod" name="attr_stat_force_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_force_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_force">JS Force</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_force_attaque_cac_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_attaque_cac">Jet d'attaque (Corps à Corps)</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_force_athletisme_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_force_athletisme_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_athletisme">Athlétisme</button></div>
+      </div>
+    </div>
+
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_dexterite">Dextérité</button>
+        <input type="number" name="attr_stat_dexterite" value="10" min="0" />
+        <span class="mod" name="attr_stat_dexterite_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_dexterite">JS Dextérité</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_attaque_distance_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_attaque_distance">Jet d'attaque (Distance/Finesse)</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_acrobaties_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_acrobaties_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_acrobaties">Acrobaties</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_discretion_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_discretion_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_discretion">Discrétion</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_escamotage_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_dexterite_escamotage_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_escamotage">Escamotage</button></div>
+      </div>
+    </div>
+
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_constitution">Constitution</button>
+        <input type="number" name="attr_stat_constitution" value="10" min="0" />
+        <span class="mod" name="attr_stat_constitution_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_constitution_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_constitution">JS Constitution</button></div>
+      </div>
+    </div>
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_intelligence">Intelligence</button>
+        <input type="number" name="attr_stat_intelligence" value="10" min="0" />
+        <span class="mod" name="attr_stat_intelligence_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_intelligence">JS Intelligence</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_arcanes_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_arcanes_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_arcanes">Arcanes</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_histoire_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_histoire_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_histoire">Histoire</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_investigation_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_investigation_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_investigation">Investigation</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_nature_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_nature_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_nature">Nature</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_religion_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_intelligence_religion_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_religion">Religion</button></div>
+      </div>
+    </div>
+
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_sagesse">Sagesse</button>
+        <input type="number" name="attr_stat_sagesse" value="10" min="0" />
+        <span class="mod" name="attr_stat_sagesse_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_sagesse">JS Sagesse</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_dressage_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_dressage_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_dressage">Dressage</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_intuition_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_intuition_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_intuition">Intuition</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_medecine_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_medecine_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_medecine">Médecine</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_perception_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_perception_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_perception">Perception</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_survie_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_sagesse_survie_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_survie">Survie</button></div>
+      </div>
+    </div>
+
+    <div class="carac-block">
+      <div class="carac-score">
+        <button type="action" class="roll-action" name="act_roll_charisme">Charisme</button>
+        <input type="number" name="attr_stat_charisme" value="10" min="0" />
+        <span class="mod" name="attr_stat_charisme_mod_affichage">0</span>
+      </div>
+      <div class="carac-skills">
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_js_maitrise" value="1" /><span>M</span></label></div><button type="action" class="roll-action" name="act_roll_js_charisme">JS Charisme</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_intimidation_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_intimidation_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_intimidation">Intimidation</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_persuasion_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_persuasion_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_persuasion">Persuasion</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_representation_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_representation_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_representation">Représentation</button></div>
+        <div class="skill-row"><div class="proficiency-checks"><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_tromperie_maitrise" value="1" /><span>M</span></label><label class="proficiency-toggle"><input type="checkbox" name="attr_stat_charisme_tromperie_expertise" value="1" /><span>E</span></label></div><button type="action" class="roll-action" name="act_roll_tromperie">Tromperie</button></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Maîtrises</h3>
+      <textarea name="attr_maitrises" rows="4" placeholder="Outils, armes, armures..."></textarea>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="box pj-only">
+      <h3>Magie</h3>
+      <div class="stats-grid">
+        <div>
+          <label>Carac. magique</label>
+          <select name="attr_magie_caracteristique">
+            <option value="stat_force_mod">Force</option>
+            <option value="stat_dexterite_mod">Dextérité</option>
+            <option value="stat_constitution_mod">Constitution</option>
+            <option value="stat_intelligence_mod" selected>Intelligence</option>
+            <option value="stat_sagesse_mod">Sagesse</option>
+            <option value="stat_charisme_mod">Charisme</option>
+          </select>
+        </div>
+        <div><label>DD sauvegarde</label><span class="calc-val" name="attr_magie_dd_sort">10</span></div>
+        <div><button type="action" class="roll-action" name="act_roll_spell">Jet de sort</button><span class="calc-val" name="attr_magie_bonus_attaque_sort_affichage">+2</span></div>
+      </div>
+      <div class="slot-row"><label>Emplacements Niv. 1</label><div><input type="number" name="attr_magie_emplacements_1" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_1_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 2</label><div><input type="number" name="attr_magie_emplacements_2" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_2_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 3</label><div><input type="number" name="attr_magie_emplacements_3" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_3_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 4</label><div><input type="number" name="attr_magie_emplacements_4" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_4_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 5</label><div><input type="number" name="attr_magie_emplacements_5" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_5_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 6</label><div><input type="number" name="attr_magie_emplacements_6" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_6_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 7</label><div><input type="number" name="attr_magie_emplacements_7" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_7_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 8</label><div><input type="number" name="attr_magie_emplacements_8" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_8_max" value="0" min="0" /></div></div>
+      <div class="slot-row"><label>Emplacements Niv. 9</label><div><input type="number" name="attr_magie_emplacements_9" value="0" min="0" /> / <input type="number" name="attr_magie_emplacements_9_max" value="0" min="0" /></div></div>
+      <label class="spell-list-label">Sorts mineurs</label>
+      <fieldset class="repeating_sortsmineurs">
+        <input type="text" name="attr_sort_mineur_nom" placeholder="Nom du sort mineur" />
+        <textarea name="attr_sort_mineur_desc" rows="2" placeholder="Description..."></textarea>
+      </fieldset>
+      <label class="spell-list-label">Sorts connus</label>
+      <fieldset class="repeating_sortsconnus">
+        <input type="text" name="attr_sort_connu_nom" placeholder="Nom du sort" />
+        <select name="attr_sort_connu_niveau">
+          <option value="1">Niv. 1</option>
+          <option value="2">Niv. 2</option>
+          <option value="3">Niv. 3</option>
+          <option value="4">Niv. 4</option>
+          <option value="5">Niv. 5</option>
+          <option value="6">Niv. 6</option>
+          <option value="7">Niv. 7</option>
+          <option value="8">Niv. 8</option>
+          <option value="9">Niv. 9</option>
+        </select>
+        <textarea name="attr_sort_connu_desc" rows="2" placeholder="Description..."></textarea>
+      </fieldset>
+    </div>
+
+    <div class="box pj-only">
+      <h3>Équipement &amp; Charge</h3>
+      <textarea name="attr_equipement" rows="4"></textarea>
+      <div class="charge-row">
+        <label>Capacité de charge (kg) :</label>
+        <span class="calc-val" name="attr_equipement_charge_max">25.0</span>
+      </div>
+    </div>
+
+    <div class="box companion-only companion-actions">
+      <h3>Actions</h3>
+      <fieldset class="repeating_companionactions">
+        <div class="companion-action-fields">
+          <label>Nom<input type="text" name="attr_action_nom" /></label>
+          <label>Type<select name="attr_action_type"><option value="Action">Action</option><option value="Action bonus">Action bonus</option><option value="Réaction">Réaction</option></select></label>
+          <label>Bonus attaque<input type="text" name="attr_action_attaque" placeholder="+5" /></label>
+          <label>Dégâts / Effet<input type="text" name="attr_action_degats" placeholder="1d6 + 3" /></label>
+          <label class="companion-action-description">Description<textarea name="attr_action_description" rows="2"></textarea></label>
+          <button type="action" class="roll-action companion-action-roll" name="act_rollaction">Lancer</button>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="box">
+      <h3>Traits &amp; Capacités</h3>
+      <fieldset class="repeating_traits">
+        <input type="text" name="attr_trait_nom" placeholder="Nom du trait" />
+        <textarea name="attr_trait_desc" rows="2" placeholder="Description..."></textarea>
+      </fieldset>
+    </div>
+  </div>
+  </div>
+</div>
+<rolltemplate class="sheet-rolltemplate-draconis">
+  <div class="sheet-template-container">
+    <div class="sheet-template-header">{{title}}</div>
+    <div class="sheet-template-body">
+      {{#roll}}
+      <div class="sheet-template-result">
+        Résultat : {{roll}}
+        {{#isd20}}
+        {{#rollWasFumble() roll}}<span class="sheet-template-critical-failure">Échec critique</span>{{/rollWasFumble() roll}}
+        {{#rollWasCrit() roll}}<span class="sheet-template-critical-success">Succès critique</span>{{/rollWasCrit() roll}}
+        {{/isd20}}
+      </div>
+      {{/roll}}
+      {{#damage}}<div class="sheet-template-result">Dégâts : {{damage}}</div>{{/damage}}
+      <div class="sheet-template-detail">{{computed::detail}}</div>
+    </div>
+  </div>
+</rolltemplate>
+
+<script type="text/worker">
+  const caracs = ['force', 'dexterite', 'constitution', 'intelligence', 'sagesse', 'charisme'];
+  const skillsWithoutExpertise = ['js_force', 'js_dexterite', 'js_constitution', 'js_intelligence', 'js_sagesse', 'js_charisme', 'attaque_cac', 'attaque_distance'];
+  const spellSlotLevels = Array.from({ length: 9 }, (_, index) => index + 1);
+  const numericInputAttributes = [
+    'character_niveau', 'character_inspiration', 'pv', 'pv_max', 'des_vie', 'des_vie_max', 'ca', 'initiative_bonus',
+    'deplacement_vitesse', 'deplacement_escalade', 'deplacement_nage', 'deplacement_vitesse_vol', 'deplacement_vitesse_fouissage', 'volonte', 'volonte_max', 'maitrise_bonus',
+    ...caracs.map((ability) => `stat_${ability}`),
+    ...spellSlotLevels.flatMap((level) => [`magie_emplacements_${level}`, `magie_emplacements_${level}_max`])
+  ];
+  const fatigueAttributes = ['fatigue_1', 'fatigue_2', 'fatigue_3', 'fatigue_4', 'fatigue_5', 'fatigue_6'];
+  const abilityLabels = {
+    force: 'Force',
+    dexterite: 'Dextérité',
+    constitution: 'Constitution',
+    intelligence: 'Intelligence',
+    sagesse: 'Sagesse',
+    charisme: 'Charisme'
+  };
+  const skillRollData = [
+    ['js_force', 'JS Force', 'force_mod', 'Force'],
+    ['attaque_cac', 'Attaque (Corps à Corps)', 'force_mod', 'Force'],
+    ['athletisme', 'Athlétisme', 'force_mod', 'Force'],
+    ['js_dexterite', 'JS Dextérité', 'dexterite_mod', 'Dextérité'],
+    ['attaque_distance', 'Attaque (Distance/Finesse)', 'dexterite_mod', 'Dextérité'],
+    ['acrobaties', 'Acrobaties', 'dexterite_mod', 'Dextérité'],
+    ['discretion', 'Discrétion', 'dexterite_mod', 'Dextérité'],
+    ['escamotage', 'Escamotage', 'dexterite_mod', 'Dextérité'],
+    ['js_constitution', 'JS Constitution', 'constitution_mod', 'Constitution'],
+    ['js_intelligence', 'JS Intelligence', 'intelligence_mod', 'Intelligence'],
+    ['arcanes', 'Arcanes', 'intelligence_mod', 'Intelligence'],
+    ['histoire', 'Histoire', 'intelligence_mod', 'Intelligence'],
+    ['investigation', 'Investigation', 'intelligence_mod', 'Intelligence'],
+    ['nature', 'Nature', 'intelligence_mod', 'Intelligence'],
+    ['religion', 'Religion', 'intelligence_mod', 'Intelligence'],
+    ['js_sagesse', 'JS Sagesse', 'sagesse_mod', 'Sagesse'],
+    ['dressage', 'Dressage', 'sagesse_mod', 'Sagesse'],
+    ['intuition', 'Intuition', 'sagesse_mod', 'Sagesse'],
+    ['medecine', 'Médecine', 'sagesse_mod', 'Sagesse'],
+    ['perception', 'Perception', 'sagesse_mod', 'Sagesse'],
+    ['survie', 'Survie', 'sagesse_mod', 'Sagesse'],
+    ['js_charisme', 'JS Charisme', 'charisme_mod', 'Charisme'],
+    ['intimidation', 'Intimidation', 'charisme_mod', 'Charisme'],
+    ['persuasion', 'Persuasion', 'charisme_mod', 'Charisme'],
+    ['representation', 'Représentation', 'charisme_mod', 'Charisme'],
+    ['tromperie', 'Tromperie', 'charisme_mod', 'Charisme']
+  ];
+  const skillAttributePrefix = (skill, abilityAttribute) => {
+    const ability = abilityAttribute.replace(/_mod$/, '');
+    const skillName = skill === `js_${ability}` ? 'js' : skill;
+    return `stat_${ability}_${skillName}`;
+  };
+  const proficiencySkills = skillRollData.map(([skill, , abilityAttribute]) => ({
+    skill,
+    prefix: skillAttributePrefix(skill, abilityAttribute)
+  }));
+  const rollDefinitions = [
+    ...caracs.map((ability) => ({
+      action: `roll_${ability}`,
+      title: abilityLabels[ability],
+      modifiers: [{ attribute: `stat_${ability}_mod`, label: abilityLabels[ability] }]
+    })),
+    ...skillRollData.map(([skill, title, abilityAttribute, abilityLabel]) => ({
+      action: `roll_${skill}`,
+      title,
+      modifiers: [{ attribute: `stat_${abilityAttribute}`, label: abilityLabel }],
+      proficiencyAttribute: `${skillAttributePrefix(skill, abilityAttribute)}_prof`
+    })),
+    {
+      action: 'roll_initiative',
+      title: 'Initiative',
+      modifiers: [
+        { attribute: 'stat_dexterite_mod', label: 'Dextérité' },
+        { attribute: 'initiative_bonus', label: 'Bonus' }
+      ]
+    },
+    {
+      action: 'roll_spell',
+      title: 'Jet de sort',
+      modifiers: [
+        { attribute: 'magie_mod_sort', label: 'Carac. magique' },
+        { attribute: 'maitrise_bonus', label: 'Bonus de maîtrise' }
+      ]
+    }
+  ];
+
+  const formatRollModifier = (value) => value > 0 ? `+${value}` : `${value}`;
+
+  const rollVisibilityPrefix = (value) => value === 'gm' ? '/w gm ' : '';
+
+  const formatRollTitle = (characterName, actionName) => {
+    const name = String(characterName || '').replace(/[{}\[\]\r\n]/g, ' ').trim();
+    return name ? `${name} - ${actionName}` : actionName;
+  };
+
+  const performSheetRoll = (definition) => {
+    const attributes = ['visibilite_jets', 'character_name', ...definition.modifiers.map(({ attribute }) => attribute)];
+    if (definition.proficiencyAttribute) attributes.push(definition.proficiencyAttribute, 'maitrise_bonus');
+
+    getAttrs([...new Set(attributes)], (values) => {
+      let totalModifier = 0;
+      const detailParts = definition.modifiers.map(({ attribute, label }) => {
+        const value = Number(values[attribute]) || 0;
+        totalModifier += value;
+        return `${label} : ${formatRollModifier(value)}`;
+      });
+
+      if (definition.proficiencyAttribute) {
+        const proficiencyLevel = Number(values[definition.proficiencyAttribute]) || 0;
+        if (proficiencyLevel > 0) {
+          const proficiencyBonus = (Number(values.maitrise_bonus) || 0) * proficiencyLevel;
+          totalModifier += proficiencyBonus;
+          const proficiencyLabel = proficiencyLevel > 1 ? 'Expertise' : 'Maîtrise';
+          detailParts.push(`${proficiencyLabel} : ${formatRollModifier(proficiencyBonus)}`);
+        }
+      }
+
+      const rollExpression = `1d20${totalModifier >= 0 ? '+' : ''}${totalModifier}`;
+      startRoll(`${rollVisibilityPrefix(values.visibilite_jets)}&{template:draconis} {{title=${formatRollTitle(values.character_name, definition.title)}}} {{isd20=1}} {{roll=[[${rollExpression}]]}} {{detail=[[0]]}}`, (rollResult) => {
+        const dieResult = rollResult.results.roll.dice[0];
+        const detail = [`Dé : ${dieResult}`, ...detailParts].join('\n');
+        finishRoll(rollResult.rollId, { detail });
+      });
+    });
+  };
+
+  const performCompanionAction = (event) => {
+    const rowId = String(event.sourceAttribute || '').split('_')[2];
+    if (!rowId) return;
+
+    const prefix = `repeating_companionactions_${rowId}_`;
+    const fields = ['action_nom', 'action_type', 'action_attaque', 'action_degats', 'action_description'];
+    getAttrs(['visibilite_jets', 'character_name', ...fields.map((field) => `${prefix}${field}`)], (values) => {
+      const name = String(values[`${prefix}action_nom`] || 'Action').replace(/[{}\[\]\r\n]/g, ' ');
+      const actionType = String(values[`${prefix}action_type`] || 'Action');
+      const attack = String(values[`${prefix}action_attaque`] || '').trim();
+      const damage = String(values[`${prefix}action_degats`] || '').trim();
+      const description = String(values[`${prefix}action_description`] || '').trim();
+      const hasAttack = /^[+-]?\d+$/.test(attack);
+      const hasDamageRoll = /^(?:\d*d\d+|\d+)(?:\s*[+-]\s*(?:\d*d\d+|\d+))*$/i.test(damage);
+      const attackRoll = hasAttack ? ` {{isd20=1}} {{roll=[[1d20${formatRollModifier(Number(attack))}]]}}` : '';
+      const damageRoll = hasDamageRoll ? ` {{damage=[[${damage}]]}}` : '';
+      const detailParts = [actionType];
+
+      if (attack && !hasAttack) detailParts.push(`Bonus attaque : ${attack}`);
+      if (damage && !hasDamageRoll) detailParts.push(`Dégâts / Effet : ${damage}`);
+      if (description) detailParts.push(description);
+
+      startRoll(`${rollVisibilityPrefix(values.visibilite_jets)}&{template:draconis} {{title=${formatRollTitle(values.character_name, name)}}}${attackRoll}${damageRoll} {{detail=[[0]]}}`, (rollResult) => {
+        if (hasAttack) detailParts.splice(1, 0, `Dé : ${rollResult.results.roll.dice[0]}\nBonus attaque : ${formatRollModifier(Number(attack))}`);
+        finishRoll(rollResult.rollId, { detail: detailParts.join('\n') });
+      });
+    });
+  };
+
+  const openShortRest = () => {
+    getAttrs(['des_vie', 'des_vie_type', 'pv', 'pv_max'], (values) => {
+      const availableDice = Math.max(0, Math.floor(Number(values.des_vie) || 0));
+      const maxHp = Math.max(0, Number(values.pv_max) || 0);
+      const currentHp = Number(values.pv) || 0;
+      const updates = {
+        repos_court_dialogue: '1',
+        repos_court_des_disponibles: availableDice,
+        repos_court_des_a_depenser: availableDice > 0 ? 1 : 0,
+        repos_court_type_de: ['d4', 'd6', 'd8', 'd10', 'd12'].includes(values.des_vie_type) ? values.des_vie_type : 'd8',
+        repos_court_pv_manquants: maxHp - currentHp,
+        repos_court_erreur: ''
+      };
+
+      setAttrs(updates);
+    });
+  };
+
+  const cancelShortRest = () => setAttrs({ repos_court_dialogue: '0', repos_court_erreur: '' });
+
+  const clampShortRestDiceSelection = () => {
+    getAttrs(['repos_court_des_a_depenser', 'des_vie'], (values) => {
+      const availableDice = Math.max(0, Math.floor(Number(values.des_vie) || 0));
+      const requestedDice = Number(values.repos_court_des_a_depenser);
+      const diceToSpend = availableDice === 0
+        ? 0
+        : Math.min(availableDice, Math.max(1, Math.floor(Number.isFinite(requestedDice) ? requestedDice : 1)));
+
+      const updates = { repos_court_des_disponibles: availableDice };
+      if (requestedDice !== diceToSpend) updates.repos_court_des_a_depenser = diceToSpend;
+      setAttrs(updates);
+    });
+  };
+
+  const confirmShortRest = () => {
+    getAttrs(['repos_court_des_a_depenser', 'des_vie', 'des_vie_type', 'visibilite_jets', 'character_name'], (values) => {
+      const availableDice = Math.max(0, Math.floor(Number(values.des_vie) || 0));
+      const diceToSpend = Number(values.repos_court_des_a_depenser);
+
+      if (!Number.isInteger(diceToSpend) || diceToSpend < 1 || diceToSpend > availableDice) {
+        setAttrs({
+          repos_court_des_disponibles: availableDice,
+          repos_court_erreur: availableDice === 0
+            ? 'Aucun dé de vie disponible.'
+            : `Choisis un nombre entier entre 1 et ${availableDice}.`
+        });
+        return;
+      }
+
+      const dieSides = ({ d4: 4, d6: 6, d8: 8, d10: 10, d12: 12 })[values.des_vie_type] || 8;
+      startRoll(`${rollVisibilityPrefix(values.visibilite_jets)}&{template:draconis} {{title=${formatRollTitle(values.character_name, 'Repos court')}}} {{roll=[[${diceToSpend}d${dieSides}]]}} {{detail=[[0]]}}`, (rollResult) => {
+        const roll = rollResult.results.roll;
+        getAttrs(['des_vie', 'pv', 'pv_max'], (currentValues) => {
+          const currentDice = Math.max(0, Math.floor(Number(currentValues.des_vie) || 0));
+          if (currentDice < diceToSpend) {
+            setAttrs({
+              repos_court_des_disponibles: currentDice,
+              repos_court_erreur: 'Le nombre de dés disponibles a changé. Vérifie la quantité avant de relancer.'
+            });
+            finishRoll(rollResult.rollId, { detail: 'Aucun effet appliqué : les dés disponibles ont changé.' });
+            return;
+          }
+
+          const maxHp = Math.max(0, Number(currentValues.pv_max) || 0);
+          const currentHp = Math.max(0, Number(currentValues.pv) || 0);
+          const newHp = Math.min(maxHp, currentHp + roll.result);
+          const dieResults = Array.isArray(roll.dice) && roll.dice.length
+            ? roll.dice.join(' + ')
+            : roll.result;
+          setAttrs({
+            des_vie: currentDice - diceToSpend,
+            pv: newHp,
+            repos_court_dialogue: '0',
+            repos_court_des_disponibles: currentDice - diceToSpend,
+            repos_court_erreur: ''
+          });
+          finishRoll(rollResult.rollId, {
+            detail: `Dés dépensés : ${diceToSpend}d${dieSides}\nPV récupérés : ${dieResults}\nPV : ${newHp}/${maxHp}`
+          });
+        });
+      });
+    });
+  };
+
+  const openLongRest = () => {
+    getAttrs(['des_vie', 'des_vie_max', ...fatigueAttributes], (values) => {
+      const maxDice = Math.max(0, Math.floor(Number(values.des_vie_max) || 0));
+      const currentDice = Math.min(maxDice, Math.max(0, Math.floor(Number(values.des_vie) || 0)));
+      const diceRecovery = Math.min(Math.max(1, Math.floor(maxDice / 2)), maxDice - currentDice);
+      const currentFatigue = fatigueAttributes.filter((attribute) => Number(values[attribute]) === 1).length;
+      setAttrs({
+        repos_long_dialogue: '1',
+        repos_long_des_recuperes: diceRecovery,
+        repos_long_fatigue_apercu: currentFatigue > 0 ? '1 cran' : 'déjà au maximum'
+      });
+    });
+  };
+
+  const cancelLongRest = () => setAttrs({ repos_long_dialogue: '0' });
+
+  const confirmLongRest = () => {
+    const spellSlotAttributes = spellSlotLevels.flatMap((level) => [`magie_emplacements_${level}`, `magie_emplacements_${level}_max`]);
+    const restAttributes = ['mode_fiche', 'pv_max', 'des_vie', 'des_vie_max', ...fatigueAttributes, ...spellSlotAttributes];
+
+    getAttrs(restAttributes, (values) => {
+      const maxDice = Math.max(0, Math.floor(Number(values.des_vie_max) || 0));
+      const currentDice = Math.min(maxDice, Math.max(0, Math.floor(Number(values.des_vie) || 0)));
+      const diceRecovery = Math.min(Math.max(1, Math.floor(maxDice / 2)), maxDice - currentDice);
+      const fatigueLevel = Math.max(0, fatigueAttributes.filter((attribute) => Number(values[attribute]) === 1).length - 1);
+      const updates = {
+        pv: Math.max(0, Number(values.pv_max) || 0),
+        des_vie: currentDice + diceRecovery,
+        repos_long_dialogue: '0'
+      };
+
+      if (values.mode_fiche !== 'companion') {
+        updates.fatigue = fatigueLevel;
+        fatigueAttributes.forEach((attribute, index) => {
+          updates[attribute] = index < fatigueLevel ? '1' : '0';
+        });
+        spellSlotLevels.forEach((level) => {
+          updates[`magie_emplacements_${level}`] = Math.max(0, Number(values[`magie_emplacements_${level}_max`]) || 0);
+        });
+      }
+
+      setAttrs(updates);
+    });
+  };
+
+  rollDefinitions.forEach((definition) => {
+    on(`clicked:${definition.action}`, () => performSheetRoll(definition));
+  });
+  on('clicked:repeating_companionactions:rollaction', performCompanionAction);
+  on('clicked:short_rest', openShortRest);
+  on('clicked:confirm_short_rest', confirmShortRest);
+  on('clicked:cancel_short_rest', cancelShortRest);
+  on('change:repos_court_des_a_depenser', clampShortRestDiceSelection);
+  on('clicked:long_rest', openLongRest);
+  on('clicked:confirm_long_rest', confirmLongRest);
+  on('clicked:cancel_long_rest', cancelLongRest);
+  on('sheet:opened', () => setAttrs({ repos_court_dialogue: '0', repos_long_dialogue: '0' }));
+
+  const migrateSpellFields = () => {
+    getAttrs(['spell_fields_migrated'], (state) => {
+      if (state.spell_fields_migrated === '1') return;
+
+      const sections = [
+        { name: 'repeating_sorts_mineurs', fields: [['sort_nom', 'sort_mineur_nom'], ['sort_desc', 'sort_mineur_desc']] },
+        { name: 'repeating_sorts_connus', fields: [['sort_nom', 'sort_connu_nom'], ['sort_niveau', 'sort_connu_niveau'], ['sort_desc', 'sort_connu_desc']] }
+      ];
+      const updates = {};
+      let pendingSections = sections.length;
+
+      const finishSection = () => {
+        pendingSections -= 1;
+        if (pendingSections === 0) setAttrs({ ...updates, spell_fields_migrated: '1' });
+      };
+
+      sections.forEach((section) => {
+        getSectionIDs(section.name, (rowIds) => {
+          if (!rowIds.length) {
+            finishSection();
+            return;
+          }
+
+          const attributes = rowIds.flatMap((rowId) => section.fields.flatMap(([oldField, newField]) => [
+            `${section.name}_${rowId}_${oldField}`,
+            `${section.name}_${rowId}_${newField}`
+          ]));
+
+          getAttrs(attributes, (values) => {
+            rowIds.forEach((rowId) => {
+              section.fields.forEach(([oldField, newField]) => {
+                const oldAttribute = `${section.name}_${rowId}_${oldField}`;
+                const newAttribute = `${section.name}_${rowId}_${newField}`;
+                if (!values[newAttribute] && values[oldAttribute]) updates[newAttribute] = values[oldAttribute];
+              });
+            });
+            finishSection();
+          });
+        });
+      });
+    });
+  };
+
+  const migrateSpellSectionNames = () => {
+    getAttrs(['spell_section_names_migrated'], (state) => {
+      if (state.spell_section_names_migrated === '1') return;
+
+      const sections = [
+        {
+          oldName: 'repeating_sorts_mineurs',
+          newName: 'repeating_sortsmineurs',
+          fields: [
+            ['sort_mineur_nom', ['sort_mineur_nom', 'sort_nom']],
+            ['sort_mineur_desc', ['sort_mineur_desc', 'sort_desc']]
+          ]
+        },
+        {
+          oldName: 'repeating_sorts_connus',
+          newName: 'repeating_sortsconnus',
+          fields: [
+            ['sort_connu_nom', ['sort_connu_nom', 'sort_nom']],
+            ['sort_connu_niveau', ['sort_connu_niveau', 'sort_niveau']],
+            ['sort_connu_desc', ['sort_connu_desc', 'sort_desc']]
+          ]
+        }
+      ];
+      const updates = {};
+      let pendingSections = sections.length;
+
+      const finishSection = () => {
+        pendingSections -= 1;
+        if (pendingSections === 0) setAttrs({ ...updates, spell_section_names_migrated: '1' });
+      };
+
+      sections.forEach((section) => {
+        getSectionIDs(section.oldName, (oldRowIds) => {
+          if (!oldRowIds.length) {
+            finishSection();
+            return;
+          }
+
+          getSectionIDs(section.newName, (newRowIds) => {
+            const existingRows = new Set(newRowIds);
+            const rowIdsToMigrate = oldRowIds.filter((rowId) => !existingRows.has(rowId));
+            if (!rowIdsToMigrate.length) {
+              finishSection();
+              return;
+            }
+
+            const sourceAttributes = rowIdsToMigrate.flatMap((rowId) => section.fields.flatMap(([, sourceFields]) =>
+              sourceFields.map((field) => `${section.oldName}_${rowId}_${field}`)
+            ));
+
+            getAttrs(sourceAttributes, (values) => {
+              rowIdsToMigrate.forEach((rowId) => {
+                section.fields.forEach(([targetField, sourceFields]) => {
+                  const sourceValue = sourceFields
+                    .map((field) => values[`${section.oldName}_${rowId}_${field}`])
+                    .find((value) => value !== undefined && value !== '');
+
+                  if (sourceValue !== undefined) {
+                    updates[`${section.newName}_${rowId}_${targetField}`] = sourceValue;
+                  }
+                });
+              });
+              finishSection();
+            });
+          });
+        });
+      });
+    });
+  };
+
+  const enforceResourceMaxima = () => {
+    const resourcePairs = [
+      ['pv', 'pv_max'],
+      ['des_vie', 'des_vie_max'],
+      ['volonte', 'volonte_max'],
+      ...spellSlotLevels.map((level) => [`magie_emplacements_${level}`, `magie_emplacements_${level}_max`])
+    ];
+    const attributes = [...new Set([...numericInputAttributes, ...resourcePairs.flat()])];
+
+    getAttrs(attributes, (values) => {
+      const updates = {};
+
+      numericInputAttributes.forEach((attribute) => {
+        const value = Number(values[attribute]);
+        if (values[attribute] !== '' && Number.isFinite(value) && value < 0) updates[attribute] = 0;
+      });
+
+      resourcePairs.forEach(([currentAttribute, maxAttribute]) => {
+        const currentValue = Number(values[currentAttribute]);
+        const maxValue = Math.max(0, Number(values[maxAttribute] || 0));
+
+        if (values[currentAttribute] !== '' && Number.isFinite(currentValue) && Number.isFinite(maxValue) && currentValue > maxValue) {
+          updates[currentAttribute] = maxValue;
+        }
+      });
+
+      if (Object.keys(updates).length) setAttrs(updates);
+    });
+  };
+
+  const syncFatigue = () => {
+    getAttrs([...fatigueAttributes, 'fatigue'], (values) => {
+      const fatigueLevel = parseInt(values.fatigue, 10) || 0;
+      const updates = {};
+      let checkedCount = 0;
+      let foundGap = false;
+
+      fatigueAttributes.forEach((attribute) => {
+        const isChecked = parseInt(values[attribute], 10) === 1;
+
+        if (isChecked && foundGap) updates[attribute] = '0';
+        else if (isChecked) checkedCount += 1;
+        else foundGap = true;
+      });
+
+      if (checkedCount !== fatigueLevel) {
+        updates.fatigue = checkedCount;
+      }
+
+      if (Object.keys(updates).length) setAttrs(updates);
+    });
+  };
+
+  const syncProficiencies = () => {
+    const attributes = proficiencySkills.flatMap(({ prefix }) => [`${prefix}_prof`, `${prefix}_maitrise`, `${prefix}_expertise`]);
+    getAttrs(attributes, (values) => {
+      const updates = {};
+
+      proficiencySkills.forEach(({ skill, prefix }) => {
+        const profAttribute = `${prefix}_prof`;
+        const masteryAttribute = `${prefix}_maitrise`;
+        const expertiseAttribute = `${prefix}_expertise`;
+        const currentLevel = parseInt(values[profAttribute], 10) || 0;
+        const hasMastery = parseInt(values[masteryAttribute], 10) === 1;
+        const hasExpertise = parseInt(values[expertiseAttribute], 10) === 1;
+        const expertiseAllowed = !skillsWithoutExpertise.includes(skill);
+        const expertise = expertiseAllowed && hasMastery && hasExpertise;
+
+        if (expertise !== hasExpertise) updates[expertiseAttribute] = expertise ? '1' : '0';
+
+        const level = expertise ? 2 : hasMastery ? 1 : 0;
+        if (level !== currentLevel) updates[profAttribute] = level;
+      });
+
+      if (Object.keys(updates).length) setAttrs(updates);
+    });
+  };
+
+  const updateDerivedStats = () => {
+    getAttrs([...caracs.map((ability) => `stat_${ability}`), 'maitrise_bonus', 'stat_sagesse_perception_prof', 'magie_caracteristique', 'initiative_bonus', 'pv_max'], (v) => {
+      const updates = {};
+      const pb = parseInt(v.maitrise_bonus, 10) || 0;
+
+      caracs.forEach((c) => {
+        const val = parseInt(v[`stat_${c}`], 10) || 10;
+        const modifier = Math.floor((val - 10) / 2);
+        updates[`stat_${c}_mod`] = modifier;
+        updates[`stat_${c}_mod_affichage`] = modifier > 0 ? `+${modifier}` : `${modifier}`;
+      });
+
+      const forVal = parseInt(v.stat_force, 10) || 10;
+      const forMod = updates.stat_force_mod;
+      const dexMod = updates.stat_dexterite_mod;
+      const sagMod = updates.stat_sagesse_mod;
+      const percProf = parseInt(v.stat_sagesse_perception_prof, 10) || 0;
+
+      const initiativeBonus = parseInt(v.initiative_bonus, 10) || 0;
+      updates.initiative = dexMod + initiativeBonus;
+      updates.initiative_affichage = dexMod > 0 ? `+${dexMod}` : `${dexMod}`;
+      updates.perception_passive = 10 + sagMod + (percProf * pb);
+      const maxHp = parseFloat(v.pv_max) || 0;
+      updates.seuil_blessure = maxHp < 4 ? 'N.A.' : Math.ceil(maxHp / 4);
+      updates.deplacement_saut_hauteur = Math.max(0, (0.9 + 0.3 * forMod)).toFixed(2);
+      updates.deplacement_saut_longueur = (0.3 * forVal).toFixed(2);
+      updates.equipement_charge_max = (2.5 * forVal).toFixed(1);
+
+      const spellAbilityKey = v.magie_caracteristique || 'stat_intelligence_mod';
+      const spellMod = updates[spellAbilityKey] || 0;
+      updates.magie_mod_sort = spellMod;
+      updates.magie_dd_sort = 8 + pb + spellMod;
+      updates.magie_bonus_attaque_sort = pb + spellMod;
+      updates.magie_bonus_attaque_sort_affichage = updates.magie_bonus_attaque_sort > 0 ? `+${updates.magie_bonus_attaque_sort}` : `${updates.magie_bonus_attaque_sort}`;
+
+      setAttrs(updates);
+    });
+  };
+
+  const watchList = [
+    ...caracs.map(c => `change:stat_${c}`),
+    'change:maitrise_bonus',
+    'change:stat_sagesse_perception_prof',
+    'change:magie_caracteristique',
+    'change:initiative_bonus',
+    'change:pv_max'
+  ].join(' ');
+
+  on(watchList, updateDerivedStats);
+  on(fatigueAttributes.map((attribute) => `change:${attribute}`).join(' '), () => syncFatigue());
+  on(proficiencySkills.flatMap(({ prefix }) => [`change:${prefix}_maitrise`, `change:${prefix}_expertise`]).join(' '), () => syncProficiencies());
+  on('sheet:opened', migrateSpellFields);
+  on('sheet:opened', migrateSpellSectionNames);
+  const resourceEvents = numericInputAttributes.map((attribute) => `change:${attribute}`).join(' ');
+  on(resourceEvents, enforceResourceMaxima);
+  on('sheet:opened', () => {
+    updateDerivedStats();
+    enforceResourceMaxima();
+    syncFatigue();
+    syncProficiencies();
+  });
+</script>
