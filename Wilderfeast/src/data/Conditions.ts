@@ -1,0 +1,17 @@
+export const conditions = [
+  { name: "burned" },
+  { name: "caught" },
+  { name: "confused", level: true },
+  { name: "discordant" },
+  { name: "expanded" },
+  { name: "exposed" },
+  { name: "fatigued", level: true },
+  { name: "frightened", level: true },
+  { name: "hidden" },
+  { name: "invigorated", level: true },
+  { name: "poisoned", level: true },
+  { name: "rehabilitating", level: true, max: "6" },
+  { name: "rested", level: true },
+  { name: "stunned", level: true },
+  { name: "wounded", level: true, max: "3" },
+];

@@ -1,562 +1,514 @@
-# 2025-09-18
+# 2026-12-08
 
-- Fix stacking of the overlays
-- Show token marker otpsions corrently
-- Fix edit stats
-- Updated preview image.
+- Remove unused cultures file
+- Add tests for costs.
+- Remove duplicate prints in the output of some tests
+- Handle negative monies as borrowing
+- Remove old udpateDodge
+- Remove old (never completed) grid of DBs
+- Fix for secondary critical
+- Fix calls for rmuError, change to rmuerror.  Add tests to catch it in future.
+- Steam Criticals are now 'E'
+- Fix for multiple bleeds from a F+ criticals.
 
-# 2025-09-16
+# 2026-12-07
 
-- First version of token markers
-  - Sheet options
-  - Random colours
-  - Trigger on status change.
-- Fix stacking of popups on main page
-- Add helper to get total number of bleeds
-- Add options for token makers
-- Add options for FX (doesn't do much)
-- Export to NPC now grabs spell lists.
-- Inventory (Stuff)
-  - Fix Helmet perception penalty trashing other modifiers
-  - Apply Armor DB
-  - Removed Armor DB & Perception penalties when you remove items
-  - Fix for armor losing it's encumberance.
-  - Add support for "Sets" Armor without a helmet
-  - Add armor material to edit window
-  - Correctly support mixed material encumberances (metal != non-metal)
-
-# 2025-09-11
-
-- Try and get the info popups working again.
-- fix spurious --> from the rolltemplates page
-
-# 2025-09-09
-
-- Can now roll weapon fumbles direct from the sheet.
-- Remove the old Roll Crit buttons
-- Add `statuspercent200`; which ranges from 200 -> 0 as your penalties go down
-- Set sheet version to 14
-- Fix the light crossboX.
-- Fix rolling Y/Z criticals.
-- Layout improvements on the front tab - little boxes around all the things.
-- Dice icons:
-  - Fix layout to be consistent everywhere (finally)
-  - Use single style for all the dice icons
-  - Fix alignment of the dice on the skills page
-  - Little animation when you hover... because you can do that when sort
-    the other stuff.
-- Attacks:
-  - Move overlay to own file
-- Fix missing line break in rolltemplate.
-
-# 2025-09-04
-
-- Force statuspercent_max to be 100.
-
-# 2025-09-02
-
-- Allow Injury strings to start with "Injury: " to make pasting easier
-- Status:
-  - Add 'statuspercent'; Equal to (100 - statuspenalty).   Used so you
-    can have a penalty bar that goes down as PCs/NPCs get injured
-  - Add allpenalties; status effect + status penalty
-  - Add a little bar to show it.
-- Tokenbar: Bar3 now follows 'allpenalties'
-- Bump sheet version
-  - Force an update of penalties on load.
-- Support Arcane spell casting modifier
-
-# 2025-08-28
-
-- Fix attacks missing othermod/parrymod
-
-# 2025-08-26
-
-- Creatures
-  - Take AP penalties on attacks
-  - Arcane RRs for new creatures
-- Force RR update to get Arcane RRs for PCs
-- Sheet Load / Init
-  - On version check, pass in sheet version
-  - Make sure we check pending functions
-  - Version 11
-  - Old creatures, force arcane update
-- Levelup
-  - Save the current and new level.   Avoids lots of async code to fetch it many times
-  - Display as a hidden text entry.  So works with jumpgate and traditional.
-  - Skills are now resiliant to unexpected fields
-  - Add some space on the left of items.  So much prettier.
-  - Re-enable the levelup summary.
-    - ~700 lines of tests on this thing
-  - Summary now has:
-    - Skills
-    - Stat gains
-    - Talents
-    - Spell lists
-- Tests
-  - setCharmancerText is now emulated
-  - addRepeatingSection is now emulated
-  - Fix second countrStatGains test being ignored.
-
-# 2025-08-22
-
-- Emergency release to fix level up.
-- Disable the levelup summary which was most... broken.
-
-# 2025-08-21
-
-- Fix parrymod and other(ob)mod for creatures
-- Show aptrack (the AP box) in the 4th box
-
-# 2025-08-19
-
-- Display bonus when using 2 handed weapons
-- Add RRs for Arcane
-- Creature Skill roll updates
-  - Use the specific table when we can
-- New UI for critical rolls.
-
-# 2025-08-12
-
-So after a short vacation... updates again!
-
-- DB:
-  - Add a DB Modifier - straight DB addtion (about 20 people have asked for
-        this, sorry it was so slow).
-  - Automatically update the DB Defense mode when it updates
-  - Autoamtically update DB when other fields change too
-- Update some specialisations for new books
-- Directed Spells use AP correctly when attacking
-- AP tracker displays (mirrors on Spell page)
-- New combat clears the 'free used' button
-- Automatically load missiles when using AP track.
-- Option for 2 handed weapons - add +10 bonus for them
-- After attack options - do things automatically after you attack
-  - Do nothing
-  - Clear AP
-  - Clear AP & End turn
-
-Known issues:
-- Specialised skills are not showing correctly in levelup
-- Refresh target isn't working correctly
-
-# 2025-07-22
-
-- Fix potential bug creating characters not using custom races.
-- Optmise race creation; so it's like 400 times faster.
-    - Single get and set
-    - Don't call multiple requests
-    - Correctly nest pending calls
-- First version of PC -> NPC generation.
-- PC token setting attempt #863.
-- Reorg some of the code to make it easier to find things.
-- Dont' trigger potential race conditions updating proficiency bonuses.
-
-# 2025-07-17
-
-Thursday updates?  A very weird Tuesday
-
-- Remove the old Race name translations.  Unused.
-- Custom Race support.
-
-# 2025-07-10
-
-The Thursday little bug edition
-
-- Fix old 'condole.log' problem with ranged weapons (alpinecowboy)
-- Fix ranged weapon penalties applying to everything (!)
-- Fix partial block not being set (Major Havoc & others)
-- Enable Primary/Secondary attack token actions
-- Enable End Turn token action
-
-# 2025-07-08
-
-- Use ISO 8601 for dates.
-- Action tracking improvements
-   - Use a drop down instead of multiple actions
-   - Use a single AP track
-   - Many more actions
-   - Up to 20(!) phasee support
-- Add token actions for AP tracking
-- Creature data update
-- Investigate Beacon -> no go
-
-# 2025-7-1
-
-Pre-Birthday release!
-
-- Fix versioning past version 7
-- Fucus -> Focus
-- Mental Fatigue/Endurance:
-  - Calculate the value
-  - Add a die roll button
-- Update feats of strength
-- Async (Internal)
-  - Add a warning if code double calls the async procedures.
-  - Discover there are literally hundreds of places it's called.. *sigh*
-- Inventory:
-  - More async of methods to make sure we don't double call
-- Attacks:
-  - Make one attacks update async
-- Skill updates all linear now (no double calls, should be faster)
-- Update DB is now async
-- Errors
-  - Keep an error count, and fix formating of last errors.
-- Arcane realm stat
-- Basic TP support
-- Creatures now set fields bars correctly:
- - Green: HP
- - Blue: PP
- - Red: Status (total penalty)
-- Tracker can now target creatures (not super useful yet)
-
-# 2025-6-24
-
-- Fix Training Packages title
-- Make training package tab actually clickable
-- Generate correct list of levelup skills for levelup summary.
-
-# 2025-6-17
-
-- Fix a bug with Critscaling sometimes corrupting the critical
-- Move pack carried up a bit
-- Powerlevel change selector: Fix the event handler to work
-- Make onCheck more specific about changed values
-- Fix DB not updating after encumberance or shield change
-- Charactermancer: Fix some cultures not toggling the specialisation
-- Kill the old purchase.js which was still being loaded!?
-  - Removes a whole pile of the load time errors.
-
-# 2025-6-3
-
-- Attacks Edit
-   - Restore the attack table correctly
-   - Option for attack crit scaling
-   - Be more liberal in letting attack edits.
-- Encumberance:
-   - Move to single % encumberance, not 5 increments
-   - Fix problem with negative weight allowance.
-   - Update weight when items are deleted always
-- DB
-   - Fix issue with partial block - hopefully for real this time
-   - Include parry in DB
-   - Add enhanced and restricted parry
-   - Placeholders for Flatfoot and Surprised
-   - Update when encumberance penalty changes.
-- Add support for manually adding description only talents
-- Add a space for unusual events
-- Fix a typo arkness -> darkness
-- Fix for creatures display for level, level variance and size
-- Internal
-  - Ignore more stuff
-- Add placeholder for called shots and parry mods.
-- Show last 3 errors
-- Add ability for attacks to adjust criticals up and down
-- Creature Law:
-  - Fix layout of inline creatures in Creature Law
-- Attacks/Targetting
-  - Don't fetch tokenid, it's not useful
-  - Refresh based on name
-- Creatures
-  - Publish perception as a special skill for creatures
-  - Placeholder for power level scaling.
-
-# 2025-5-27
-
-- Update weapons to match current Creature Law
-- Gracefully ignore invalid weapons
-- Update Spell Law spells to use JSON - ready for new uploads
-
-# 2025-5-20
-
-- Creatures now go down at 0, not -1
-- Save Item strength correctly (I hope)
-- Fix encoding of Essence's Perceptions
-- Fix some partial block errors.
-- Dropping a Creature on a character won't turn you into a character (Major__havoc)
-- Fix some attack messages.
-
-
-# 2025-5-13
-
-- Fix specialiszation and favourites
-- No stun is now a single round of stun 25.
-  - Add test for it
-- Fatigue penalties are ignored for '*' crit resist ($#*)
-  - Add test for it
-- If your fatigue injury passes 50, apply as a general penalty
-  - Update tests for it
-- Creature Law:
-  - Added '\*' to creatures not impacted by fatigue penalties
-  - Added a new index for Type/Class I/II/III/ETC
- 
-# 2025-5-8
-
-Midweek release for something different.
-
-- Inventory
-  - Allow saving of Armor again
-  - Show notes when editing
-- Attacks
-  - Toggle appearance of additional crits correctly
-  - Persist extra crit, and allow it to be edited
-
-# 2025-5-6
-
-- Inventory
-  - Fix for items not saving strength (thanks @nlbsanarak)
-  - Persist and restore materials correctly
-  - Start saving DB bonus for Armor and OB for Weapons
-  - Style all the drop downs
-  - Weapons
-    - Add attack table
-    - Add attack size
-    - Add attack skill
-  - Manually aded weapons now populate attack table
-  - Materials no longer joined by ','
-- Fix for null pointer error during version update.
-  - Force a version bump to 9 to run it again.
-- Attacks
-  - Make layout a little clearer - bold ftw
-  - Add materials interface
-  - Edit materials
-  - Add additional crit field
-  - Use fancy selects in the drop downs for add attack
-  - Show weapon mateiral
-  - Remove some dead code
-  - Materials now in Injury string and are sent to the defender
-- Fix non-1 pbonus for specialised skills
-- PBonus message improvement
-
-# 2025-4-29
-
-- Hide the inventory add/edit box on sheet open
-- Inventory add/edit:
-  - Enable editing
-  - Fix saving data
-  - Save Armor and shield properties
-  - Add OB Bonus for weapons
-  - Add item strength
-- Can now delete skill specialisations (Many, but most recently Osaran / @nlbsanarak)
-- Spells:
-  - Generate the correct RR targets for spells (@rdanhenry & @twistor - thanks!)
-  - Armor Enc% fix for Channelers.  Sorry Channelers  (@major__havoc)
-  - Allow overcasting instant spells with no prep (@coreylpierce & @jdale)
-- Stat gain: Fix the message.
-- Skills
-  - Allow Pbonus != 1. (@ixs)
-  - Fix the calculation for 27 (and only 27) ranks being wrong (@nlbsanarak thanks)
-  - Add tests for skills bonuses;
-    - Check 0,1,2,11,21,27,31,41 & 101 are correct
-    - Check each rank is strictly greater than the previous
-- Fix concentration tracker with a new dot
-- SWRaces Coversion Guide
-  - Fix for heights and weights
-- Races: Update template to be a bit mroe verbose on heights/weights
-- Tracker:
-  - Update the way movements are displayed.
-  - Show 'Okay' if no status messages
-
-# 2025-4-22
-
-- Typo updates
-- Display current status as the current impacting status
-- Update stun/stagger/etc status immediately
-- Separate updating status end ending turn.
-- Update status after injuries are applied immediately
-- Fix a bug where you could only bleed once per turn.
-- Creature
-  - Default tokens for all Creature Law 1 Creatures
-        Thanks to Grim!
-  - Display and Implemente Crit Immunities.
-    - Sorry to players
-- Inventory
-  - Add placeholders for weapon materials
-  - Work on item edit (not complete)
-
-# 2025-4-15
-
-- Fix some typos in the skill roll messages.
-- Fix crit roll lookups.
-- Fix subtle penalty Channeling/Mentalism.
-- Status and Injury penalty names were sometimes inconsistent.
-    - Move to statuspenalty and injurypenalty everywhere.
-    - Transitory data, so should not impact anyone.
-    - Fixes issue where penalties were not applying to attacks.
-- Treasure Law:
-    - Fix sizes on some weapons.
-    - Correctly specify attack tables on weapons.
-- Attacks:
-    - Add a button to remove target.
-    - Fix styling of the target drop downs.
-- Staus
-    - Add a button (three actually) to remove stuns
-- Creature
-    - Content complete
-    - Unscale creature hits.
-
-# 2025-4-1
-
-- Fix for the stat abbrievations used in skill summaries
+- Re-enable parry support for melee attacks
+- Remove a whole host of old code
+- Make negative shield skill _not_ penalize your DB
+  - Add test
+- Handle a wacky case were someone with the same bonus for running & flying
+    won't get their flying bonus if they move between them
   - Add test too
-- Spell message nits:
-  - Remove the trailing . in the PP message
-  - Fix unbalanced brace in message for grace
-- Uses; clear per level count on level up
-- Remove purchase module.
-- Skills:
-  - forEachSkill has a completion callback
+- Add support for Caps in BonusAdder
+- Fix to update mental Endurance
+- DB:
+  - Cap for passives
+  - Add stun and grapple penalties
+  - Adrenal Defense optional rules
+- Status
+  - Fix strict mode error
+  - Don't let endurance take fatigue positive
+  - Fix message for increased and reduced fatigue penalties
+  - HP Penalties agressively updated
+  - Fix for some corrupt injuries
+  - Full rest actually fully rests
+  - Fatigue heals automatically with any rest
+- Inventory test dependancies
+- Power development: Watch `co` not `sd`.
+- Don't apply profession bonuses for `open` lists to `openother`
+- Fix stun text: It's _75_ not _77_.
+- Skills
+  - Fixes for dynamic skills not updating 
+  - Fix for skillrefresh override
+  - Make sure skills trigger on the right events
 
-# 2025-3-25
+# 2026-12-03
 
-- Tracker now shows skills correctly.
-- Creature Law: Template for Encounter Tables
-- Creature Law: Finish template for creatures
-- Treasure Law: Add will stat bonus
-- RRs: Swap the two RR rolls to be consistent with other stuff
-- RRs: Fix use of sub attributes
-- Skills; Fix uses for skills with specialisations in level up
-- Uses:
-  - Taking injuries tickles a use of 'bodydevelopment'
-  - Casting a spell tickles a use of 'powerdevelopment'
-  - Total uses >= Current uses (for new ones)t
-  - Display correct global counter for uses.
-- Roll/Lookup crit: Handle scaled crits a lot better.
+- Add pretty icons for the three DBs (melee, missile & area)
+- Re-enable DB Mod (manual DB field)
+  - Now supports multiple formats:
+    - 8 -> melee, missile & area
+    - 8,2 -> melee 8, missile 2, and area 0
+    - 12,1,9 -> melee 12, missile 1, and area 9
+    - can also use / instead of ,
+- Targeted:
+  - Remove some sources of fragility in target update code
+  - Kill a potential race condition
+- Tracker
+  - Fetch the new DB
+- Delete some old DB code
 
-# 2025-3-18
+# 2026-11-26
 
-- Add whisper toggle - GM or Public
-- Add whisper toggle to basically every roll in the game
+- Some RR fixes:
+  - Don't check for Own Realm on Physical & Fear.
+  - Log less.
+  - Handle missing stats for arcane better.
+  - Fix bug with empty realm calculation.
+- Skills
+  - Remove the stupid zero minimum field that was not used.
+  - Spells are true, not 'true'.
+  - Skill results is robuster.
+  - Fix some typos in skill results.
+- Fix height and weight showing wrong info.
+- Typos on the front page.
+- BMR: Correctly round quickness bonus.
+- Fix implicit global for derived.
+- Fix for saving level up data.
+- Test: Add support for removing repeating rows.
+- Journal:
+  - Fix for bad entries (negative & words).
+  - Simplify date handling.
+- Attacks:
+  - Handle `W` critical code correctly (and generate it).
+  - Inventory/Attacks fix for melee/ranged attacks.
+  - Don't try and listen on NULL targets.
+  - Fetch the correct armor fields from remote targets.
+  - Fix critical codes to clamp at 9, not letting 10 slip though.
+  - Message about needing _2_ AP for spells, not 1.
+  - Better error handling for critical rolls.
+- Inventory
+  - Fix old value when changing type to something invalid.
+  - Persist type when moving items between sections.
+  - Correctly support 1/10th of a lb in inventory weights
+  - Handle bad weights a bit better too.
+  - Try not to trash hidden fields in items.
+  - Don't reset item count on edit.
+  - Don't barf on weird character weights (negative etc).
+  - Handle bad `systemdata`.
+  - Don't update twice on deleted data.
+- Add Qu*2, for people who want Qu _partially_ broken.
+
+
+# 2026-11-21
+
+- Fix some typos: Xbow no XBox, remove space in picklock
+- DB Update:
+    - Now calculate DB vs melee, missile, and area independently.
+    - Add movement mode and defense mode selectors
+    - Add selector if shield is active
+    - Add a dice button to roll shield from the page
+- Fix some dependencies
+- Use strict on skills.
+- Updates for spells
+- Fix for Endurance
+- FrontPage update no longer tries to update DB (old path).
+- Show all a targets DBs.
+- Handle creatures with critical reduction IV
+- Can now create 'area' attacks
+- Pull crit reduction when creating NPCs from PCs
+- Force crit reduction for everyone
+- Force change of movement mode on creation.
+- Attempt at auto update for characters
+
+
+# 2026-11-03?
+
+- Add a new onCheckAuto to reduce duplicate code and properties.
+- Tests for above.
+- Save events in the tests so you can change events in tests.
+
+# 2026-11-02
+
+- Spells:
+  - Fix for spell list ranks after level up.
+  - Fix for spell lists when ranks updates.
+  - Fix for spell lists on scr and stat changes.
+  - Fix spell mastery on updates.
+  - Add common buttons/refresh for all spells helpers.
+  - Implement the `refreshspells` and `refreshspellranks` buttons.
+  - In spell list info; show the scr_info and spellmastery_info
+  - Show general SCR bonus
+  - Tests for SCR/Spellmastery updates
+- Kill the reset workers function.
+- Reorg settings tab,
+- Refresh button for stats/realms.
+- Bonus Adder now understands PBonus and Rank bonuses.
+
+# 2026-10-28
+
+- Fix for levelup when it's not a specialised skill
+- Test-support `getAttrs`/`setAttrs` does not set nil fields.
+
+# 2026-10-27
+
+- Fix tracker to fetch characters again.
+- Remove rmuGetAttrs/rmuSetAttrs.
+- Fix the manual skillrefresh.
+- Fix for leveling up without any talents.
+- Remove a lot of debug messages.
+- BonusAdder is a bit more robust in the case of bad additions.
+
+# 2026-10-22a
+
+- Add `attr_fix` to work around an issue in Roll20 characters.
+
+# 2026-10-22
+
+- Add Arcane spell failure
+- Rearrange non-async code from rmuasync (moved to support)
+- Fix test dependencies to be more explicit
+- Spells:
+  - Fetch trickery & grace when casting spells
+  - Fix for total not being defined (again, rare error)
+  - Add a basic test for spell casting.
+  - More strictness in the spells page.
+- Fix attacks with strict
+
+# 2026-10-20
+
+- Add Arcane average option to the options in game
+- Stats
+  - Add a "Realm Stat" on the character sheet.  Like Will it's a phantom
+    stat, but having it clear is useful for Hybrids and Arcane users
+  - Kill the stat cache.  Now stuff pulls directly
+  - Stats automatically update from dependencies.
+  - Add a stat refresh button
+- Inventory Add Type (the toggle for the of item to add).  Fix handler so it toggles correctly.
+- Test Harness
+   - Handle multiple watchers on the same event.
+   - Trigger handlers when an attribute is changed.
+   - Handle triggering repeating section events.
+   - Handle repeating sections.
+   - Handle custom roll parsing.
+- Add standard suffixes for things like misc or bonus.  Avoid typos.
+- Skills update from dependencies.
+- Make PP Dev a special skill
+- Remove rmuSafe - seems like a failed idea.  Test better is the right solution.
+- Handle having pp multipliers with no PP
+- Handle invalid stats in skill updates
+- Grace & Trickery handled specifically for spell updates
+   - No longer rebuild everything for these.
+- Add new version of updateSkills & updateCategories
+   - Add test that every category updates.
+- RRs
+  - Can edit RRs miscbonus on sheet
+  - Show hybrid "realms" RRs
+  - RR & RR test now JS strict
+  - Updated dynamically
+  - Fix bug with hybrids
+  - Complete tests of nearly all realms
+  - Add refresh button
+- Fix Mental Focus and Endurance functions
+- Fix a couple of (rare?) bugs in async
+- Fix for rare bug in injuries (race condition)
+- Fix for rare bug in tracker (race condition)
+- Fix for rare bug in talents (race condition)
+- Show refresh counter for stats/skills
+- Removed used hack to get messages
+- Fix some race conditions in Edit.
+- Streamline version update process.
+- Fix build for RR changes.
+- Fix Training Packages needing a "Summoning" skill.
+- Levelup
+  - Fix a case were level could be shown as undefinied
+  - Remove pending on level/xp change.
+  - Use Roll20 dice roller to roll stat gains
+  - Report stat gains to chat (uses /whisper)
+  - Fix clear uses to not use a global.
+  - Show spent DP on the levelup summary page.
+  - Stat gains now counts organic + purchased stat gains.
+- Spell Mastery shown in info popup
+
+# 2026-09-29
+
+- Fix for options on the sheet
+
+
+# 2026-09-17
+
+- Add {Acid|Mana|Void} {Ball|Bolt} to weapon attacks.
+    Probably not helpful unless you own Arcane
+- Add bone & other as item materials
+
+# 2026-08-??
+
+Fix RR Popup @snowdragon
+
+# 2026-08-21
+Fix an issue causing creature DB to be trashed.  Simple fix while I rewrite all
+the DBs.
+
+
+
+# 2026-08-03
+
+Post GenCon updates.
+
+- Updates to some of the options.  
+- Another attempt to hide initiative tracker on PC sheets
+
+# 2026-07-28
+
+The pre-Gencon release.  Been a while with other things.  
+
+- Add a button to hide the initiative tracker on PC sheets
+- Partial secret support
+- Add basic fighting style support
+- Fix TP tests
+
+# 2026-06-16
+
+- Add edit notes to the creature sheet
+- Fix burrow / tunnel
+- Crawl pace is shown for the currant AP/phase
+
+# 2026-06-11
+
+- Add ability to edit initiative modifiers.
+
+# 2026-06-09
+
+- Fix issue with profession bonuses not saving correctly
+    for newer professions.  Report an error if not found. (@aerius9432)
+- Fix for specialized skills not having a mod popup. (@snowdragon)
+- Fix magicAL ritual not working correctly in creation for some professions
+  - Handles both correct and bad case
+  - Got rid of a later check that did not work either.
+  - Fix Seer & Astrologer costs for rituals
+- Create: Kill an async for setting some initial properties.
+- Create: Fix for many stat options (3 or more).
+- Handle stride of 0 for races.
+
+# 2026-06-04
+
+- New spell loading system:
+  - All pure Roll20 calls: Doesn't use the the RMU Async
+  - Faster, lots, non-blocking
+  - Use the save state structure instead of something unique
+  - Handles Aspects from Arcane
+- Arcane:
+   - Aspects now display all fancy like.
+   - Arcane users select aspects during creation
+- Remove a spurious print
+- Add more 'use strict';
+    - Fix a spurious global write of prefix, nameid
+    - Fix a lot of bad for loops that wrote to globals
+- Make spell update fully async.
+    - Should be faster
+    - Removes some async/pending errors/warnings
+- Training Package have purchase button (unlinked)
+    - Toggles on/off based on completion
+    - Fix some Training Package skill names
+
+# 2026-06-02
+
+- Spacer for popups in skills
+- Header for Combat styles
+- Unhide some skills:
+
+# 2026-05-27
+
+- Reset drop data after a drop.
+- Alt XP
+
+# 2026-05-26
+
+- Update of build process to handle a new version of VNU.
+- Expertise can now be special for a skill (instead of just true false).
+   - Power development is now special.
+- Add option for average realm stats.
+- Signature Style edit box.
 - Tracker:
-  - Add a return to charactersheet
-  - Send skill data (not shown yet).
+  - Slightly improved error handling.
+  - New combat button re-enabled.
+  - Deleted old 'next init' which was 100% useless and wrong.
+  - Attacks work for creatures.
 
-# 2025-3-11
+# 2026-05-05
 
-- Lots of tracker updates.  Still not ready for primetime (but should not break anything)
-  - Basic layout
-  - Notes field
-  - Refresh
-- Othermod/parrymod now on the creature sheet
-- Sync othermod/parrymod 
-- New combat clears othermod and parrymod.
+- Injury string fix missing ')'
+- Training Packages:
+  - Add 'grants' dropdown
 
-# 2025-3-4
+# 2026-04-21
 
-- Defenses for creatures on Land, Sea and the Air (and climbing)
-- More spells formats for creatures
-- Creatures talens now line break.
-- Show defense bonus for the dfense dropdown
-- Creatures can have shields (with passive dodge too)
-- Can now 'refresh' data for creatures.
-- Tweak layout of the fancybox so it has less margins on the sides.
-- Uses now works with specialised skills - not implemented all over yet
-  - Track Grace & Spell Trcikery
-- Start of Level Up review:  Show stat gains for now.
-- Fix use of Total/Ranks/Uses in charactermancer.  Cleans up Dark mode a bit
-- Add a usecounttotal; so total number of rolls for a character total
-- Show usecount for normal skills
+- Bugfix: When raising to average stat; set potential correctly (@snowdragon)
+- Round weights of manually added items to 1/10 of a unit, not the whole unit (@snowdragon)
+- Training Packages
+  - Sheet can now validate all known Training Packages
+  - Handle bad Training Packages
+  - Sort Training Packages by %/fulfilled/name
+  - Change button to "Show Progress".
+  - Show description and toggle
+- (Character Companion):
+  - Data for all skills and Training Packages imported
+  - Show human readable descriptions
 
-# 2025-2-25
+# 2026-04-13
 
-- Edit attacks
-- Remove pre-compendium culture support
-- Support better DB and targets for creatures
-- Support better DB for characters
-- Use count for transcendance (had armor and casted a spell);
-- Creatures:
-  - Parse ranks for movement skills correctly
-  - Use specialisation for specialised skills
+- Custom Cultures
+- Directed Spell -> Directed Spells
+- Creature movement changes:
+  - Now use fixed fields
+  - Update to version 20 brings it in
+  - Hide useless fields.
+- Update BMR: Don't touch creatures for now.
+- Tracker: Fetch BMR for creatures (and PCs)
+- Training Packages: Some refactoring; test smaller parts.
 
-# 2025-2-18
+# 2026-04-09
 
-- Add all the specific static manuever tables from Core Law. 
-    Thanks to @grim5352 for the tables.
-- Add shield bash to known attacks
-- Start of Uses counting: Count use of normal skills.
-- Fix specialisation bonus - Use 0 ranks or highest - 25.
-- Reneable initiative buttons.  Actions buttons need to have type
-    'action'.
-- Fix specified crits
-- Add F->J & X,Y specified crits too
-- Add Fate Points - Just a simple text box (@coreylpierce)
-- Fix for creating specialised skills during levelup.
-- (Creature Law) Update parsing of crit reduction and other resistances.
+- Add _Improved Parry_ and simplify it and restricted parry
+- Remove some silly parry messages.
+- Staggered only applies to skill rolls for single AP phases.
+- Remove -300 penalty for staggered.
+- Show a message when ignoring stun.
+- In Charactermancer, fix baselist back to go realm (not profession).
+- Full support for power levels:
+  - Correct number of stat options.
+  - Raise temp/pot to correct value.
+  - Show temp/pot on the stats page in create.
+- Add initiative_misc field (needs to be edited).
+- (Partial work on custom cultures - disabled for now as it is not yet complete)
 
-# 2025-2-11
+# 2026-04-07
 
-- Fix the stupid problem where buying Specialised skills
-    caused them to be duplicated.  Was only with culture ranks!
-    Big thanks for @rdanhenry for helping me nail it down, along with
-    (in no particular order) @adsmalley, @dudimous, @ixs, @grim, @nefrekin,
-    @bambo and probably some others I've forgottem
-- Handle multiple criticals from the same attack.
-    - F-J crits now handled.
-    - This is a big set of changes through this parsing code
-    - Designed to also support "addional crits"
-- Injury
-    - Now has tests.
-    - Support for multiple H (hits) in the same string.
-    - Adds a 'Z' on hits only attacks
-    - Handle duplicate any attribute.
-- Make the initiative button big and green (@everyone apparently)
-- Added 'Class' to creatures;  can search for Class:III creatures now
-- Don't set 'workpending' attribute - stops a lot of warnings
-    and it did not work anyway
-- Tests for fetching Criticals.
-- Start on Training Packages
-- Template for custom currencies.
-- Remove some old cruft from the todo.
+- Fix error during creation on the knacks page.
+- Add support for 0 ranks PP development (Arcane).
+- Translation: Insert skills as themselves to avoid translation warnings.
+- Logging to detect pending reentrancy bugs.
+   - Confirmed it happens.
+   - Fix to force correct character.
 
-# 2025-2-4
+# 2026-03-19
 
-- Creatures: Validate attacks for all listed attacks.
-- Correctly adjust attack size
-- Change display of attack size for creatures.
-- Add meditation to attack skills.
+- Fix some typos in skills
+- Tracker
+    - Add a d1000 tiebreaker to tracker initiative
+    - Add new initiative sorting function (w/tests)
+    - Add End of Phase marker
+    - Little explosion when it's your turn.
+    - Send a message on your turn
+- Make the main page viewable in dark mode.
+    - Happy to take improvements to the colours
+- Sort names of creature weapon attacks (so they don't change every release)
 
-# 2025-1-21
+# 2026-02-05
 
-- Creature: Handle Level correctly on dropped creatures.
-- Dark Mode updates - closer to useful
-- Creature layout updates.
+Lots of tracker updates
+- Fix delete in the new tracker
+    - Set icon to safe default
+    - Put it at the bottom
+- Add a toggle to hide/show created characters
+- Fetch the inuse items when adding ones
+- Add item for hte inuse item
+- Hide unused tracker templates
+- Correct message when adding to tracker
+- Add tracker to PC sheet
+- Add toggle to hide PC trackers
+- Initiative button rolls initiative; and sends to pc sheet
+- Add 'next' button to advance initiative.
 
-# 2025-1-14
+# 2026-01-27
 
-The wait... it's already halfway through January update!
+- Refactor the status boxes for grapple, staggered, stun
+- Show grapple correctly
+- Have a delete grapple button
 
-- Knack selection now respects power levels.
-    - Stil don't support 'set to average' and # stat boosts
-    - Coming soon
-- Knack and Profession Bonus won't continue until you select all items in
-    charactermancer.
-- Subtle now works for 'A' spells (0; it's not really a thing that happens)
-- Always apply armor casting penalty - even if you don't have transcendance
-- Update treasure law armor to include material
-- Armor: Make sure we use the material if supplied
-- Fix armor metal vs other materials
-- Make sure ranged penalty is always a penalty
-- Creatures now roll $Realm RRs, not 'undefined RR'
-- Partial Dark Mode; not quite usuable, but you can look.
-- Custom professions
-  - Save weapon costs correctly.
-  - Save the correct Knacks/profession bonuses
-  - Fix level up spell lists (improves Roll20 Characters too)
+# 2026-01-22
 
-# 2025-1-7
+- Add BMR Crawl to front page.
+- Tweak colors of the subbox on the tracker page
 
-- Custom profession support.
-  - Documented: https://github.com/nashidau/RMU-Interchange/blob/main/Profession.md
-- Improve the styling of buttons & selected
-- Update to creatures.  Not so visible to most users as of yet.
-- Can now select 'no swap' for stat swaps at creation (@rdanhenry)
-- Sort spell lists in charactermancer (@rdanhenry)
-- Add 'C' to Urban survival.  C is City/Civilisations.
-- Force reset of any background jobs at the start of the charactermancer finish.
-- Save powerlevel (@rdanhenry)
-- cleanups:
-  - remove old dead rollstats2 call
-  - Pending info now returns count
+# 2026-01-20
 
-Also all the items in the 24th update:
+- Show PP Mulitplier on front page
+  - Attribute is pp_multiplier
+- Show height in feet'inches, inches and cm.
+- Updates display of height on change
+- Sheet version -> 18; upgrade height on load
+- Fix initialisation setting vesion instead of version
+- Tracker:
+  - Better layout
+  - Read NPC attacks
+  - Read parry/db etc from PCs and from tracker
+  - Make attacks from tracker.
+- Inventory: Fix appearance of accordian
 
+
+# 2026-01-15
+
+(went live on the 16th)
+
+- Add tracker back
+- Add general "asCharacter" helpers
+- Tracker:
+  - Can add data using new as character
+  - Characters now remember their tracker
+  - For All Characters methods to tracker
+  - Tracker can set every ones AP/round message
+  - Tracker can roll every ones initiative (not to turn tracker though)
+  - Track base attributes
+- Add option for non-tracker initiative.
+- Clean up build so compiled/processed files go to build
+
+
+# 2026-01-08
+
+- Fix for creatures max PP
+- Fix fetch for targetted creatures
+- Partial fix for grapple
+
+# 2026-01-06
+
+First update of 2026.
+
+- Expand rmuSafe to make errors harders to make
+- Add Void & Mana Crit types (Arcane)
+- Add Void and Mana balls and bolts
+- Add Acid ball/bolts
+- Sleep:
+  - Show dialog for sleep
+  - Heal hits based on hours
+  - Restore PP based on hours
+  - Lose PP if over limit
+  - Send message to the chat
+  - Do a little glow effect.
+  - Check that all injuries are treated before sleep
+- Injuries:
+  - Calculate the dailyrecovery for injuries
+  - Show daily recovery for injries
+  - Heal injuries penalties on sleep
+  - Remove injuries with no penatlies
+  - Add a button to refresh injuries
+- rmuSafe:
+  - don't check repeating sections (for now)
+- Sheet: Disable print button.  I've never got it to work
+- Fancy new edit button on character sheet for attributes on the main list.
+  - Points
+  - Age
+  - Appearance
+  - etc...
+- Can now edit varous creature properties:
+  - Creature stats (visual change only)
+  - Creature level (again, visual only)
+  - Attack: OB, size and type (full updates)
+  - Hits
+  - AT
+  - Base DB (others calculated normally)
+- Make creatures use the same frame style as characters
+- Fix an issue where using more than 1 AP per phase, staggered blocks attacks
+    (@JC Farlan, this is for you).
+- Hack to try and make loading a little faster.
