@@ -150,7 +150,7 @@ async function addModifiers(info)
         return;
         }
         
-    if (info.sourceType != "player" || (info.sourceAttribute.includes("modifier_value") && await sanitizeNumberInput(info, true)))
+    if (info.sourceAttribute.includes("modifier_value") && await sanitizeNumberInput(info, true))
         {
         return;
         }
@@ -273,11 +273,17 @@ async function ammoFromId(id)
     return "none";
     }
 
-on ("clicked:confirm_delete", deleteThing);
+on ("clicked:confirm_delete clicked:repeating_modifiers:delete", deleteThing);
 
-async function deleteThing()
+async function deleteThing(info)
     {
-    var info = {"sourceAttribute": thingToDelete};
+    console.log(info);
+    var prompt = false;
+    if (info.htmlAttributes.name == "act_confirm_delete")
+        {
+        info = {"sourceAttribute": thingToDelete};
+        prompt = true;
+        }
     
     if (info.sourceAttribute.includes("weapons"))
         {
@@ -413,15 +419,20 @@ async function deleteThing()
         }
         
     await removeRepeatingRow("repeating_" + info.sourceAttribute.split('_')[1] + "_" + info.sourceAttribute.split('_')[2]);
-    await setAttrsAsync({"prompt": "-"});
+    
+    if (prompt == true)
+        {
+        await setAttrsAsync({"prompt": "-"});
+        }
         
     if (info.sourceAttribute.includes("modifiers"))
         {
+        console.log("recalculate");
         await recalculateModifiers(info);
         }
     }
 
-on ("clicked:repeating_rings:openringdelete clicked:repeating_disadvantages:delete clicked:repeating_weapons:delete clicked:repeating_armor:delete clicked:repeating_ammo:delete clicked:repeating_advantages:delete clicked:repeating_resources:delete clicked:repeating_melees:delete clicked:repeating_quickactions:delete clicked:repeating_enhancements:delete clicked:repeating_crewrings:delete clicked:repeating_modifiers:delete", openThingDeletePrompt);
+on ("clicked:repeating_rings:openringdelete clicked:repeating_disadvantages:delete clicked:repeating_weapons:delete clicked:repeating_armor:delete clicked:repeating_ammo:delete clicked:repeating_advantages:delete clicked:repeating_resources:delete clicked:repeating_melees:delete clicked:repeating_quickactions:delete clicked:repeating_enhancements:delete clicked:repeating_crewrings:delete", openThingDeletePrompt);
 
 var thingToDelete = "";
 
@@ -463,6 +474,9 @@ async function openThingDeletePrompt(info)
         break;
         case "armor":
             await setAttrsAsync({"delete_text": "Delete armor? This action cannot be undone.", "prompt": "delete"});
+        break;
+        case "modifiers":
+            await setAttrsAsync({"delete_text": "Delete modifier? This action cannot be undone.", "prompt": "delete"});
         break;
         }
     }
@@ -3824,10 +3838,10 @@ async function raiseAttr(info)
 	{
 	var attribute = info.htmlAttributes.name.substring(4, 7);
 	attrToRaise = attribute;
-	var values = await getAttrsAsync(["prompt", attribute, attribute + "_cc", "xp", "cc_points"]);
+	var values = await getAttrsAsync(["prompt", attribute, attribute + "_cc", "xp", "cc_points", attribute + "_mod"]);
 	
-	var attrValue = parseInt(values[attribute]);
-	var attrCC = parseInt(values[attribute + "_cc"]);
+	var attrValue = Number(values[attribute]) - Number(values[attribute + "_mod"]);
+	var attrCC = Number(values[attribute + "_cc"]);
 	
 	if (values.prompt != "cc2")
 		{
@@ -3887,10 +3901,11 @@ on ("clicked:increase_attr", acceptAttributePrompt);
 
 async function acceptAttributePrompt()
 	{
-	var values = await getAttrsAsync([attrToRaise, "xp", "spent_xp"]);
-	var currentValue = parseInt(values[attrToRaise]);
-	var availableXP = parseInt(values.xp);
-	var spentXP = parseInt(values.spent_xp);
+	var values = await getAttrsAsync([attrToRaise, "xp", "spent_xp", attrToRaise + "_xp", attrToRaise + "_mod"]);
+	var currentValue = Number(values[attrToRaise]) - Number(values[attrToRaise + "_mod"]);
+	var availableXP = Number(values.xp);
+	var spentXP = Number(values.spent_xp);
+	var attrXP = Number(values[attrToRaise + "_xp"]);
 	
 	var xpInfo = await getXPData();
     console.log(xpInfo);
@@ -3901,6 +3916,7 @@ async function acceptAttributePrompt()
 	
 	await setAttrsAsync({"prompt": "-",
 						 [attrToRaise]: (currentValue + 1) + "",
+						 [attrToRaise + "_xp"]: "" + (attrXP + 1),
 						 "spent_xp": (spentXP + (currentValue + 1) * xpInfo.attrCost) + ""});
 	}
 	
@@ -4570,10 +4586,46 @@ async function hpBought()
     setXP(null);
     setMaxHP();
     }
+    
+async function unfuckAttributes()
+    {
+    var attrs = ["str", "sta", "agi", "per", "int", "cha", "wil"];
+    var parts = ["", "_territory", "_planet", "_social", "_profession", "_mod", "_xp", "_cc"];
+    var gets = [];
+    
+    for (var i=0; i<7; i++)
+        {
+        for (var j=0; j<parts.length; j++)
+            {
+            gets.push(attrs[i] + parts[j]);
+            }
+        }
+        
+    var values = await getAttrsAsync(gets);
+    
+    for (var i=0; i<7; i++)
+        {
+        var attribute = Number(values[attrs[i]]) - 2;
+        
+        for (var j=1; j<parts.length; j++)
+            {
+            attribute -= Number(values[attrs[i] + parts[j]]);
+            }
+            
+        if (attribute != 0)
+            {
+            console.log(attrs[i] + " unfucked.");
+            await setAttrsAsync({[attrs[i] + "_xp"]: (Number(values[attrs[i] + "_xp"]) + attribute) + ""});
+            }
+        }
+    }
 
 async function init()
 	{
 	await log("Sheet opened.", "sheet");
+	
+	await unfuckAttributes();
+	
 	var ccPrompts = ["cc1", "cc2", "talent-select", "json-import"];
 	var values = await getAttrsAsync(["prompt", "total_xp", "talent_select_prompt_hider", "json_import_prompt_hider", "npc", "pilot_aircraft", "pilot_areal_vehicle", "pilot", "pilot_spacecraft", "intimidate", "convince", "deceive", "lead", "sneak", "hack_security", "hack_locks", "drive_ground_vehicle", "piloting_difficulty", "intimidation_difficulty", "argumentation_difficulty", "deception_difficulty", "leadership_difficulty", "stealth_difficulty", "lock_hacking_difficulty", "driving_difficulty", "skill_difficulty_offset", "page"]);
 	if (!ccPrompts.includes(values.prompt) && values.page == "6")
@@ -6686,7 +6738,7 @@ function getSectionIDsAsync(sectionName){
 		<button type="action" name="act_cancel_prompt" class="small cancel button" style="position: absolute; right: 5px; top: 2px;"></button>
 	</div>
 	<div>
-		<div align="center">
+		<div align="center" style="width: 200px;">
 			<br>
 			<span name="attr_delete_text"></span>
 		</div>
@@ -9045,6 +9097,6 @@ function getSectionIDsAsync(sectionName){
     		</div>
     	</div>
     	
-    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.1 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
+    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.2 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
     </div>
 </div>
