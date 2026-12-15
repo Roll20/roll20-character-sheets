@@ -9344,12 +9344,12 @@ function ashdomChargeMax(formula, v) {
   function recordCheck(project, success) {
     if (project.status !== "active" || project.elapsed + 1e-8 < nextCheckpoint(project))
       throw Error("Finish the work for this checkpoint first.");
-    project.log.push({ time: Date.now(), checkpoint: project.passed + 1, success });
     if (project.downtime) {
       if (!success) throw Error("Downtime crafting does not use checks.");
       project.status = "completed";
       return project;
     }
+    project.log.push({ time: Date.now(), checkpoint: project.passed + 1, success });
     if (success) {
       project.passed++;
       if (project.passed >= project.recipe.skills.length) project.status = "completed";
@@ -9512,10 +9512,7 @@ function ashdomChargeMax(formula, v) {
         " / " +
         project.hours +
         " hours | " +
-        project.passed +
-        " / " +
-        project.recipe.skills.length +
-        " checks passed" +
+        (project.downtime ? "Downtime (no checks)" : project.passed + " / " + project.recipe.skills.length + " checks passed") +
         (active
           ? " | Next: " +
             Number(nextCheckpoint(project).toFixed(3)) +
@@ -9524,7 +9521,7 @@ function ashdomChargeMax(formula, v) {
           : ""),
       [p + "project_skill"]: active && !project.downtime ? "@{" + next + "}" : "0",
       [p + "project_penalty"]: project.recipe.penalty,
-      [p + "project_log"]: project.log
+      [p + "project_log"]: project.downtime ? (active ? "" : "Downtime complete") : project.log
         .map((x) => "Checkpoint " + x.checkpoint + ": " + (x.success ? "Success" : "Failure"))
         .join("\n"),
       [p + "project_reference"]:
@@ -9535,6 +9532,7 @@ function ashdomChargeMax(formula, v) {
           ? "Completed: add " +
             project.recipe.quantity +
             " item(s) manually after any required waiting period."
+          : project.downtime ? "Add the required hours, then select Success / Complete. No roll is required."
           : "Record the skill roll result after finishing each checkpoint.",
     };
   }
@@ -11439,19 +11437,15 @@ function ashdomPostAttack(prefix, mode, target, burst, tier, values, roll, damag
     cs +
     "cf>" +
     cf;
-  let macro =
-    (values.whispertogm || "") +
-    "&{template:ashdomattack} {{title=" +
-    ashdomText(values[prefix + "weapon_name"] || "Weapon") +
-    "}} {{action=" +
-    (mode === "weapon_roll"
+  const actionLabel = (mode === "weapon_roll"
       ? "Single Attack"
       : mode
           .replace(/^attack_/, "target_")
           .split("_")
           .map((word) => word[0].toUpperCase() + word.slice(1))
-          .join(" ")) +
-    "}}";
+          .join(" "));
+  let macro = (values.whispertogm || "") + "&{template:ashdomattack} {{title=" +
+    ashdomText(values[prefix + "weapon_name"] || "Weapon") + "}} {{action=" + actionLabel + "}}";
   if (burst) {
     // Nested inline rolls share one attack die; references only display results.
     let chain = "[[" + attack + "]]";
@@ -11466,18 +11460,18 @@ function ashdomPostAttack(prefix, mode, target, burst, tier, values, roll, damag
     " {{AC=" +
     (group
       ? ashdomNum(values[prefix + "ac_reduction"]) - 2
-      : ashdomText(values[prefix + "ac_reduction"])) +
+      : (ashdomText(values[prefix + "ac_reduction"]) || "0")) +
     "}} {{desc=" +
     ashdomText(values[prefix + "weapon_notes"]) +
     (group ? " Group: double Rads. AC and DT reductions apply to this attack only." : "") +
     "}}";
   if (target) macro += " {{Effect=" + ashdomText(values[target + "_effect"]) + "}}";
-  const dt=group ? ashdomNum(values[prefix+"dt_reduction"])-5 : values[prefix+"dt_reduction"];
+  const dt=group ? ashdomNum(values[prefix+"dt_reduction"])-5 : (values[prefix+"dt_reduction"] || "0");
   const label=burst?"Damage Per Hit":"Damage";
   const type=values[prefix+"weapon_damage_type"]||"";
   if(ashdomYes(values.ashdom_deferred_damage)){
     const id=generateRowID(), p="repeating_attacklog_"+id+"_";
-    const title=(values[prefix+"weapon_name"]||"Weapon")+" - "+mode.replace(/_/g," ");
+    const title=(values[prefix+"weapon_name"]||"Weapon")+" - "+actionLabel;
     const snapshot={title,damage,dt,label,type,used:false};
     const link=values.character_id?"[Roll Damage](~"+values.character_id+"|"+p+"damage)":"See Pending Damage";
     setAttrs({[p+"attack_snapshot"]:JSON.stringify(snapshot),[p+"attack_label"]:title,[p+"attack_message"]:"Pending"},
@@ -11636,7 +11630,7 @@ on("clicked:repeating_attacklog:damage",e=>ashdomRowId("attacklog",e,"damage",id
     if(!a || a.used || !/^[\ddD+\-*/().\s]+$/.test(String(a.damage||""))) return next();
     a.used=true;
     setAttrs({[p+"attack_snapshot"]:JSON.stringify(a),[p+"attack_message"]:"Rolled"},{silent:true},()=>{
-      ashdomPost((v.whispertogm||"")+"&{template:custom} {{title="+ashdomText(a.title)+"}} {{"+(a.label==="Damage Per Hit"?"Damage Per Hit":"Damage")+"=[["+a.damage+"]]}} {{Type="+ashdomText(a.type)+"}} {{DT="+ashdomText(a.dt)+"}}");
+      ashdomPost((v.whispertogm||"")+"&{template:custom} {{title="+ashdomText(a.title)+"}} {{"+(a.label==="Damage Per Hit"?"Damage Per Hit":"Damage")+"=[["+a.damage+"]]}} {{Type="+ashdomText(a.type)+"}} {{DT="+(ashdomText(a.dt)||"0")+"}}");
       next();
     });
   }));
