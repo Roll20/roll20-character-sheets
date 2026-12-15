@@ -2941,6 +2941,20 @@
                   </div>
                 </div>
               </div>
+              <div class="flex-row gap-5 space-between">
+                <div class="attribute-container2 evasion">
+                  <div class="label">Dim. Armory</div>
+                  <div class="value">
+                    <input readonly type="number" name="attr_total_armory_burden" title="@{total_armory_burden}" tabindex="-1" value="0" />
+                  </div>
+                </div>
+                <div class="attribute-container2 evasion">
+                  <div class="label">Alchemy Rig</div>
+                  <div class="value">
+                    <input readonly type="number" name="attr_total_alchemy_burden" title="@{total_alchemy_burden}" tabindex="-1" value="0" />
+                  </div>
+                </div>
+              </div>
             </div>
             <!-- BURDEN & CLIM END -->
             <!-- ARMORS START -->
@@ -3446,7 +3460,7 @@
                             <select name="attr_misc_status" title="@{misc_status}" value="stored">
                               <option value="stored">Base Locker</option>
                               <option value="backpack">Backpack</option>
-                              <option value="deep-storage">Stored</option>
+                              <option value="deep-storage">Deep Storage</option>
                               <option value="armory">Dimensional Armory</option>
                               <option value="adv-kit">Adventurer's Kit</option>
                               <option value="fuel-pack">Fuel Cartridge Pack</option>
@@ -6029,6 +6043,7 @@
         <input type="number" name="attr_total_dodge" hidden />
         <input type="number" name="attr_total_initiative" hidden />
 
+        <input type="number" name="attr_armors_armory" hidden value="0" />
         <input type="number" name="attr_armors_burden" hidden value="0" />
         <input type="number" name="attr_armors_dodge" hidden value="0" />
         <input type="number" name="attr_armors_evasion" hidden value="0" />
@@ -6036,7 +6051,12 @@
         <input type="number" name="attr_armors_block" hidden value="0" />
         <input type="number" name="attr_armors_initiative" hidden value="0" />
 
+        <input type="number" name="attr_weapons_armory" hidden value="0" />
         <input type="number" name="attr_weapons_burden" hidden value="0" />
+
+        <input type="number" name="attr_inventory_alchemy" hidden value="0" />
+        <input type="number" name="attr_inventory_armory" hidden value="0" />
+        <input type="number" name="attr_inventory_burden" hidden value="0" />
 
         <input type="text" name="attr_main_weapon_name" hidden />
         <input type="text" name="attr_main_weapon_type" hidden />
@@ -30859,6 +30879,7 @@
       } else if (ab.roll_select === "default_roll") {
         // Here I should add the new default macros for the abilities using the new logic.
         console.log("Using default roll macro:", ab.default_roll);
+        let defaultRoll = ab.default_roll;
         if (ab.default_roll && ab.default_roll === "missing_macro") {
           console.log("Default roll macro is missing");
           roll2 = `&{template:default} {{name=Missing macro}} {{Description=There is no default macro for this ability or the macro is missing.}}`;
@@ -30876,10 +30897,12 @@
             case "block_defense":
               AtkType1 = "Defense - Block";
               body = "{{Block= Value:[[@{total_block}]]}}";
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "dodge_defense":
               AtkType1 = "Defense - Dodge";
               body = "{{Dodge= Value:[[@{total_dodge}]]}}";
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             // case "fall_damage":
             //   AtkType1 = "Fall/Push Damage";
@@ -30897,52 +30920,62 @@
             case "heavy_attack":
               AtkType1 = "Generic Heavy Attack";
               body = `{{Attack= [[${d20Roll}+${focus}]]}} {{Damage= [[4d6cs>7cf<0+(2*(${power}))]]}} {{Max Dmg= [[4*6+(2*(${power}))]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "heavy_attack_spell":
               AtkType1 = "Spell Heavy Attack";
               body = `{{Attack= [[${d20Roll}+${focus}+@{main_weapon_focus}]]}} {{Damage= [[4d6cs>7cf<0+(2*(${power}+@{main_weapon_power}))]]}} {{Max Dmg= [[4*6+(2*(${power}+@{main_weapon_power}))]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "heavy_attack_weapon":
               AtkType1 = "Weapon Heavy Attack";
               body = `{{Attack= [[${d20Roll}+${focus}+@{main_weapon_focus}]]}} {{Damage= [[4d6cs>7cf<0+(2*(${power}+@{main_weapon_power}))]]}} {{Max Dmg= [[4*6+(2*(${power}+@{main_weapon_power}))]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "light_attack":
               AtkType1 = "Generic Light Attack";
               body = `{{Attack= [[${d20Roll}+${focus}]]}} {{Damage= [[2d4cs>7cf<0+${power}]]}} {{Max Dmg= [[2*4+${power}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "light_attack_spell":
               AtkType1 = "Spell Light Attack";
               body = `{{Attack= [[${d20Roll}+${focus}+@{main_weapon_focus}]]}} {{Damage= [[2d4cs>7cf<0+${power}+@{main_weapon_power}]]}} {{Max Dmg= [[2*4+${power}+@{main_weapon_power}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "light_attack_weapon":
               AtkType1 = "Weapon Light Attack";
               body = `{{Attack= [[${d20Roll}+${focus}+@{main_weapon_focus}]]}} {{Damage= [[2d4cs>7cf<0+${power}+@{main_weapon_power}]]}} {{Max Dmg= [[2*4+${power}+@{main_weapon_power}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "potency_save":
               AtkType1 = "Potency Save";
               body = `{{Potency= [[11+${focus}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "potency_save_spell":
               AtkType1 = "Potency Spell Save";
               body = `{{Potency= [[11+${focus}+@{main_weapon_focus}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "potency_save_eye":
               AtkType1 = "Potency Eye Save";
               body = `{{Potency= [[11+${focus}+@{main_weapon_focus}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "precise_attack_spell":
               AtkType1 = "Spell Precise Attack";
               body = `{{Attack= [[${d20Roll}+(2*(${focus}+@{main_weapon_focus}))]]}} {{Damage= [[2d4cs>7cf<0+${power}+@{main_weapon_power}]]}} {{Max Dmg= [[2*4+${power}+@{main_weapon_power}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             case "precise_attack_weapon":
               AtkType1 = "Weapon Precise Attack";
               body = `{{Attack= [[${d20Roll}+(2*(${focus}+@{main_weapon_focus}))]]}} {{Damage= [[2d4cs>7cf<0+${power}+@{main_weapon_power}]]}} {{Max Dmg= [[2*4+${power}+@{main_weapon_power}]]}}`;
+              roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
               break;
             default:
-              console.log("???");
+              roll2 = ab.default_roll;
           }
-          roll2 = `&{template:default} {{name=@{name} ❖ ${AtkType1}}} ${body}`;
-          console.log("roll2", roll2);
+          // console.log("roll2", roll2);
           // here we will resolve the default roll macro from the abilityMacroMap
         }
       } else if (ab.roll_select === "missing_macro") {
@@ -31129,6 +31162,7 @@
             let totalBlock = 0;
             let totalInitiative = 0;
             let totalBurden = 0;
+            let totalDArmory = 0;
             ids.forEach((id) => {
               if (values[`repeating_armors_${id}_armor_status`] === "worn") {
                 totalBurden += parseFloat(values[`repeating_armors_${id}_armor_burden`]) || 0;
@@ -31139,10 +31173,13 @@
                 totalInitiative += parseFloat(values[`repeating_armors_${id}_armor_initiative`]) || 0;
               } else if (values[`repeating_armors_${id}_armor_status`] === "backpack") {
                 totalBurden += parseFloat(values[`repeating_armors_${id}_armor_burden`]) || 0;
+              } else if (values[`repeating_armors_${id}_armor_status`] === "armory") {
+                totalDArmory += parseFloat(values[`repeating_armors_${id}_armor_burden`]) || 0;
               }
               return;
             });
             setAttrs({
+              armors_armory: totalDArmory,
               armors_burden: totalBurden,
               armors_evasion: totalEvasion,
               armors_dodge: totalDodge,
@@ -31175,6 +31212,7 @@
           );
           ifPC(fields, function (values) {
             let totalBurden = 0;
+            let totalDArmory = 0;
             ids.forEach((id) => {
               if (values[`repeating_weapons_${id}_weapon_status`] === "backpack") {
                 totalBurden += parseFloat(values[`repeating_weapons_${id}_weapon_burden`]) || 0;
@@ -31191,10 +31229,12 @@
                   main_weapon_crit: values[`repeating_weapons_${id}_weapon_crit`],
                   main_weapon_customroll: values[`repeating_weapons_${id}_weapon_customroll`],
                 });
+              } else if (values[`repeating_weapons_${id}_weapon_status`] === "armory") {
+                totalDArmory += parseFloat(values[`repeating_weapons_${id}_weapon_burden`]) || 0;
               }
               return;
             });
-            setAttrs({ weapons_burden: totalBurden });
+            setAttrs({ weapons_burden: totalBurden, weapons_armory: totalDArmory });
           });
         });
       },
@@ -31222,6 +31262,7 @@
         );
         ifPC(fields, function (values) {
           let totalBurden = 0;
+          let totalDArmory = 0;
           let mainHandFound = false;
 
           if (values[`repeating_weapons_${tID}_weapon_status`] === "main-hand") {
@@ -31263,6 +31304,8 @@
             } else if (values[`repeating_weapons_${id}_weapon_status`] === "main-hand") {
               mainHandFound = true;
               totalBurden += parseFloat(values[`repeating_weapons_${id}_weapon_burden`]) || 0;
+            } else if (values[`repeating_weapons_${id}_weapon_status`] === "armory") {
+              totalDArmory += parseFloat(values[`repeating_weapons_${id}_weapon_burden`]) || 0;
             }
           });
 
@@ -31276,7 +31319,7 @@
             setAttrs({ [`main_weapon_customroll`]: "" });
           }
 
-          setAttrs({ weapons_burden: totalBurden });
+          setAttrs({ weapons_burden: totalBurden, weapons_armory: totalDArmory });
         });
       });
     });
@@ -31555,28 +31598,50 @@
         ifPC(fields, function (values) {
           // let totalBurden = 0;
           let totalBurden = 0;
+          let totalDArmory = 0;
+          let totalAlchemy = 0;
           ids.forEach((id) => {
             let amount = parseInt(values[`repeating_miscs_${id}_misc_amount`]) || 1;
-            if (amount < 1) amount = 1;
+            if (amount < 1) amount = 0;
             if (values[`repeating_miscs_${id}_misc_status`] === "backpack") {
               totalBurden += amount * parseFloat(values[`repeating_miscs_${id}_misc_burden`]) || 0;
+            } else if (values[`repeating_miscs_${id}_misc_status`] === "armory") {
+              totalDArmory += amount * parseFloat(values[`repeating_miscs_${id}_misc_burden`]) || 0;
+            } else if (values[`repeating_miscs_${id}_misc_status`] === "alchemy-rig") {
+              totalAlchemy += amount * parseFloat(values[`repeating_miscs_${id}_misc_burden`]) || 0;
             }
             return;
           });
           setAttrs({
             inventory_burden: totalBurden,
+            inventory_armory: totalDArmory,
+            inventory_alchemy: totalAlchemy,
           });
         });
       });
     });
 
     // Recalculate total burden
-    on("change:armors_burden change:weapons_burden change:inventory_burden", function () {
-      ifPC(["armors_burden", "weapons_burden", "inventory_burden"], function (values) {
-        let totalBurden = (parseFloat(values.armors_burden) || 0) + (parseFloat(values.weapons_burden) || 0) + (parseFloat(values.inventory_burden) || 0);
-        setAttrs({ total_burden: totalBurden });
-      });
-    });
+    on(
+      "change:armors_burden change:armors_armory change:weapons_burden change:weapons_status change:weapons_armory change:inventory_status change:inventory_burden change:inventory_armory change:inventory_alchemy",
+      function () {
+        ifPC(
+          ["armors_burden", "armors_armory", "weapons_burden", "weapons_armory", "inventory_burden", "inventory_armory", "inventory_alchemy"],
+          function (values) {
+            let totalBurden = (parseFloat(values.armors_burden) || 0) + (parseFloat(values.weapons_burden) || 0) + (parseFloat(values.inventory_burden) || 0);
+            let totalDArmory = (parseFloat(values.armors_armory) || 0) + (parseFloat(values.weapons_armory) || 0);
+            let totalAlchemy = parseFloat(values.inventory_alchemy) || 0;
+
+            let newObj = {
+              total_burden: totalBurden,
+              total_alchemy_burden: totalAlchemy,
+              total_armory_burden: totalDArmory,
+            };
+            setAttrs(newObj);
+          },
+        );
+      },
+    );
 
     // Recalculate total guard bonus
     on("change:armors_guard change:toughness", function () {
