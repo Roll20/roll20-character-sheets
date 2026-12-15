@@ -27,6 +27,7 @@ Relevant character sheet versions
 * 20261018: New base values, new advantages/disadvantages related to movement/encumbrance
 * 20261111: Correction for 20261018
 * 20261206: Sleep duration
+* 20261212: Sleep, regeneration factors
 */
 function migrationCheck()
 {
