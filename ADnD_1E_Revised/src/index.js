@@ -1952,7 +1952,7 @@ versionator = async (current_version, final_version) => {
 };
 
 on('sheet:opened', async () => {
-  const final_version = 1.742; // must be >= last update versionator()
+  const final_version = 1.743; // must be >= last update versionator()
   const v = await getAttrsAsync(['sheet_version', 'old_character']);
   let current_version = float(v.sheet_version);
   // New Sheet?
@@ -7747,54 +7747,77 @@ on(
       const totalRoll = int(roll.results.attack1.result);
       const bestAcHitMethod = int(v.best_ac_hit_method) || 0;
       let bestAC = 0;
-
-      // Option 0: RAW (total adjusted roll)
-      if (bestAcHitMethod === 0) {
-        if (totalRoll < 20) {
-          bestAC = THAC0 - totalRoll;
-        } else if (totalRoll <= 25) {
-          bestAC = THAC0 - 25;
-        } else {
-          bestAC = THAC0 - totalRoll - 5;
-        }
-      }
-      // Option 1: Nat20 Always Hits (Any AC)
-      else if (bestAcHitMethod === 1) {
-        if (d20 === 20) {
-          bestAC = -99; // Auto-hit bypass
-        } else if (totalRoll < 20) {
-          bestAC = THAC0 - totalRoll;
-        } else if (totalRoll <= 25) {
-          bestAC = THAC0 - 25;
-        } else {
-          bestAC = THAC0 - totalRoll - 5;
-        }
-      }
-      // Option 2: DMG p82 Official Clarification
-      else if (bestAcHitMethod === 2) {
-        if (d20 === 20) {
-          if (totalRoll < 20) {
-            bestAC = THAC0 - 25; // Penalties frozen on plateau
-          } else {
-            bestAC = THAC0 - totalRoll - 5; // unfreezes bonuses for target numbers 21+
-          }
-        } else {
+      // Hit Tables use repeating 20's
+      if (!useTHAC0) {
+        // Option 0: RAW (total adjusted roll)
+        if (bestAcHitMethod === 0) {
           if (totalRoll < 20) {
             bestAC = THAC0 - totalRoll;
+          } else if (totalRoll <= 25) {
+            bestAC = THAC0 - 25;
           } else {
-            bestAC = THAC0 - 25; // totalRoll >= 20 reaches but cannot extend past plateau without a Nat 20
+            bestAC = THAC0 - totalRoll - 5;
+          }
+        }
+        // Option 1: Nat20 Always Hits (Any AC)
+        else if (bestAcHitMethod === 1) {
+          if (d20 === 20) {
+            bestAC = '≤-10'; // Auto-hit bypass
+          } else if (totalRoll < 20) {
+            bestAC = THAC0 - totalRoll;
+          } else if (totalRoll <= 25) {
+            bestAC = THAC0 - 25;
+          } else {
+            bestAC = THAC0 - totalRoll - 5;
+          }
+        }
+        // Option 2: DMG p82 Official Clarification
+        else if (bestAcHitMethod === 2) {
+          if (d20 === 20) {
+            if (totalRoll < 20) {
+              bestAC = THAC0 - 25; // Penalties frozen on plateau
+            } else {
+              bestAC = THAC0 - totalRoll - 5; // unfreezes bonuses for target numbers 21+
+            }
+          } else {
+            if (totalRoll < 20) {
+              bestAC = THAC0 - totalRoll;
+            } else {
+              bestAC = THAC0 - 25; // totalRoll >= 20 reaches but cannot extend past plateau without a Nat 20
+            }
+          }
+        } else {
+          // bestAcHitMethod value not recognized use RAW
+          if (totalRoll < 20) {
+            bestAC = THAC0 - totalRoll;
+          } else if (totalRoll <= 25) {
+            bestAC = THAC0 - 25;
+          } else {
+            bestAC = THAC0 - totalRoll - 5;
           }
         }
       } else {
-        // bestAcHitMethod value not recognized use RAW
-        if (totalRoll < 20) {
+        // THAC0 DO NOT use repeating 20's
+        // Option 0: RAW (total adjusted roll)
+        if (bestAcHitMethod === 0) {
           bestAC = THAC0 - totalRoll;
-        } else if (totalRoll <= 25) {
-          bestAC = THAC0 - 25;
-        } else {
-          bestAC = THAC0 - totalRoll - 5;
+        }
+        // Option 1: Nat20 Always Hits (Any AC)
+        else if (bestAcHitMethod === 1) {
+          if (d20 === 20) {
+            bestAC = '≤-10'; // Auto-hit bypass
+          } else {
+            bestAC = THAC0 - totalRoll;
+          }
+        }
+        // Option 2: DMG p82 Official Clarification
+        // doesn't apply to THAC0
+        else {
+          // bestAcHitMethod value not recognized use RAW
+          bestAC = THAC0 - totalRoll;
         }
       }
+
       finishRoll(roll.rollId, {
         //'name of key': 'computed value'
         // hides "hits AC" in roll based on sheet settings
