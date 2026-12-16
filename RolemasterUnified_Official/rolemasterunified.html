@@ -11420,7 +11420,7 @@ Sheet Version: <span name='attr_version'></span>
 
 <br>
 
-Revision a5e8fad52264e05438bbd2d771acd34d542f54c3
+Revision 3edd8ca07e080264f33f7cfcd37b11a15e20689d
 
 
 <hr>
@@ -14625,7 +14625,11 @@ RMUSkills.edsSkillSpecUpdate = function (specinfo) {
       if (data[skillbonus]) {
 	b.addIndent(+data[skillbonus], "", data[skillbonusinfo])
       }
-    
+
+      if (specinfo.stat) {
+	b.add(parseIntDefault(data[specinfo.stat], 0), getStatNameFromAbbr(specinfo.stat))
+      }
+
       if (data[specbonusmisc]) {
 	// Get misc bonuses
 	b.addMisc("Other", data[specbonusmisc])
@@ -27767,7 +27771,7 @@ onCheck('clicked:repeating_specificinjury:deleteitem', (ev) => {
  */
 
 //FIXME: update this boy
-const currentVersion = 23;
+const currentVersion = 24;
 
 onCheck("sheet:opened", (x) => {
     'use strict';
@@ -27819,7 +27823,7 @@ function doVersionCheck(version, sheettype) {
   const oldversion = version;
   if (version == 'latest') {
     // New character... we are done
-    version = 23;
+    version = 24;
   }
 
   if (version == 1) {
@@ -27827,25 +27831,8 @@ function doVersionCheck(version, sheettype) {
     version = 2;
   }
 
-  version = 3;
-
-  version = 4;
-
-  version = 5;
-
-  version = 6;
-
-  version = 7;
-
-  version = 8;
-
-  version = 9;
-
-  version = 10;
-  
-  version = 11;
-
-  version = 12;
+  // Versions 2 to 13 need no changes.
+  if (version < 14) version = 14;
 
   if (version == 14) {
     console.log("Upgrade to V15: Fix racial HP bonus")
@@ -27874,7 +27861,7 @@ function doVersionCheck(version, sheettype) {
     version = 18;
   }
 
-  version = 19;
+  if (version < 19) version = 19;
 
   if (version == 19) {
     // Update movements for creatures 
@@ -27907,6 +27894,14 @@ function doVersionCheck(version, sheettype) {
       updateMentalEndurance();
     }
     version = 23;
+  }
+
+  if (version == 23) {
+    // Specialization bonuses (eg Unarmed: Strikes) were missing their stat.
+    if (sheettype == 'playersheet') {
+      counterincrement("skillrefresh");
+    }
+    version = 24;
   }
 
   if (oldversion != version) {
@@ -27943,18 +27938,6 @@ function upgradeV1to2() {
       });
 
   });
-}
-
-/**
- * Version 2 may have two realm stats listed in scr misc.
- * delete the 'Realm Stat Bonus' field.
- */
-function upgradeV2to3() {
-  'use strict';
-}
-
-function upgradeV3to4() {
-  'use strict';
 }
 
 const upgradeSkillList = {

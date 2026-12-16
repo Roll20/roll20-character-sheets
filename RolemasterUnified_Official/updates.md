@@ -1,3 +1,12 @@
+# 2026-12-16
+
+- Skills:
+  - Specialisations with their own stat (eg Unarmed: Strikes) now include it,
+    and update when it changes.
+- Sheet upgrades no longer re-run every time a sheet is opened.
+- Remove unused upgrade functions
+- Fix version ranges for old versions (< 12)
+
 # 2026-12-10
 
 - Test Support:
