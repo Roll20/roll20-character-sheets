@@ -51,6 +51,8 @@ async function checkDamage(info)
             
         await setAttrsAsync(sets);
         }
+        
+    await equipWeapon(info);
     }
 
 on("change:repeating_weapons:weapon_ammo_id", checkID);
@@ -166,15 +168,15 @@ async function addModifiers(info)
         
     var values = await getAttrsAsync(gets);
     
-    var sets = {"str_mod": 0, "sta_mod": 0, "agi_mod": 0, "per_mod": 0, "int_mod": 0, "cha_mod": 0, "wil_mod": 0};
+    var sets = {"str_mod": 0, "sta_mod": 0, "agi_mod": 0, "per_mod": 0, "int_mod": 0, "cha_mod": 0, "wil_mod": 0, "str_pmod": 0, "sta_pmod": 0, "agi_pmod": 0, "per_pmod": 0, "int_pmod": 0, "cha_pmod": 0, "wil_pmod": 0};
     
     for (var i=0; i<ids.length; i++)
         {
         var num = Number(values["repeating_modifiers_" + ids[i] + "_modifier_value"]);
-        sets[values["repeating_modifiers_" + ids[i] + "_modifier_attribute"] + "_mod"] += num;
+        sets[values["repeating_modifiers_" + ids[i] + "_modifier_attribute"]] += num;
         }  
         
-    var attrs = ["str_mod", "sta_mod", "agi_mod", "per_mod", "int_mod", "cha_mod", "wil_mod"];
+    var attrs = ["str_mod", "sta_mod", "agi_mod", "per_mod", "int_mod", "cha_mod", "wil_mod", "str_pmod", "sta_pmod", "agi_pmod", "per_pmod", "int_pmod", "cha_pmod", "wil_pmod"];
         
     for (var i=0; i<attrs.length; i++)
         {
@@ -207,7 +209,7 @@ async function reequip(info)
         }
         
     console.log(info);
-    equipWeapon(info);
+    await equipWeapon(info);
     }
     
 on("change:repeating_armor:armor_name change:repeating_armor:armor_da change:repeating_armor:armor_cmr change:repeating_armor:armor_slow change:repeating_armor:armor_hp change:repeating_armor:armor_max_hp change:repeating_armor:armor_bonus_hp change:repeating_armor:armor_max_bonus_hp", reequipArmor);
@@ -996,12 +998,11 @@ async function backToCC1(info)
 
 async function initTalentSelects()
     {
-    //console.log("initing");
+    console.log("initing");
     var values = await getAttrsAsync(["planet_select", "talent0", "talent1", "talent2", "talent3", "talent4", "territory_select"]);
     
     if (values.territory_select == "omkinara")
         {
-        console.log("omki!");
         await setAttrsAsync({"hide_omkinara_talents": "0"});
         }
         else
@@ -1009,11 +1010,16 @@ async function initTalentSelects()
         await setAttrsAsync({"hide_omkinara_talents": "1"});
         }
         
+    console.log("2");
+        
     if (values.talent0 != "" || values.talent1 != "" || values.talent2 != "" || values.talent3 != "" || values.talent4 != "")
         {
         setTalentSelects({"sourceType": "player", "sourceAttribute": "9"});
         return;
         }
+        
+    
+    console.log("3");
         
     var planetFirst = "";
     
@@ -1046,6 +1052,7 @@ async function initTalentSelects()
         
     var sets = {"talent0": "bridge_tech", "talent1": "mounted_weaponry", "talent2": planetFirst, "talent3": "bridge_tech", "talent4": "mounted_weaponry"};
     
+    console.log("4");
     //console.log(planetFirst);
         
     await setAttrsAsync(sets);
@@ -1070,7 +1077,7 @@ var talents =
 	{label: "Melee", value: "melee"},
 	{label: "Reaction", value: "reaction"},
 	{label: "Notice", value: "notice"},
-	{label: "Hack Security", value: "hack_security"},
+	{label: "Lock Hacking", value: "lock_hacking"},
 	{label: "Sleight of Hand", value: "sleight_of_hand"},
 	{label: "Stealth", value: "stealth"},
 	{label: "Astronomy", value: "astronomy"},
@@ -1766,6 +1773,10 @@ async function equipWeapon(info)
                 {
                 count++;
                 var ammo = await ammoFromId(values["repeating_weapons_" + ids[i] + "_weapon_ammo_id"]);
+                if (ammo == "none")
+                    {
+                    ammo = {"damage": "0"};
+                    }
                 equipInfo.push({"name": values["repeating_weapons_" + ids[i] + "_weapon_name"],
                                 "bonus": values["repeating_weapons_" + ids[i] + "_weapon_modifier"],
                                 "damage": ammo["damage"],
@@ -1932,12 +1943,12 @@ async function ccBackToTalents()
 	await setXP(null);
 	}
 
-var arduloM2 = {name: "Ardulo -M2-", description: "", spread:"2", burst: "0", volley: "0", clip_ammo:"7", clip_capacity:"7", ammo:"1"};
-var yamainu = {name: "Hamaji Yamainu", description: "", spread:"2", burst: "0", volley: "0", clip_ammo:"13", clip_capacity:"13", ammo:"1"};
-var electroPistol = {name: "Electro Pistol", description: "damage: 1d6 electrical", spread:"6", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:""};
-var arduloT4 = {name: "Ardulo T4", description: "Tiny, easily concealable", spread:"2", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:"1"};
-var arduloMinotaur = {name: "Ardulo Minotaur", description: "", spread:"3", burst: "0", volley: "0", clip_ammo:"8", clip_capacity:"8", ammo:"1"};
-var laserPistol = {name: "Laser Pistol", description: "damage: 1d6 + 1 thermal", spread:"1", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:""};
+var arduloM2 = {name: "Ardulo M2", desc: "", spread:"2", burst: "0", volley: "0", clip_ammo:"7", clip_capacity:"7", ammo:"1"};
+var yamainu = {name: "Hamaji Yamainu", desc: "", spread:"2", burst: "0", volley: "0", clip_ammo:"13", clip_capacity:"13", ammo:"1"};
+var electroPistol = {name: "Electro Pistol", desc: "", spread:"4", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:"1"};
+var arduloT4 = {name: "Ardulo T4", desc: "Tiny, easily concealable", spread:"2", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:"1"};
+var arduloMinotaur = {name: "Ardulo Minotaur", desc: "", spread:"3", burst: "0", volley: "0", clip_ammo:"8", clip_capacity:"8", ammo:"1"};
+var laserPistol = {name: "Laser Pistol", desc: "", spread:"1", burst: "0", volley: "0", clip_ammo:"5", clip_capacity:"5", ammo:"1"};
 
 var combatPolymerSuit = {name: "Combat Polymer Suit", da: "1", slow:"0", hp:"1", max_hp:"1", bonus_hp:"0", max_bonus_hp:"0", cmr:"15"};
 var lightMilitiaArmor = {name: "Light Militia Armor", da: "2", slow:"1", hp:"1", max_hp:"1", bonus_hp:"0", max_bonus_hp:"0", cmr:"10"};
@@ -2041,15 +2052,15 @@ async function closeCC()
 	        switch (values2.saturnada_creature)
 	            {
 	            case "1":
-	                await setAttrsAsync({"notes": "Charge beast: Strength 6, Agility 7, Stamina 5, Perception 4, Intelligence 2, Charisma 2, Willpower 2\nMelee 5, Endurance 4, Reaction 5, DA 1, movement: 2m/AP, 8 AP/turn, 25 HP."});
+	                await setAttrsAsync({"companions": "Charge beast: Strength 6, Agility 7, Stamina 5, Perception 4, Intelligence 2, Charisma 2, Willpower 2\nMelee 5, Endurance 4, Reaction 5, DA 1, movement: 2m/AP, 8 AP/turn, 25 HP."});
 	            break;
 	            
 	            case "2":
-	                await setAttrsAsync({"notes": "Flixy: A flixy is a companion animal, its statistics varying widely between different individuals."});
+	                await setAttrsAsync({"companions": "Flixy: A flixy is a companion animal, its statistics varying widely between different individuals."});
 	            break;
 	            
 	            case "3":
-	                await setAttrsAsync({"notes": "Terenchar swarm: The swarm’s range is 500m and can transmit information via flying back to the command module. Transmitted information includes layout of the area, number, size and thermal footprint of occupants. The swarm comes with a mechanical hive and a command module."});
+	                await setAttrsAsync({"companions": "Terenchar swarm: The swarm’s range is 500m and can transmit information via flying back to the command module. Transmitted information includes layout of the area, number, size and thermal footprint of occupants. The swarm comes with a mechanical hive and a command module."});
 	            break;
 	            }
 	    break;
@@ -2063,7 +2074,7 @@ async function closeCC()
         	        await setAttrsAsync({["repeating_advantages_" + id + "_advantage_name"]: "Hacker",
         	                             ["repeating_advantages_" + id + "_advantage_cost"]: "0",
 	                                     ["repeating_advantages_" + id + "_advantage_description"]: "You have a jailbroken tablet."});
-	                await setAttrsAsync({"notes": "Mk 201 Stinger Combat Companion\nHardware: Frame II, Hydraulic Leg *4 configured in a spider pattern, Camera * 2, Armor plating 2, Brain I, Pistol slot II, Battery (8), Head, Shield Generator I (Ballistic)\nSoftware: Pistol aimer I, Targeter I, Remote control managers\nStats: HP: 10 + 20 ballistic shield, DA: 2, +5 Perception, +2 Aim, AP/turn: 6, Speed: 1m/AP"});
+	                await setAttrsAsync({"companions": "Mk 201 Stinger Combat Companion\nHardware: Frame II, Hydraulic Leg *4 configured in a spider pattern, Camera * 2, Armor plating 2, Brain I, Pistol slot II, Battery (8), Head, Shield Generator I (Ballistic)\nSoftware: Pistol aimer I, Targeter I, Remote control managers\nStats: HP: 10 + 20 ballistic shield, DA: 2, +5 Perception, +2 Aim, AP/turn: 6, Speed: 1m/AP"});
 	            break;
 	            
 	            case "3":
@@ -2071,7 +2082,7 @@ async function closeCC()
         	        await setAttrsAsync({["repeating_advantages_" + id + "_advantage_name"]: "Robot Companion",
         	                             ["repeating_advantages_" + id + "_advantage_cost"]: "0",
 	                                     ["repeating_advantages_" + id + "_advantage_description"]: "You have a robot."});
-	                await setAttrsAsync({"notes": "Mk 17 Scout Companion\nHardware: Frame I, Antigrav driving I, Camera * 2, Infrared Camera, Microphone, Chemical Analyzer, Brain II, Head, Broadband Radio, Battery III\nSoftware: Watcher, Remote control manager, Audio/video recorder, Broadband communicator"});
+	                await setAttrsAsync({"companions": "Mk 17 Scout Companion\nHardware: Frame I, Antigrav driving I, Camera * 2, Infrared Camera, Microphone, Chemical Analyzer, Brain II, Head, Broadband Radio, Battery III\nSoftware: Watcher, Remote control manager, Audio/video recorder, Broadband communicator\nStats: HP: 5, AP/turn: 6, Speed: 1m/AP"});
 	            break;
 	            }
 	    break;
@@ -2093,8 +2104,42 @@ async function closeCC()
 	    case "zaidong":
 	        var values2 = await getAttrsAsync(["zaidong_augmentation"]);
 	        var id = await addLine({"htmlAttributes": "enhancements"});
+	        var description = "";
+	        
+	        switch (values2.zaidong_augmentation)
+	            {
+	            case "Acceleration I":
+	                description = "Gain +6 AP on the first round of combat.";
+	            break;
+	            
+	            case "Cerebral Revitalization":
+	                description = "You sleep half as much as other humans do and react more quickly, gaining +3 to initiative.";
+	            break;
+	            
+	            case "Cosmetic Alteration":
+	                description = "Your appearance changes in a selected way, but it can’t give the character any useful abilities.";
+	            break;
+	            
+	            case "Enhanced Metabolism":
+	                description = "You eat and hydrate half as much as normal humans of your size do. When you push yourself to the limit you use the resources of your body to greater effect: your sprint speed is 2.5 times your normal move speed.";
+	            break;
+	            
+	            case "Extra Limbs":
+	                description = "You gain access to an extra pair of limbs. Arms or legs, your choice, but those are the options with this particular augmentation.";
+	            break;
+	            
+	            case "Immune Boost":
+	                description = "You get +4 to checks to resist sickness and poison.";
+	            break;
+	            
+	            case "Suction Pads":
+	                description = "Your hands and the bottom of your feet are covered in suction pads, allowing you to cling to any surface with ease. This enables you to climb even smooth, vertical surfaces and you are never at risk of dropping an item from your hand.";
+	            break;
+	            }
+	        
 	        await setAttrsAsync({["repeating_enhancements_" + id + "_enhancement_name"]: values2.zaidong_augmentation,
-	                             ["repeating_enhancements_" + id + "_enhancement_type"]: "augmentation"});
+	                             ["repeating_enhancements_" + id + "_enhancement_type"]: "augmentation",
+	                             "hide_enhancements_header": "0", "hide_advantages_header": "1"});
 	    break;
 	    
 	    case "gavadai":
@@ -2112,6 +2157,7 @@ async function closeCC()
 	            
 	           case "3":
 	                description = "You were born a Gavadai heartfolk.";
+	                await setAttrsAsync({"heartfolk_bonus": "10"});
 	           break;
 	            
 	           case "4":
@@ -2161,7 +2207,8 @@ async function closeCC()
 	                             ["repeating_advantages_" + id + "_advantage_description"]: "You are considered to have +3 Stamina for the purposes of installing cyberware."});
 	        var id2 = await addLine({"htmlAttributes": "enhancements"});
 	        await setAttrsAsync({["repeating_enhancements_" + id2 + "_enhancement_name"]: "Syndeel neurocom",
-	                             ["repeating_enhancements_" + id2 + "_enhancement_type"]: "cyberware"});
+	                             ["repeating_enhancements_" + id2 + "_enhancement_type"]: "cyberware",
+	                             "hide_ehancements_header": "0"});
 	    break;
 	    
 	    case "alliance":
@@ -2173,7 +2220,8 @@ async function closeCC()
 	        await setAttrsAsync({"hide_disadvantages_header": "0",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_name"]: "Soft hearted",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_cost"]: "0",
-	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You can't abide injustice."});
+	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You can't abide injustice.",
+	                             "hide_disadvantages_header": "0"});
 	    break;
 	    
 	    case "imperial":
@@ -2185,7 +2233,8 @@ async function closeCC()
 	        await setAttrsAsync({"hide_disadvantages_header": "0",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_name"]: "Imperial",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_cost"]: "0",
-	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You have to keep your origin a secret or be hunted."});
+	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You have to keep your origin a secret or be hunted.",
+	                             "hide_disadvantages_header": "0"});
 	    break;
 	    
 	    case "pirate":
@@ -2197,7 +2246,8 @@ async function closeCC()
 	        await setAttrsAsync({"hide_disadvantages_header": "0",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_name"]: "Psychopath",
 	                             ["repeating_disadvantages_" + id2 + "_disadvantage_cost"]: "0",
-	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You are a monstrous psychopath."});
+	                             ["repeating_disadvantages_" + id2 + "_disadvantage_description"]: "You are a monstrous psychopath.",
+	                             "hide_disadvantages_header": "0"});
 	    break;
 	    }
 	
@@ -2317,7 +2367,8 @@ async function closeCC()
                                  ["repeating_weapons_" + id + "_weapon_volley"]: "0",
                                  ["repeating_weapons_" + id + "_weapon_clip_ammo"]: "1",
                                  ["repeating_weapons_" + id + "_weapon_clip_capacity"]: "1",
-                                 ["repeating_weapons_" + id + "_weapon_ammo"]: "CFC"});
+                                 ["repeating_weapons_" + id + "_weapon_ammo"]: "CFC",
+                                 ["repeating_weapons_" + id + "_weapon_description"]: "The scorpion fires a cable and attaches it to the point of impact. The second end may be fired with a second shot or it can stay attached to the weapon."});
 	        ccWeapon = arduloM2;
 	        ccArmor = combatPolymerSuit;
 	        ccAmmo = ammoA;
@@ -2406,6 +2457,7 @@ async function closeCC()
                          ["repeating_weapons_" + id + "_weapon_clip_ammo"]: ccWeapon.clip_ammo,
                          ["repeating_weapons_" + id + "_weapon_clip_capacity"]: ccWeapon.clip_capacity,
                          ["repeating_weapons_" + id + "_weapon_ammo"]: ccWeapon.ammo,
+                         ["repeating_weapons_" + id + "_weapon_description"]: ccWeapon.desc,
                          ["repeating_armor_" + id2 + "_armor_name"]: ccArmor.name,
                          ["repeating_armor_" + id2 + "_armor_da"]: ccArmor.da,
                          ["repeating_armor_" + id2 + "_armor_cmr"]: ccArmor.cmr,
@@ -2798,7 +2850,7 @@ async function setCharacterInfo(info)
 
 async function setAttribute(attribute)
 	{
-	var values = await getAttrsAsync([attribute+"_territory", attribute+"_social", attribute+"_planet", attribute+"_profession", attribute+"_xp", attribute+"_cc", attribute+"_mod"]);
+	var values = await getAttrsAsync([attribute+"_territory", attribute+"_social", attribute+"_planet", attribute+"_profession", attribute+"_xp", attribute+"_cc", attribute+"_mod", attribute+"_pmod"]);
 	var t = Number(values[attribute+"_territory"]);
 	var s = Number(values[attribute+"_social"]);
 	var l = Number(values[attribute+"_planet"]);
@@ -2806,8 +2858,9 @@ async function setAttribute(attribute)
 	var x = Number(values[attribute+"_xp"]);
 	var c = Number(values[attribute+"_cc"]);
 	var m = Number(values[attribute+"_mod"]);
+	var pm = Number(values[attribute+"_pmod"]);
 	
-	setAttrsAsync({[attribute]: 2 + t + s + l + p + x + c + m});
+	setAttrsAsync({[attribute]: (2 + t + s + l + p + x + c + m + pm) + ""});
 	}
 	
 async function setAttributes()
@@ -3296,7 +3349,12 @@ async function rollAttribute()
 	
 	if (rollToGM == "1")
 	    {
-	    rollString = "/w gm &{template:";
+	    rollString = "/s &{template:";
+	    }
+	    
+	if (rollToGM == "2")
+	    {
+	    rollString = "/ss &{template:";
 	    }
 	
 	if (values.intensity == "1")
@@ -3319,17 +3377,51 @@ async function rollAttribute()
 
 var attrToRoll;
 
-on ("clicked:open_attribute", openAttrRoll);
+$20('button.attribute-check').on('click', openAttrRoll);
 
 async function openAttrRoll(info)
 	{
-	console.log("Opening");
+	console.log(info);
 	attrToRoll = info.htmlAttributes.value.split(" ")[0];
 	rollToGM = info.htmlAttributes.value.split(" ")[2];
-	var name = attributeNames[name];
+	var intensityC = Number(info.htmlAttributes.value.split(" ")[1]);
+	var name = attributeNames[attrToRoll];
+	
+	if (info.htmlAttributes.value.split(" ")[1] == "0")
+	    {
+	    name = "LI " + name;
+	    }
+	    else
+	    {
+	    name = "HI " + name;
+	    }
+	
+	var title = name + " Check";
+	
+	if (info.altKey)
+	    {
+	    if (rollToGM == "0")
+	        {
+	        rollToGM = "1";
+	        var title = "S " + name + " Check";
+	        intensityC += 2;
+	        }
+	        else
+	        {
+	        rollToGM = "0";
+	        }
+	        
+	    if (info.ctrlKey)
+	        {
+	        rollToGM = "2";
+	        var title = "SS " + name + " Check";
+	        intensityC += 2;
+	        }
+	    }
 		
 	await setAttrsAsync({"prompt": "attr-roll",
-			  			 "attribute_roll_title": "Roll " + name,
+			  			 "attribute_roll_title": title,
+	                     "intensityC": intensityC + "",
 	                     "intensity": info.htmlAttributes.value.split(" ")[1]});
 	}
 
@@ -3407,7 +3499,12 @@ async function rollSkill(info)
 	var rollString = "&{template:";
 	if (rollToGM == "1")
 	    {
-	    rollString = "/w gm &{template:"
+	    rollString = "/s gm &{template:"
+	    }
+	    
+	if (rollToGM == "2")
+	    {
+	    rollString = "/ss gm &{template:"
 	    }
 	
 	if (values.intensity == "1")
@@ -3466,31 +3563,58 @@ function skillCheckCallback(results)
 var skillToRoll;
 var rollToGM;
 
-on ("clicked:roll_skill", openRollPrompt);
+$20('button.skill-check').on('click', openRollPrompt);
 
 async function openRollPrompt(info)
 	{
 	var params = info.htmlAttributes.value.split(" ");
 	skillToRoll = params[0];
 	rollToGM = params[2];
+	var intensityC = Number(params[1]);
 	
-	console.log(skillToRoll + " " + rollToGM);
+	var name = (await skillToName(skillToRoll)) + " Check";
+	var title;
 	
-	var values = await getAttrsAsync([skillToRoll, skillToRoll + "_training_time"]);
-	
-	var skillName;
-	
-	skillName = await skillToName(skillToRoll);
-	
-	var prefix = "Low Intentsity ";
 	
 	if (params[1] == "1")
 	    {
-	    prefix = "High Intensity "
+	    name = "HI " + name;
+	    }
+	    else
+	    {
+	    name = "LI " + name;
 	    }
 	
+	if (info.altKey)
+	    {
+	    if (rollToGM == "0")
+	        {
+	        rollToGM = "1";
+	        title = "S " + name;
+	        intensityC += 2;
+	        }
+	        else
+	        {
+	        rollToGM = "0";
+	        }
+	        
+	    if (info.ctrlKey)
+	        {
+	        rollToGM = "2";
+	        title = "SS " + name;
+	        intensityC += 2;
+	        }
+	    }
+	    else
+	    {
+	    title = name;
+	    }
+	
+	var values = await getAttrsAsync([skillToRoll, skillToRoll + "_training_time"]);
+	
 	var sets = {"prompt": "roll",
-			  	  "roll_title": prefix + skillName + " Check",
+			  	  "roll_title": title,
+	              "intensityC": intensityC + "",
 	              "intensity": params[1]};
 			  	  
 	if (values[skillToRoll + "_training_time"] != "0" &&
@@ -3498,7 +3622,7 @@ async function openRollPrompt(info)
 	    {
 	    sets["skill_roll_hider"] = "1";
 	    sets["roll_title"] = "Untrained";
-	    sets["untrained_message"] = "You aren't trained in " + skillName;
+	    sets["untrained_message"] = "You aren't trained in " + (await skillToName(skillToRoll));
 	    }
 	    else
 	    {
@@ -4821,26 +4945,27 @@ async function setMaxHP()
 	    return;    
 	    }
 	    
-	var values = await getAttrsAsync(["bought_hp", "sta", "prompt", "page", "hp", "max_hp"]);
+	var values = await getAttrsAsync(["bought_hp", "sta", "prompt", "page", "hp", "max_hp", "heartfolk_bonus"]);
 	
 	var ccMode = values.character_creation_mode == "on";
 	var bought = Number(values.bought_hp);
 	var stamina = Number(values.sta);
+	var heartfolk = Number(values.heartfolk_bonus);
 	var levels = 5;
 	var damage = Number(values.max_hp) - Number(values.hp);
 
     var sets = {};
-	sets.max_hp = ((bought + stamina) * levels) + "";
+	sets.max_hp = ((bought + stamina) * levels + heartfolk) + "";
 	
 	if (values.prompt == "cc0" ||
 	    values.prompt == "cc1" ||
 	    values.page == "4")
 		{
-		sets.hp = ((bought  + stamina) * levels) + "";
+		sets.hp = ((bought  + stamina) * levels + heartfolk) + "";
 		}
 		else
 		{
-		sets.hp = ((bought  + stamina) * levels - damage) + "";
+		sets.hp = ((bought  + stamina) * levels + heartfolk - damage) + "";
 		}
 		
 	await setAttrsAsync(sets);
@@ -5242,6 +5367,8 @@ function getSectionIDsAsync(sectionName){
     <input type="hidden" name="attr_npc" value="0">
     <input type="hidden" name="attr_bought_hp" value="0">
     <input type="hidden" name="attr_ammo_next_id" value="1">
+    <input type="hidden" name="attr_heartfolk_bonus" value="0">
+    <input type="hidden" name="attr_intensity" value="0">
     <input type="hidden" name="attr_bridge_tech_talent" value="0">
     <input type="hidden" name="attr_bridge_tech_XP" value="0">
     <input type="hidden" name="attr_bridge_tech_bonus" value="0">
@@ -5301,7 +5428,7 @@ function getSectionIDsAsync(sectionName){
     <input type="hidden" name="attr_reaction_XP" value="0">
     <input type="hidden" name="attr_reaction_bonus" value="0">
     <input type="hidden" name="attr_reaction_training_time" value="0">
-    <input type="hidden" name="attr_reaction_difficulty" value="4">
+    <input type="hidden" name="attr_reaction_difficulty" value="6">
     <input type="hidden" name="attr_melee_talent" value="0">
     <input type="hidden" name="attr_melee_XP" value="0">
     <input type="hidden" name="attr_melee_bonus" value="0">
@@ -6549,7 +6676,7 @@ function getSectionIDsAsync(sectionName){
 					<div name="zaidong" class="zaidong-options-hide" align="center">
 						<span class="title" style="font-size: 12px; font-family: ol;">Augmentation</span><br>
 						<select class="prompt-textbox" name="attr_zaidong_augmentation" style="width: 200px">
-							<option value="Acceleration">Acceleration</option>
+							<option value="Acceleration I">Acceleration</option>
 							<option value="Cerebral revitalization">Cerebral Revitalization</option>
 							<option value="Cosmetic alteration">Cosmetic Alteration</option>
 							<option value="Enhanced metabolism">Enhanced Metabolism</option>
@@ -6641,7 +6768,7 @@ function getSectionIDsAsync(sectionName){
 	</div>
 </div>
 
-<input type="hidden" name="attr_intensity" class="intensity" value="0">
+<input type="hidden" name="attr_intensityC" class="intensity" value="0">
 <div class="roll skinnable-prompt" style="padding: 0px;">
 	<div style="width: 392px; height: 104px; position: relative; padding: 0px;">
 		<div class="skinnable-prompt-header">
@@ -6673,7 +6800,7 @@ function getSectionIDsAsync(sectionName){
 </div>
 
 <div class="attr-roll skinnable-prompt" style="padding: 0px;">
-    <div style="width: 170px; height: 110px; position: relative; padding: 0px;">
+    <div style="width: 249px; height: 110px; position: relative; padding: 0px;">
     	<div class="skinnable-prompt-header">
     		<span name="attr_attribute_roll_title" style="position: absolute; left: 10px; top: -1px;">Roll Attribute</span>
     		<button type="action" name="act_cancel_prompt" class="small cancel button" style="position: absolute; right: 5px; top: 2px;"></button>
@@ -6772,14 +6899,21 @@ function getSectionIDsAsync(sectionName){
         		<button type="action" name="act_delete" class="small minus button"></button>
         		<input type="text" name="attr_modifier_source" style="width: 200px;">
         		<span style="height: 20px">
-        			<select name="attr_modifier_attribute" style="width: 75px; padding: 0px; padding-left: 2px;">
-        				<option value="str">Strength</option>
-        				<option value="sta">Stamina</option>
-        				<option value="agi">Agility</option>
-        				<option value="per">Perception</option>
-        				<option value="int">Intelligence</option>
-        				<option value="cha">Charisma</option>
-        				<option value="wil">Willpower</option>
+        			<select name="attr_modifier_attribute" style="width: 150px; padding: 0px; padding-left: 2px;">
+        				<option value="str_mod">Strength</option>
+        				<option value="sta_mod">Stamina</option>
+        				<option value="agi_mod">Agility</option>
+        				<option value="per_mod">Perception</option>
+        				<option value="int_mod">Intelligence</option>
+        				<option value="cha_mod">Charisma</option>
+        				<option value="wil_mod">Willpower</option>
+        				<option value="str_pmod">Permanent Strength</option>
+        				<option value="sta_pmod">Permanent Stamina</option>
+        				<option value="agi_pmod">Permanent Agility</option>
+        				<option value="per_pmod">Permanent Perception</option>
+        				<option value="int_pmod">Permanent Intelligence</option>
+        				<option value="cha_pmod">Permanent Charisma</option>
+        				<option value="wil_pmod">Permanent Willpower</option>
         			</select>
         		</span>
         	    <input type="text" name="attr_modifier_value" style="width: 35px;" class="repeating-number">
@@ -6935,10 +7069,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_str" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="str 0 1" class="medium medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="str 0 1" class="medium medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="str 1 1" class="medium medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="str 1 1" class="medium medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Stamina
@@ -6947,10 +7081,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_sta" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="sta 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="sta 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="sta 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="sta 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Agility
@@ -6959,10 +7093,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_agi" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="agi 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="agi 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="agi 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="agi 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Perception
@@ -6971,10 +7105,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_per" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="per 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="per 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="per 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="per 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Intelligence
@@ -6983,10 +7117,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_int" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="int 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="int 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="int 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="int 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Charisma
@@ -6995,10 +7129,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_cha" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="cha 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="cha 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="cha 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="cha 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span style="justify-self: left;">
     					Willpower
@@ -7007,10 +7141,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" name="attr_wil" class="number">
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="wil 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="wil 0 1" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="wil 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="wil 1 1" class="medium hiRoll attribute-check button"></button>
     				</span>
     				</div>
     
@@ -7047,10 +7181,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_bridge_tech" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="bridge_tech 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="bridge_tech 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="bridge_tech 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="bridge_tech 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Mounted Weaponry
@@ -7059,10 +7193,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_mounted_weaponry" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="mounted_weaponry 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="mounted_weaponry 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="mounted_weaponry 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="mounted_weaponry 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Piloting
@@ -7071,10 +7205,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_piloting" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="piloting 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="piloting 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="piloting 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="piloting 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Vehicle Engineering
@@ -7083,10 +7217,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_vehicle_engineering" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="vehicle_engineering 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="vehicle_engineering 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="vehicle_engineering 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="vehicle_engineering 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span style="grid-column: 1 / span 4;">
     					<div class="title" align="center">
@@ -7101,10 +7235,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_driving" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="driving 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="driving 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="driving 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="driving 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Knowledge (Corporate)
@@ -7113,10 +7247,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_knowledge_corporate" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="knowledge_corporate 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="knowledge_corporate 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="knowledge_corporate 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="knowledge_corporate 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Knowledge (Urban)
@@ -7125,10 +7259,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_knowledge_urban" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="knowledge_urban 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="knowledge_urban 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="knowledge_urban 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="knowledge_urban 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Trade
@@ -7137,10 +7271,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_trade" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="trade 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="trade 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="trade 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="trade 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span style="grid-column: 1 / span 4;">
     					<div class="title" align="center">
@@ -7155,10 +7289,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_aim" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="aim 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="aim 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="aim 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="aim 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Athletics
@@ -7167,10 +7301,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_athletics" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="athletics 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="athletics 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="athletics 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="athletics 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Endurance
@@ -7179,10 +7313,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_endurance" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="endurance 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="endurance 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="endurance 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="endurance 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Melee
@@ -7191,10 +7325,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_melee" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="melee 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="melee 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="melee 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="melee 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Reaction
@@ -7203,10 +7337,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_reaction" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="reaction 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="reaction 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="reaction 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="reaction 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Throw
@@ -7215,10 +7349,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_throw" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="throw 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="throw 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="throw 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="throw 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span style="grid-column: 1 / span 4;">
     					<div class="title" align="center">
@@ -7233,10 +7367,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_lock_hacking" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="lock_hacking 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="lock_hacking 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="lock_hacking 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="lock_hacking 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Notice
@@ -7245,10 +7379,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_notice" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="notice 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="notice 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="notice 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="notice 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Search
@@ -7257,10 +7391,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_search" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="search 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="search 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="search 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="search 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Sleight of Hand
@@ -7269,10 +7403,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_sleight_of_hand" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="sleight_of_hand 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="sleight_of_hand 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="sleight_of_hand 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="sleight_of_hand 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Stealth
@@ -7281,10 +7415,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_stealth" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="stealth 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="stealth 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="stealth 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="stealth 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span style="grid-column: 1 / span 4;">
     					<div class="title" align="center">
@@ -7299,10 +7433,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_astronomy" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="astronomy 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="astronomy 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="astronomy 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="astronomy 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Computer Science
@@ -7311,10 +7445,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_computer_science" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="computer_science 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="computer_science 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="computer_science 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="computer_science 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Medicine
@@ -7323,10 +7457,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_medicine" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="medicine 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="medicine 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="medicine 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="medicine 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Natural Sciences
@@ -7335,10 +7469,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_natural_sciences" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="natural_sciences 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="natural_sciences 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="natural_sciences 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="natural_sciences 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Robotics
@@ -7347,10 +7481,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_robotics" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="robotics 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="robotics 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="robotics 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="robotics 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Weapons Engineering
@@ -7359,10 +7493,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_weapons_engineering" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="weapons_engineering 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="weapons_engineering 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="weapons_engineering 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="weapons_engineering 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Xenobiology
@@ -7371,10 +7505,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_xenobiology" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="xenobiology 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="xenobiology 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="xenobiology 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="xenobiology 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span style="grid-column: 1 / span 4;">
     					<div class="title" align="center">
@@ -7389,10 +7523,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_argumentation" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="argumentation 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="argumentation 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="argumentation 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="argumentation 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Deception
@@ -7401,10 +7535,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_deception" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="deception 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="deception 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="deception 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="deception 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Empathy
@@ -7413,10 +7547,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_empathy" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="empathy 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="empathy 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="empathy 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="empathy 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Intimidate
@@ -7425,10 +7559,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_intimidation" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="intimidation 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="intimidation 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="intimidation 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="intimidation 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     				<span>
     					Leadership
@@ -7437,10 +7571,10 @@ function getSectionIDsAsync(sectionName){
     					<input type="text" class="number" name="attr_leadership" value="0">
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="leadership 0 1" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_roll_skill" value="leadership 0 1" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_roll_skill" value="leadership 1 1" class="medium hiRoll button"></button>
+    					<button type="action" name="act_roll_skill" value="leadership 1 1" class="medium hiRoll skill-check button"></button>
     				</span>
     			</div>
     			</div>
@@ -7599,15 +7733,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_str_xp" value="0">
     					<input type="hidden" name="attr_str_cc" value="0">
     					<input type="hidden" name="attr_str_mod" value="0">
+    					<input type="hidden" name="attr_str_pmod" value="0">
     					<input type="hidden" name="attr_str" value="2">
     					<input type="hidden" name="attr_str_sign" class="modifier" value="0">
     					<input type="text" name="attr_str" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="str 0 0" class="medium medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="str 0 0" class="medium medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="str 1 0" class="medium medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="str 1 0" class="medium medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_str_up" class="medium medium plus button" style="position: relative; top: 2px;"></button>
@@ -7623,15 +7758,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_sta_xp" value="0">
     					<input type="hidden" name="attr_sta_cc" value="0">
     					<input type="hidden" name="attr_sta_mod" value="0">
+    					<input type="hidden" name="attr_sta_pmod" value="0">
     					<input type="hidden" name="attr_sta" value="2">
     					<input type="hidden" name="attr_sta_sign" class="modifier" value="0">
     					<input type="text" name="attr_sta" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="sta 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="sta 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="sta 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="sta 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_sta_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7647,15 +7783,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_agi_xp" value="0">
     					<input type="hidden" name="attr_agi_cc" value="0">
     					<input type="hidden" name="attr_agi_mod" value="0">
+    					<input type="hidden" name="attr_agi_pmod" value="0">
     					<input type="hidden" name="attr_agi" value="2">
     					<input type="hidden" name="attr_agi_sign" class="modifier" value="0">
     					<input type="text" name="attr_agi" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="agi 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="agi 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="agi 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="agi 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_agi_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7671,15 +7808,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_per_xp" value="0">
     					<input type="hidden" name="attr_per_cc" value="0">
     					<input type="hidden" name="attr_per_mod" value="0">
+    					<input type="hidden" name="attr_per_pmod" value="0">
     					<input type="hidden" name="attr_per" value="2">
     					<input type="hidden" name="attr_per_sign" class="modifier" value="0">
     					<input type="text" name="attr_per" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="per 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="per 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="per 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="per 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_per_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7695,15 +7833,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_int_xp" value="0">
     					<input type="hidden" name="attr_int_cc" value="0">
     					<input type="hidden" name="attr_int_mod" value="0">
+    					<input type="hidden" name="attr_int_pmod" value="0">
     					<input type="hidden" name="attr_int" value="2">
     					<input type="hidden" name="attr_int_sign" class="modifier" value="0">
     					<input type="text" name="attr_int" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="int 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="int 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="int 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="int 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_int_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7719,15 +7858,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_cha_xp" value="0">
     					<input type="hidden" name="attr_cha_cc" value="0">
     					<input type="hidden" name="attr_cha_mod" value="0">
+    					<input type="hidden" name="attr_cha_pmod" value="0">
     					<input type="hidden" name="attr_cha" value="2">
     					<input type="hidden" name="attr_cha_sign" class="modifier" value="0">
     					<input type="text" name="attr_cha" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="cha 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="cha 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="cha 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="cha 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_cha_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7743,15 +7883,16 @@ function getSectionIDsAsync(sectionName){
     					<input type="hidden" name="attr_wil_xp" value="0">
     					<input type="hidden" name="attr_wil_cc" value="0">
     					<input type="hidden" name="attr_wil_mod" value="0">
+    					<input type="hidden" name="attr_wil_pmod" value="0">
     					<input type="hidden" name="attr_wil" value="2">
     					<input type="hidden" name="attr_wil_sign" class="modifier" value="0">
     					<input type="text" name="attr_wil" class="number modified" readonly>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="wil 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    					<button type="action" name="act_open_attribute" value="wil 0 0" class="medium liRoll attribute-check button" style="position: relative; top: 6px;"></button>
     				</span>
     				<span>
-    					<button type="action" name="act_open_attribute" value="wil 1 0" class="medium hiRoll button"></button>
+    					<button type="action" name="act_open_attribute" value="wil 1 0" class="medium hiRoll attribute-check button"></button>
     				</span>
     				<span>
     					<button type="action" name="act_wil_up" class="medium plus button" style="position: relative; top: 2px;"></button>
@@ -7847,10 +7988,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_bridge_tech" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="bridge_tech 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="bridge_tech 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="bridge_tech 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="bridge_tech 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="bridge_tech" class="medium plus button"></button>
@@ -7862,10 +8003,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_mounted_weaponry" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="mounted_weaponry 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="mounted_weaponry 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="mounted_weaponry 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="mounted_weaponry 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="mounted_weaponry" class="medium plus button"></button>
@@ -7877,10 +8018,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_piloting" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="piloting 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="piloting 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="piloting 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="piloting 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="piloting" class="medium plus button"></button>
@@ -7892,10 +8033,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_vehicle_engineering" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="vehicle_engineering 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="vehicle_engineering 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="vehicle_engineering 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="vehicle_engineering 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="vehicle_engineering" class="medium plus button"></button>
@@ -7913,10 +8054,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_driving" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="driving 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="driving 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="driving 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="driving 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="driving" class="medium plus button"></button>
@@ -7928,10 +8069,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_knowledge_corporate" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="knowledge_corporate 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="knowledge_corporate 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="knowledge_corporate 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="knowledge_corporate 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="knowledge_corporate" class="medium plus button"></button>
@@ -7943,10 +8084,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_knowledge_urban" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="knowledge_urban 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="knowledge_urban 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="knowledge_urban 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="knowledge_urban 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="knowledge_urban" class="medium plus button"></button>
@@ -7958,10 +8099,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_trade" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="trade 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="trade 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="trade 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="trade 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="trade" class="medium plus button"></button>
@@ -7979,10 +8120,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_aim" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="aim 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="aim 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="aim 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="aim 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="aim" class="medium plus button"></button>
@@ -7994,10 +8135,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_athletics" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="athletics 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="athletics 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="athletics 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="athletics 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="athletics" class="medium plus button"></button>
@@ -8009,10 +8150,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_endurance" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="endurance 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="endurance 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="endurance 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="endurance 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="endurance" class="medium plus button"></button>
@@ -8024,10 +8165,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_reaction" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="reaction 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="reaction 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="reaction 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="reaction 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="reaction" class="medium plus button"></button>
@@ -8039,10 +8180,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_melee" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="melee 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="melee 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="melee 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="melee 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="melee" class="medium plus button"></button>
@@ -8054,10 +8195,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_throw" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="throw 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="throw 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="throw 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="throw 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="throw" class="medium plus button"></button>
@@ -8075,10 +8216,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_notice" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="notice 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="notice 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="notice 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="notice 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="notice" class="medium plus button"></button>
@@ -8090,10 +8231,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_lock_hacking" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="lock_hacking 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="lock_hacking 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="lock_hacking 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="lock_hacking 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="lock_hacking" class="medium plus button"></button>
@@ -8105,10 +8246,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_search" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="search 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="search 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="search 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="search 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="search" class="medium plus button"></button>
@@ -8120,10 +8261,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_sleight_of_hand" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="sleight_of_hand 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="sleight_of_hand 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="sleight_of_hand 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="sleight_of_hand 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="sleight_of_hand" class="medium plus button"></button>
@@ -8135,10 +8276,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_stealth" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="stealth 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="stealth 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="stealth 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="stealth 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="stealth" class="medium plus button"></button>
@@ -8156,10 +8297,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_astronomy" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="astronomy 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="astronomy 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="astronomy 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="astronomy 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="astronomy" class="medium plus button"></button>
@@ -8171,10 +8312,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_computer_science" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="computer_science 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="computer_science 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="computer_science 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="computer_science 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="computer_science" class="medium plus button"></button>
@@ -8186,10 +8327,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_medicine" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="medicine 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="medicine 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="medicine 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="medicine 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="medicine" class="medium plus button"></button>
@@ -8201,10 +8342,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_natural_sciences" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="natural_sciences 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="natural_sciences 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="natural_sciences 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="natural_sciences 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="natural_sciences" class="medium plus button"></button>
@@ -8216,10 +8357,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_robotics" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="robotics 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="robotics 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="robotics 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="robotics 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="robotics" class="medium plus button"></button>
@@ -8231,10 +8372,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_weapons_engineering" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="weapons_engineering 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="weapons_engineering 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="weapons_engineering 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="weapons_engineering 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="weapons_engineering" class="medium plus button"></button>
@@ -8246,10 +8387,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_xenobiology" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="xenobiology 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="xenobiology 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="xenobiology 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="xenobiology 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="xenobiology" class="medium plus button"></button>
@@ -8267,10 +8408,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_argumentation" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="argumentation 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="argumentation 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="argumentation 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="argumentation 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="argumentation" class="medium plus button"></button>
@@ -8282,10 +8423,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_deception" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="deception 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="deception 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="deception 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="deception 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="deception" class="medium plus button"></button>
@@ -8297,10 +8438,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_empathy" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="empathy 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="empathy 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="empathy 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="empathy 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="empathy" class="medium plus button"></button>
@@ -8312,10 +8453,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_intimidation" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="intimidation 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="intimidation 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="intimidation 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="intimidation 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="intimidation" class="medium plus button"></button>
@@ -8327,10 +8468,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_leadership" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="leadership 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="leadership 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="leadership 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="leadership 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="leadership" class="medium plus button"></button>
@@ -8349,10 +8490,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_art1" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="art1 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="art1 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="art1 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="art1 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="art1" class="medium plus button"></button>
@@ -8364,10 +8505,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_art2" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="art2 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="art2 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="art2 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="art2 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="art2" class="medium plus button"></button>
@@ -8388,10 +8529,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_hobby1" readonly>
     						</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="hobby1 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="hobby1 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="hobby1 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="hobby1 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="hobby1" class="medium plus button"></button>
@@ -8403,10 +8544,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_hobby2" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="hobby2 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="hobby2 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="hobby2 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="hobby2 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="hobby2" class="medium plus button"></button>
@@ -8427,10 +8568,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_language1" readonly>
     						</span>
     						<span>
-    							<button type="action" name="act_roll_language1" value="0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    							<button type="action" name="act_roll_language1" value="0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     						</span>
     						<span>
-    							<button type="action" name="act_roll_language1" value="1" class="medium hiRoll button"></button>
+    							<button type="action" name="act_roll_language1" value="1" class="medium hiRoll skill-check button"></button>
     						</span>
     						<span>
     							<button type="action" name="act_edit_language1" class="medium plus button"></button>
@@ -8444,10 +8585,10 @@ function getSectionIDsAsync(sectionName){
     				<input type="text" class="number" name="attr_language2" value="0" readonly>
     			</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="language2 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="language2 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="language2 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="language2 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="language2" class="medium plus button"></button>
@@ -8459,10 +8600,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_language3" value="0" readonly>
     						</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="language3 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="language3 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="language3 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="language3 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="language3" class="medium plus button"></button>
@@ -8474,10 +8615,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_language4" value="0" readonly>
     						</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="language4 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="language4 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="language4 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="language4 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="language4" class="medium plus button"></button>
@@ -8496,10 +8637,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_profession1" value="0" readonly>
     						</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="profession1 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="profession1 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="profession1 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="profession1 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="profession1" class="medium plus button"></button>
@@ -8511,10 +8652,10 @@ function getSectionIDsAsync(sectionName){
     							<input type="text" class="number" name="attr_profession2" value="0" readonly>
     						</span>
     			<span>
-    				<button type="action" name="act_roll_skill" value="profession2 0 0" class="medium liRoll button" style="position: relative; top: 6px;"></button>
+    				<button type="action" name="act_roll_skill" value="profession2 0 0" class="medium liRoll skill-check button" style="position: relative; top: 6px;"></button>
     			</span>
     			<span>
-    			   	<button type="action" name="act_roll_skill" value="profession2 1 0" class="medium hiRoll button"></button>
+    			   	<button type="action" name="act_roll_skill" value="profession2 1 0" class="medium hiRoll skill-check button"></button>
     			</span>
     			<span>
     				<button type="action" name="act_edit_skill" value="profession2" class="medium plus button"></button>
@@ -9100,6 +9241,6 @@ function getSectionIDsAsync(sectionName){
     		</div>
     	</div>
     	
-    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.2 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
+    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.3 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
     </div>
 </div>
