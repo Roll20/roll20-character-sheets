@@ -425,6 +425,15 @@ const skillName = id => { const [c, row] = pos(id); return SKILLS[FIELDS[c]][row
 const skTag = id => { const [c, row] = pos(id); return `《${FIELD_NAMES[FIELDS[c]]}${row}/${SKILLS[FIELDS[c]][row - 2]}》`; };
 const on1 = v => v === '1' || v === 1 || v === 'on';
 const num = v => { const n = parseInt(v, 10); return Number.isNaN(n) ? null : n; };
+// 계산 결과는 값이 바뀐 칸만 쓴다 — 시트를 열 때마다 같은 값을 다시 저장하지 않게
+function setChanged(out) {
+  const keys = Object.keys(out);
+  getAttrs(keys, cur => {
+    const diff = {};
+    keys.forEach(k => { if (String(cur[k]) !== String(out[k])) diff[k] = out[k]; });
+    if (Object.keys(diff).length) setAttrs(diff, { silent: true });
+  });
+}
 
 // 두 칸 사이 칸 수: 세로 1칸 1, 가로 1열 2(칠한 갭은 1)
 function distance(a, b, gaps) {
@@ -455,7 +464,7 @@ function calcSkills() {
       out[`sk_${id}_off`] = off ? 1 : 0;
       out[`sk_${id}_tn`] = off || !src.length ? 12 : Math.min(12, 5 + Math.min(...src.map(s => distance(s, id, gaps))));
     });
-    setAttrs(out, { silent: true });
+    setChanged(out);
   });
 }
 on([...SKILL_IDS.map(id => `change:sk_${id}`), ...GAPS.map(g => `change:gap_${g}`), ...Object.keys(PARTS).map(p => `change:dmg_${p}`), 'change:cond_panic', 'sheet:opened'].join(' '), calcSkills);
@@ -473,7 +482,7 @@ function calcDurability() {
   getAttrs(['sheet_type', 'dur_base'], v => readSection('happiness', ['power'], hap => readSection('dominance', ['power'], dom => {
     const sum = rows => Object.values(rows).reduce((a, r) => a + (num(r.power) || 0), 0);
     const h = sum(hap), d = sum(dom), n = v.sheet_type === 'monster' ? d : h, base = num(v.dur_base);
-    setAttrs({ power_total: h, dominance_total: d, dur_sum: n, durability: base === null ? '—' : base + n }, { silent: true });
+    setChanged({ power_total: h, dominance_total: d, dur_sum: n, durability: base === null ? '—' : base + n });
   })));
 }
 on('change:sheet_type change:dur_base change:repeating_happiness:power remove:repeating_happiness change:repeating_dominance:power remove:repeating_dominance sheet:opened', calcDurability);
@@ -481,7 +490,7 @@ on('change:sheet_type change:dur_base change:repeating_happiness:power remove:re
 // 상주 타입 어빌리티의 코스트 합계
 function calcPassiveCost() {
   readSection('abilities', ['type', 'cost'], rows => {
-    setAttrs({ passive_cost: Object.values(rows).filter(r => r.type === '상주').reduce((a, r) => a + (num(r.cost) || 0), 0) }, { silent: true });
+    setChanged({ passive_cost: Object.values(rows).filter(r => r.type === '상주').reduce((a, r) => a + (num(r.cost) || 0), 0) });
   });
 }
 on('change:repeating_abilities:type change:repeating_abilities:cost remove:repeating_abilities sheet:opened', calcPassiveCost);
@@ -493,7 +502,7 @@ function calcFollowers() {
   readSection('followers', ['lv'], rows => {
     const out = {};
     Object.entries(rows).forEach(([id, r]) => { const lv = num(r.lv); out[`repeating_followers_${id}_tn`] = followerTn(lv); out[`repeating_followers_${id}_hp`] = followerHp(lv); });
-    setAttrs(out, { silent: true });
+    setChanged(out);
   });
 }
 on('change:repeating_followers:lv sheet:opened', calcFollowers);
@@ -501,7 +510,7 @@ on('change:repeating_followers:lv sheet:opened', calcFollowers);
 // 몬스터 행동 횟수: 1·2사이클 [헌터 수 − 2]회, 3사이클 [헌터 수 − 1]회
 on('change:hunters sheet:opened', () => getAttrs(['hunters'], v => {
   const p = num(v.hunters), f = k => (p === null ? '—' : Math.max(0, p - k));
-  setAttrs({ acts1: f(2), acts2: f(2), acts3: f(1) }, { silent: true });
+  setChanged({ acts1: f(2), acts2: f(2), acts3: f(1) });
 }));
 
 // 여유 · 혈량 ▲▼
@@ -541,12 +550,12 @@ on('sheet:opened', () => getAttrs(['sheet_version'], v => {
 }));
 
 // 아이템은 최대 6칸 — 6칸이 차면 +Add 를 숨긴다 (Roll20 은 빈 줄을 저장하지 않으므로 값을 적은 줄로 셈 · 예전에 더 적어 둔 줄은 그대로)
-on('change:repeating_items remove:repeating_items sheet:opened', () => getSectionIDs('items', ids => setAttrs({ items_full: ids.length >= 6 ? 1 : 0 }, { silent: true })));
+on('change:repeating_items remove:repeating_items sheet:opened', () => getSectionIDs('items', ids => setChanged({ items_full: ids.length >= 6 ? 1 : 0 })));
 
 // 몬스터 종족 → 행동력 줄 단추 갈래(모노비스트 학살 · 뱀파이어/흡혈귀/마녀 접촉, 모르면 둘 다), 마녀면 방어력 줄에 사바트 칸
 on('change:race change:sheet_type sheet:opened', () => getAttrs(['race', 'sheet_type'], v => {
   const r = v.race || '';
-  setAttrs({ mkind: /모노|비스트/.test(r) ? 'mono' : /뱀파|흡혈|마녀/.test(r) ? 'vamp' : '', witch: v.sheet_type === 'monster' && /마녀/.test(r) ? 1 : 0 }, { silent: true });
+  setChanged({ mkind: /모노|비스트/.test(r) ? 'mono' : /뱀파|흡혈|마녀/.test(r) ? 'vamp' : '', witch: v.sheet_type === 'monster' && /마녀/.test(r) ? 1 : 0 });
 }));
 
 // ════════ 굴림 — Custom Roll Parsing (startRoll → finishRoll) ════════
