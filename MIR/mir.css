@@ -1,0 +1,764 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Roboto+Condensed:wght@400;700&family=EB+Garamond:ital@0;1&display=swap');
+
+/* ===== MIR — fiche Roll20 (mode CSE, sans « Legacy Sanitization ») ===== */
+.mir {
+  --red: #d1232a;
+  --salmon: #f6d5c9;
+  --salmon2: #f2c2b2;
+  --pale: #fbeae4;
+  --ink: #2b2b2b;
+  --dot: #4a4747;
+  --brown: #9b8a6e;
+  --rule: #b7b0a8;
+  font-family: 'Roboto Condensed', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  padding: 8px 12px 18px;
+  min-width: 1000px;
+  box-sizing: border-box;
+}
+.mir * { box-sizing: border-box; }
+
+/* ---------- champs génériques ---------- */
+.mir input[type="text"], .mir input[type="number"], .mir select, .mir textarea {
+  font-family: inherit; font-size: 14px; color: var(--ink);
+  background: transparent; border: none; border-bottom: 1px dotted var(--rule);
+  border-radius: 0; box-shadow: none; margin: 0; padding: 1px 3px; height: auto; width: 100%;
+}
+.mir input[type="text"]:focus, .mir input[type="number"]:focus, .mir textarea:focus, .mir select:focus { outline: none; background: rgba(209,35,42,.06); }
+.mir input[type="checkbox"]:focus, .mir input[type="radio"]:focus { outline: none; }
+.mir textarea { resize: vertical; border: 1px dotted var(--rule); min-height: 60px; line-height: 1.35; }
+.mir textarea.mini { min-height: 42px; }
+.mir .col-stig textarea { min-height: 92px; }
+.mir select { height: 22px; padding: 0; border: 1px dotted var(--rule); }
+.mir input[type="number"] { -moz-appearance: textfield; }
+.mir input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ---------- prétiré et verrou ---------- */
+.mir .pretire-bar {
+  display: flex; align-items: center; gap: 8px; background: var(--pale); border: 1px solid var(--salmon2);
+  padding: 5px 10px; margin-bottom: 8px; font-size: 13px;
+}
+.mir .pretire-bar select { width: 180px; height: 24px; background: #fff; font-size: 13px; }
+.mir .pretire-bar span { color: #777; font-style: italic; }
+.mir .verrouval[value="1"] ~ .pretire-bar { display: none; }
+.mir .lockbadge { margin-left: auto; align-self: center; font-size: 12px; color: #777; display: none; }
+.mir .verrouval[value="1"] ~ .tabs .lockbadge { display: inline; }
+.mir .verrouval[value="1"] ~ .page .lk input,
+.mir .verrouval[value="1"] ~ .page .lk textarea,
+.mir .verrouval[value="1"] ~ .page .lk select { pointer-events: none; }
+.mir .verrouval[value="1"] ~ .page .lk .nolk,
+.mir .verrouval[value="1"] ~ .page .lk .nolk input { pointer-events: auto; }
+.mir .verrouval[value="1"] ~ .page .lk .step { display: none; }
+.mir .verrouval[value="1"] ~ .page .lk .nolk .wcell:not(:checked) + .wcell { pointer-events: none; }
+.mir .verrouval[value="1"] ~ .page .lk input:not(.nolk):not([type="radio"]):not([type="checkbox"]),
+.mir .verrouval[value="1"] ~ .page .lk textarea:not(.nolk) { border-color: transparent !important; resize: none; }
+
+/* ---------- onglets ---------- */
+.mir .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--red); margin-bottom: 10px; }
+.mir .tabbtn {
+  font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: .06em;
+  background: var(--pale); color: var(--ink); border: 1px solid var(--salmon2); border-bottom: none;
+  padding: 4px 18px; border-radius: 3px 3px 0 0; cursor: pointer; box-shadow: none; text-shadow: none;
+}
+.mir .tabbtn:hover { background: var(--salmon); }
+.mir .page { display: none; }
+.mir .tabval[value="lore"] ~ .page-lore { display: block; }
+.mir .tabval[value="agent"] ~ .page-agent { display: grid; }
+.mir .tabval[value="perso"] ~ .page-perso { display: grid; }
+.mir .tabval[value="lore"] ~ .tabs .t-lore,
+.mir .tabval[value="agent"] ~ .tabs .t-agent,
+.mir .tabval[value="perso"] ~ .tabs .t-perso,
+.mir .tabval[value="none"] ~ .tabs .t-none { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* ---------- titres ---------- */
+.mir h2.h-line {
+  font-family: 'Cinzel', serif; font-weight: 400; font-size: 20px; letter-spacing: .05em; text-transform: uppercase;
+  border-bottom: 1px solid var(--ink); margin: 14px 0 8px; padding: 0 0 2px; color: var(--ink);
+  display: flex; align-items: baseline; gap: 8px;
+}
+.mir h2.h-line.center { justify-content: center; }
+.mir h2 small { font-size: 15px; }
+.mir h3.h-red {
+  font-family: 'Cinzel', serif; font-weight: 400; color: var(--red); font-size: 13px;
+  text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 4px;
+}
+.mir h3.h-red.big { font-size: 17px; }
+.mir b.red { color: var(--red); }
+
+/* ---------- page Agent ---------- */
+.mir .page-agent { grid-template-columns: 310px 1fr 290px; gap: 24px; }
+
+/* ---------- portrait ---------- */
+.mir .col-portrait { display: flex; flex-direction: column; gap: 4px; }
+.mir .portrait-box { background: #1f3a4d; min-height: 520px; height: 680px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.mir .portrait { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.mir .purl[value=""] ~ .portrait-box .p-url { display: none; }
+.mir .purl:not([value=""]) ~ .portrait-box .p-avatar { display: none; }
+.mir .purl-field { font-size: 11px !important; color: #888 !important; }
+
+/* ---------- lore ---------- */
+.mir .page-lore { padding: 10px 26px 20px; }
+.mir .lore-title { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 34px; }
+.mir .lore-title .lore-name {
+  font-family: 'Cinzel', serif !important; font-size: 36px !important; color: var(--red) !important;
+  text-transform: uppercase; border: none !important; width: auto; flex: 0 1 auto; field-sizing: content; min-width: 120px;
+}
+.mir .lore-dash { font-family: 'Cinzel', serif; font-size: 36px; color: var(--red); }
+.mir .lore-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.mir .lore-h {
+  font-family: 'Cinzel', serif !important; color: var(--red) !important; text-transform: uppercase;
+  font-size: 16px !important; border: none !important; margin-bottom: 8px !important;
+}
+.mir .lore-txt {
+  font-family: 'EB Garamond', Georgia, serif; font-size: 15.5px; line-height: 1.5; border: none;
+  min-height: 980px; white-space: pre-wrap;
+}
+.mir .col-agent { text-align: center; }
+.mir .bigname {
+  font-family: 'Cinzel', serif !important; font-size: 40px !important; color: var(--red) !important;
+  text-align: center; border: none !important; letter-spacing: .04em; margin-top: 6px !important;
+}
+.mir .profil {
+  font-family: 'Cinzel', serif !important; color: var(--red) !important; text-transform: uppercase;
+  text-align: center; font-size: 17px !important; border: none !important;
+}
+.mir .histoire {
+  font-family: 'EB Garamond', serif; font-size: 16px; text-align: center; min-height: 360px; margin-top: 12px; border: none;
+}
+.mir .sigil { font-size: 120px; color: var(--red); line-height: 1; margin-top: 10px; }
+.mir .stigname {
+  font-family: 'Cinzel', serif !important; color: var(--red) !important; font-size: 22px !important;
+  text-align: center; border: none !important; text-transform: uppercase; margin: 4px 0 6px !important;
+}
+
+/* ---------- roue des Stigmates ---------- */
+.mir .wheel { position: relative; width: 300px; height: 300px; margin: 4px auto 0; }
+.mir .wheel-rays {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--brown) 0deg 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 128px, #000 129px 150px, transparent 151px);
+          mask: radial-gradient(circle, transparent 0 128px, #000 129px 150px, transparent 151px);
+}
+.mir .wheel-ring {
+  position: absolute; top: 18px; left: 18px; right: 18px; bottom: 18px; border-radius: 50%; border: 3px solid #3a332c;
+  background:
+    conic-gradient(#fff 0 90deg, #e9a28c 90deg 180deg, #d45a3f 180deg 270deg, #b81c22 270deg 360deg);
+}
+.mir .wheel-ring::after { /* séparations des 12 cases */
+  content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #3a332c 0 1.6deg, transparent 1.6deg 30deg);
+}
+.mir .wheel-inner {
+  position: absolute; top: 52px; left: 52px; right: 52px; bottom: 52px; border-radius: 50%; background: #fff; border: 3px solid #3a332c; z-index: 1; pointer-events: none;
+  box-shadow: inset 0 0 0 26px #fff, inset 0 0 0 29px #3a332c;
+}
+.mir .wheel input { position: absolute; margin: 0; z-index: 2; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.mir .wcell { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #3a332c; }
+.mir .wcell:checked { background: #2b2b2b; }
+.mir .wdiam { width: 26px; height: 26px; transform: rotate(45deg) scale(.72, .72); background: #fff; border: 3px solid #3a332c; }
+.mir .wdiam:checked { background: #2b2b2b; }
+.mir .wheel .wdot { position: absolute; z-index: 2; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--brown); box-sizing: border-box; pointer-events: none; }
+.mir .wheel .wcentre {
+  position: absolute; left: 95px; top: 135px; width: 110px; z-index: 3; text-align: center; border: none;
+  font-family: 'Cinzel', serif; font-size: 16px; color: var(--red);
+}
+.wc1{left:169.5px;top:25.0px}
+.wc2{left:222.4px;top:55.6px}
+.wc3{left:253.0px;top:108.5px}
+.wc4{left:253.0px;top:169.5px}
+.wc5{left:222.4px;top:222.4px}
+.wc6{left:169.5px;top:253.0px}
+.wc7{left:108.5px;top:253.0px}
+.wc8{left:55.6px;top:222.4px}
+.wc9{left:25.0px;top:169.5px}
+.wc10{left:25.0px;top:108.5px}
+.wc11{left:55.6px;top:55.6px}
+.wc12{left:108.5px;top:25.0px}
+.wd1{left:137.0px;top:36.0px}
+.wd2{left:238.0px;top:137.0px}
+.wd3{left:137.0px;top:238.0px}
+.wd4{left:36.0px;top:137.0px}
+.wp1{left:157.8px;top:64.0px}
+.wp2{left:169.0px;top:66.6px}
+.wp3{left:179.7px;top:70.7px}
+.wp4{left:189.7px;top:76.2px}
+.wp5{left:198.8px;top:83.1px}
+.wp6{left:206.9px;top:91.2px}
+.wp7{left:213.8px;top:100.3px}
+.wp8{left:219.3px;top:110.3px}
+.wp9{left:223.4px;top:121.0px}
+.wp10{left:226.0px;top:132.2px}
+.wp11{left:226.0px;top:157.8px}
+.wp12{left:223.4px;top:169.0px}
+.wp13{left:219.3px;top:179.7px}
+.wp14{left:213.8px;top:189.7px}
+.wp15{left:206.9px;top:198.8px}
+.wp16{left:198.8px;top:206.9px}
+.wp17{left:189.7px;top:213.8px}
+.wp18{left:179.7px;top:219.3px}
+.wp19{left:169.0px;top:223.4px}
+.wp20{left:157.8px;top:226.0px}
+.wp21{left:132.2px;top:226.0px}
+.wp22{left:121.0px;top:223.4px}
+.wp23{left:110.3px;top:219.3px}
+.wp24{left:100.3px;top:213.8px}
+.wp25{left:91.2px;top:206.9px}
+.wp26{left:83.1px;top:198.8px}
+.wp27{left:76.2px;top:189.7px}
+.wp28{left:70.7px;top:179.7px}
+.wp29{left:66.6px;top:169.0px}
+.wp30{left:64.0px;top:157.8px}
+.wp31{left:64.0px;top:132.2px}
+.wp32{left:66.6px;top:121.0px}
+.wp33{left:70.7px;top:110.3px}
+.wp34{left:76.2px;top:100.3px}
+.wp35{left:83.1px;top:91.2px}
+.wp36{left:91.2px;top:83.1px}
+.wp37{left:100.3px;top:76.2px}
+.wp38{left:110.3px;top:70.7px}
+.wp39{left:121.0px;top:66.6px}
+.wp40{left:132.2px;top:64.0px}
+
+/* ---------- pistes de points (Voies, compétences, niveaux) ---------- */
+.mir .track { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; flex: none; }
+.mir .track input.dot {
+  -webkit-appearance: none; appearance: none; margin: 0; padding: 0; cursor: pointer;
+  width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--dot); background: #fff;
+}
+.mir .track button.step {
+  -webkit-appearance: none; appearance: none; background: none; border: none; box-shadow: none; text-shadow: none;
+  padding: 0; margin: 0; width: 11px; height: 13px; line-height: 12px; font-size: 13px; font-weight: 700;
+  color: var(--red); cursor: pointer; visibility: hidden; border-radius: 0; text-align: center;
+}
+.mir .track button.step::before { content: none !important; }
+.mir .track:hover button.step { visibility: visible; }
+.mir .track button.step:hover { color: #fff; background: var(--red); border-radius: 50%;}
+.mir .track.small input.dot { width: 11px; height: 11px; }
+.mir .track .dotval[value="1"] ~ .d1,
+.mir .track .dotval[value="2"] ~ .d1,
+.mir .track .dotval[value="2"] ~ .d2,
+.mir .track .dotval[value="3"] ~ .d1,
+.mir .track .dotval[value="3"] ~ .d2,
+.mir .track .dotval[value="3"] ~ .d3,
+.mir .track .dotval[value="4"] ~ .d1,
+.mir .track .dotval[value="4"] ~ .d2,
+.mir .track .dotval[value="4"] ~ .d3,
+.mir .track .dotval[value="4"] ~ .d4,
+.mir .track .dotval[value="5"] ~ .d1,
+.mir .track .dotval[value="5"] ~ .d2,
+.mir .track .dotval[value="5"] ~ .d3,
+.mir .track .dotval[value="5"] ~ .d4,
+.mir .track .dotval[value="5"] ~ .d5,
+.mir .track .dotval[value="6"] ~ .d1,
+.mir .track .dotval[value="6"] ~ .d2,
+.mir .track .dotval[value="6"] ~ .d3,
+.mir .track .dotval[value="6"] ~ .d4,
+.mir .track .dotval[value="6"] ~ .d5,
+.mir .track .dotval[value="6"] ~ .d6 { background: var(--dot); }
+
+/* ---------- compétences ---------- */
+.mir .page-perso { grid-template-columns: 272px 1fr 250px; gap: 16px; }
+.mir .col-mid .bigname { font-size: 44px !important; margin-top: 0 !important; }
+.mir .tline { display: flex; align-items: baseline; gap: 6px; border-bottom: 1px dotted var(--red); margin: 2px 0 6px; }
+.mir .tline span, .mir .tline textarea {
+  font-family: 'Cinzel', serif !important; color: var(--red) !important; text-transform: uppercase; font-size: 13px !important;
+}
+.mir .tline span { flex: none; white-space: nowrap; }
+.mir .tline textarea { border: none !important; min-height: 0; height: 38px; resize: none; overflow: hidden; padding: 0; }
+.mir .voies { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 12px; }
+.mir .voieh { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ink); margin-bottom: 3px; }
+.mir button.vname, .mir button.cname {
+  background: none; border: none; box-shadow: none; text-shadow: none; padding: 0; margin: 0; cursor: pointer;
+  color: var(--ink); text-align: left; border-radius: 0;
+}
+.mir button.vname { font-family: 'Cinzel', serif; font-size: 14.5px; text-transform: uppercase; letter-spacing: 0; white-space: nowrap; }
+.mir button.cname { font-family: 'Roboto Condensed', sans-serif; font-size: 13.5px; padding-left: 12px; white-space: nowrap; }
+.mir button.vname:hover, .mir button.cname:hover { color: var(--red); }
+.mir button.vname::before, .mir button.cname::before { content: none !important; } /* masque l'icône de dé Roll20 */
+.mir .comp { display: flex; align-items: center; justify-content: space-between; height: 21px; }
+
+.mir .ta.lined {
+  min-height: 190px; border: none;
+  background: repeating-linear-gradient(transparent 0 22px, transparent 22px, var(--rule) 22px, var(--rule) 23px);
+  background-size: 100% 23px; line-height: 23px;
+}
+
+/* ---------- combat ---------- */
+.mir .combat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr); background: var(--salmon); }
+.mir .cb { padding: 0 6px 8px; border-right: 1px solid #fff; display: flex; flex-direction: column; gap: 2px; }
+.mir .cb:last-child { border-right: none; }
+.mir .cbh { background: var(--pale); margin: 0 -6px 6px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase; padding: 3px 0; }
+.mir .boxes { display: flex; gap: 4px; justify-content: center; }
+.mir .boxes label { display: flex; flex-direction: column; align-items: center; margin: 0; }
+.mir .boxes input[type="number"], .mir .cb .boxes input[type="text"] {
+  width: 28px; height: 32px; text-align: center; font-size: 19px; background: #fff; border: 1px solid var(--ink); padding: 0;
+}
+.mir .boxes span { font-size: 8px; font-style: italic; text-transform: uppercase; }
+.mir .cb b { font-size: 12px; margin-top: 3px; }
+.mir .cb input[type="text"], .mir .cb textarea { font-size: 12px; border-color: #d9a89a; background: rgba(255,255,255,.35); }
+.mir .blhead, .mir .bless { display: grid; grid-template-columns: 13px auto 12px; justify-content: start; align-items: center; gap: 3px; }
+.mir .blhead span { font-size: 7.5px; font-style: italic; color: #555; }
+.mir .aggr { display: flex; align-items: center; gap: 1px; }
+.mir .blmalus { font-size: 11px; font-weight: 700; color: var(--red); margin-top: 2px; }
+.mir .chk.square { border-radius: 0; }
+/* traits d'arme */
+.mir .tchips { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+.mir .tflag:not([value="1"]) + .tchip { display: none; }
+.mir .tchip {
+  position: relative; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; background: #fff; border: 1px solid #d9a89a;
+  border-radius: 9px; padding: 0 2px 0 6px; cursor: help; white-space: nowrap;
+}
+.mir .tchip .tip {
+  display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 50; width: 220px; white-space: normal;
+  background: #1c1c1c; color: #fff; font-size: 12px; line-height: 1.35; padding: 6px 8px; border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35); cursor: default;
+}
+.mir .tchip .tip b { color: #f6d5c9; }
+.mir .tchip:hover .tip { display: block; }
+.mir .armesel { font-size: 12px !important; height: 20px; background: rgba(255,255,255,.5) !important; }
+.mir .armecomp { font-size: 10.5px; font-style: italic; color: #6b4a40; }
+.mir .armeportee { font-size: 11px; }
+/* deuxième arme */
+.mir .w2flag:not([value="0"]) + .arme2 { display: none; }
+.mir .arme2 { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed #d9a89a; }
+.mir .arme2 b { font-size: 12px; }
+.mir .a2flag[value=""] + .a2line, .mir .a2flag[value=""] ~ .tchips { display: none; }
+.mir .a2line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 11px; }
+.mir .a2line .a2att { font-size: 13px; font-weight: 700; }
+.mir .a2line .a2dmg { width: 26px !important; text-align: center; background: #fff !important; border: 1px solid var(--ink) !important; font-size: 12px !important; padding: 0 !important; }
+/* niveau fixe des Savoirs errants */
+.mir .sdots { display: inline-flex; gap: 1px; }
+.mir .sdots i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--dot); background: #fff; display: inline-block; }
+.mir .sdots i.on { background: var(--dot); }
+.mir .defl { font-size: 10.5px; white-space: nowrap; display: flex; align-items: center; gap: 3px; margin-top: 2px; }
+.mir .defl .defbase { width: 30px !important; text-align: center; background: #fff !important; border: 1px solid var(--ink) !important; font-size: 12px !important; }
+.mir .pflag[value=""] + .armeportee { display: none; }
+.mir input[readonly] { background: #f3eeea !important; cursor: default; }
+.mir .bl2, .mir .bl3, .mir .bl4, .mir .bl5 { display: none; }
+.mir .nbbl[value="2"] ~ .bl2,
+.mir .nbbl[value="3"] ~ .bl2, .mir .nbbl[value="3"] ~ .bl3,
+.mir .nbbl[value="4"] ~ .bl2, .mir .nbbl[value="4"] ~ .bl3, .mir .nbbl[value="4"] ~ .bl4,
+.mir .nbbl[value="5"] ~ .bl2, .mir .nbbl[value="5"] ~ .bl3, .mir .nbbl[value="5"] ~ .bl4, .mir .nbbl[value="5"] ~ .bl5 { display: grid; }
+.mir .tchip .ii {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #1c1c1c; color: #fff;
+  font: italic 700 9px/12px Georgia, serif; text-align: center;
+}
+.mir .cb .repcontrol_add, .mir .cb .repcontrol_edit { font-size: 9px; padding: 0 3px; }
+.mir .bless .chk { width: 10px; height: 10px; margin: 0 1px 0 0; }
+.mir .bless .chk.diamond { margin: 0 2px 0 1px; }
+/* ordre de remplissage : une case n'est cliquable que si la précédente est cochée */
+.mir .aggr .chk:not(:checked) + .chk, .mir .wcell:not(:checked) + .wcell, .mir .vol .chk:not(:checked) + .chk { pointer-events: none; opacity: .55; }
+.mir .bless .malus { font-size: 11px; }
+
+.mir .chk {
+  -webkit-appearance: none; appearance: none; margin: 0 1px; width: 12px; height: 12px; cursor: pointer;
+  border: 1px solid var(--dot); background: #fff; flex: none;
+}
+.mir .chk.circle { border-radius: 50%; }
+.mir .chk.diamond { transform: rotate(45deg) scale(.8); }
+.mir .chk:checked { background: var(--dot); }
+
+.mir .rollbtn {
+  font-family: 'Cinzel', serif; background: var(--red); color: #fff; border: none; border-radius: 3px;
+  box-shadow: none; text-shadow: none; cursor: pointer; padding: 2px 8px; margin: 4px 0 2px; font-size: 12px;
+}
+.mir .rollbtn::before { content: none !important; }
+.mir .rollbtn.tiny { padding: 1px 6px; margin: 0; font-size: 11px; }
+.mir .rollbtn:hover { background: #a9161c; }
+
+/* ---------- listes répétables ---------- */
+.mir .dotted { border: 1px dotted var(--rule); padding: 4px 6px; }
+.mir .invrow { display: flex; align-items: center; gap: 4px; }
+.mir .quill { color: var(--brown); }
+.mir .invrow input { border: none !important; font-family: 'EB Garamond', serif !important; font-size: 15px !important; }
+.mir .repcontrol { margin-top: 3px; }
+.mir .repcontrol_edit { display: none !important; }
+.mir .repwrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mir .repwrap > .repcontainer { flex: 0 0 100%; }
+.mir .repwrap > .repcontrol { margin: 3px 0 0; padding: 0; display: inline-flex; align-items: center; gap: 4px; height: 20px; }
+.mir .repwrap > .repcontrol .btn, .mir .repwrap > button.retirer {
+  margin: 3px 0 0 !important; height: 20px !important; line-height: 18px !important; padding: 0 7px !important;
+  font-size: 11px !important; vertical-align: middle; box-sizing: border-box; float: none !important;
+}
+.mir .repwrap > .repcontrol .btn { margin-top: 0 !important; }
+.mir button.retirer {
+  font-family: inherit; font-size: 11px; padding: 1px 6px; margin-top: 3px; background: var(--pale); border: 1px solid var(--salmon2);
+  color: var(--ink); box-shadow: none; text-shadow: none; border-radius: 3px; cursor: pointer; line-height: normal;
+}
+.mir button.retirer::before { content: none !important; }
+.mir button.retirer:hover { background: var(--salmon); }
+.mir .repcontrol_add {
+  font-size: 11px; padding: 1px 6px; background: var(--pale); border: 1px solid var(--salmon2); color: var(--ink);
+  box-shadow: none; text-shadow: none;
+}
+
+.mir .vol { display: inline-flex; gap: 2px; margin-left: 2px; }
+.mir .vol .chk { width: 11px; height: 11px; }
+
+.mir .relhead { display: grid; grid-template-columns: 84px 1fr; background: var(--red); color: #fff; font-weight: 700; text-align: center; padding: 2px 0; }
+.mir .relrow { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding-right: 2px; align-items: center; background: var(--salmon); border-top: 1px solid #fff; }
+.mir .repitem:nth-child(even) .relrow { background: var(--pale); }
+.mir .relrow input[type="text"] { border: none !important; }
+.mir .reltrack { display: inline-flex; align-items: center; gap: 1px; justify-content: center; }
+.mir button.relsign {
+  -webkit-appearance: none; appearance: none; color: var(--red); background: #fff; font-weight: 700; width: 13px; height: 13px;
+  padding: 0; margin: 0 1px; text-align: center; border: 1px solid var(--red); border-radius: 50%;
+  font-size: 11px; line-height: 10px; cursor: pointer; box-shadow: none; text-shadow: none;
+}
+.mir button.relsign::before { content: none !important; }
+.mir button.relsign:hover { background: var(--red); color: #fff; }
+.mir .repcontrol[data-groupname="repeating_relations"] .repcontrol_edit { display: none !important; }
+.mir .reltrack input {
+  -webkit-appearance: none; appearance: none; margin: 0; cursor: pointer; width: 10px; height: 10px;
+  border-radius: 50%; border: 1px solid var(--dot); background: #fff;
+}
+.mir .relrow input[type="text"] { padding-left: 2px; }
+.mir .reltrack input.rzero { width: 3px; height: 14px; border-radius: 0; border: none; background: var(--dot); margin: 0 2px; }
+.mir .reltrack .relval[value="1"] ~ .p1,
+.mir .reltrack .relval[value="-1"] ~ .n1,
+.mir .reltrack .relval[value="2"] ~ .p1,
+.mir .reltrack .relval[value="2"] ~ .p2,
+.mir .reltrack .relval[value="-2"] ~ .n1,
+.mir .reltrack .relval[value="-2"] ~ .n2,
+.mir .reltrack .relval[value="3"] ~ .p1,
+.mir .reltrack .relval[value="3"] ~ .p2,
+.mir .reltrack .relval[value="3"] ~ .p3,
+.mir .reltrack .relval[value="-3"] ~ .n1,
+.mir .reltrack .relval[value="-3"] ~ .n2,
+.mir .reltrack .relval[value="-3"] ~ .n3,
+.mir .reltrack .relval[value="4"] ~ .p1,
+.mir .reltrack .relval[value="4"] ~ .p2,
+.mir .reltrack .relval[value="4"] ~ .p3,
+.mir .reltrack .relval[value="4"] ~ .p4,
+.mir .reltrack .relval[value="-4"] ~ .n1,
+.mir .reltrack .relval[value="-4"] ~ .n2,
+.mir .reltrack .relval[value="-4"] ~ .n3,
+.mir .reltrack .relval[value="-4"] ~ .n4 { background: var(--dot); }
+
+.mir .res { margin-bottom: 6px; font-size: 13px; }
+.mir .resl { display: flex; align-items: center; gap: 4px; }
+.mir .resl input[type="text"] { flex: 1; }
+.mir .res b { font-weight: 400; white-space: nowrap; }
+.mir .res b.niv { margin-left: 4px; }
+
+/* ---------- savoirs ---------- */
+.mir .savoir { position: relative; border-bottom: 1px dotted var(--rule); padding: 3px 0 6px; font-family: 'EB Garamond', serif; }
+.mir .savoir .snom {
+  font-family: 'EB Garamond', serif !important; font-weight: 700; color: #a3895e !important; border: none !important; font-size: 14px !important;
+}
+.mir .savoir textarea { font-family: 'EB Garamond', serif; font-size: 14px; border: none; min-height: 84px; }
+.mir .shead { padding-left: 16px; }
+.mir .stitle { display: flex; align-items: baseline; gap: 3px; }
+.mir .autow { position: relative; display: inline-block; flex: none; max-width: 100%; min-width: 34px; }
+.mir .autow > span { visibility: hidden; white-space: pre; padding: 1px 3px; font: 700 14px 'EB Garamond', Georgia, serif; display: inline-block; min-width: 34px; }
+.mir .autow > input { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100% !important; }
+.mir .stitle .sdash { color: #a3895e; font-weight: 700; }
+.mir .stitle .stest {
+  flex: 1 1 auto; min-width: 0; font-family: 'EB Garamond', serif !important; font-weight: 700; color: #a3895e !important;
+  font-size: 14px !important; border: none !important;
+}
+.mir .sline { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 1px; }
+.mir .sl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px; align-items: start; margin: 1px 0; font-size: 13px; }
+.mir .sl b { padding-top: 1px; }
+/* zones de texte extensibles */
+.mir .autox { position: relative; }
+.mir .autox span { display: block; visibility: hidden; white-space: pre-wrap; word-wrap: break-word; min-height: 20px; padding: 1px 3px;
+  font-family: 'EB Garamond', Georgia, serif; font-size: 14px; line-height: 1.35; }
+.mir .autox br { display: none; }
+.mir .autox textarea {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; min-height: 0 !important; resize: none; overflow: hidden;
+  border: none; border-bottom: 1px dotted var(--rule); padding: 1px 3px;
+  font-family: 'EB Garamond', Georgia, serif; font-size: 14px; line-height: 1.35;
+}
+.mir .sl .autox span, .mir .sl .autox textarea { font-size: 13px; }
+.mir .autox.x-box { border: 1px dotted var(--rule); }
+.mir .autox.x-box span, .mir .autox.x-box textarea { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 14px; line-height: 1.35; min-height: 60px; border: none; }
+.mir .autox.x-hist { margin-top: 12px; }
+.mir .autox.x-hist span, .mir .autox.x-hist textarea { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; line-height: 1.35; text-align: center; min-height: 200px; border: none; }
+.mir .autox.x-lore span, .mir .autox.x-lore textarea { font-family: 'EB Garamond', Georgia, serif; font-size: 15.5px; line-height: 1.5; min-height: 300px; border: none; }
+.mir .sl input { flex: 1; font-family: 'EB Garamond', serif !important; }
+.mir .toggle {
+  -webkit-appearance: none; appearance: none; position: absolute; left: 0; top: 7px; width: 13px; height: 13px; margin: 0; cursor: pointer;
+  background: none; border: none;
+}
+.mir .toggle::after { content: "▸"; color: var(--red); font-size: 13px; line-height: 13px; }
+.mir .toggle:checked::after { content: "▾"; }
+.mir .toggle ~ .sbody { display: none; }
+.mir .toggle:checked ~ .sbody { display: block; }
+
+/* ---------- paramètres ---------- */
+.mir .param { font-size: 15px; display: block; margin: 8px 0; }
+.mir .param input { width: 46px !important; text-align: center; font-size: 16px !important; border: 1px solid var(--ink) !important; }
+.mir .hint { color: #666; max-width: 640px; }
+
+/* ===== modèle de jet ===== */
+.sheet-rolltemplate-mir .sheet-rt {
+  font-family: 'Roboto Condensed', Arial, sans-serif; background: #fff; border: 1px solid #d1232a; border-top: 5px solid #d1232a;
+  padding: 4px 8px 6px; color: #2b2b2b;
+}
+.sheet-rolltemplate-mir .sheet-rt-title { font-family: 'Cinzel', serif; font-size: 17px; color: #d1232a; text-transform: uppercase; }
+.sheet-rolltemplate-mir .sheet-rt-sub { font-size: 12px; color: #777; border-bottom: 1px dotted #b7b0a8; margin-bottom: 4px; }
+.sheet-rolltemplate-mir .sheet-rt-res { text-align: center; font-family: 'Cinzel', serif; font-size: 15px; }
+.sheet-rolltemplate-mir .sheet-rt-n .inlinerollresult { font-size: 26px; background: #f6d5c9; border: 1px solid #d1232a; padding: 0 8px; }
+.sheet-rolltemplate-mir .sheet-rt-dice { text-align: center; margin: 3px 0 2px; line-height: 1; }
+.sheet-rolltemplate-mir .sheet-die {
+  display: inline-block; min-width: 20px; margin: 1px; padding: 2px 0; text-align: center; font-size: 11px;
+  background: #fff; border: 1px solid #bbb; color: #2b2b2b;
+}
+.sheet-rolltemplate-mir .sheet-die.sheet-ok { background: rgba(209, 35, 42, .22); border-color: #d1232a; }
+.sheet-rolltemplate-mir .sheet-die.sheet-crit { background: rgba(209, 35, 42, .45); border-color: #d1232a; font-weight: 700; }
+.sheet-rolltemplate-mir .sheet-die .inlinerollresult {
+  background: none !important; border: none !important; padding: 0 !important; margin: 0 !important; font-size: 11px !important; color: inherit !important; font-weight: inherit !important;
+}
+.sheet-rolltemplate-mir .sheet-rt-pool { text-align: center; font-size: 11px; color: #777; }
+.sheet-rolltemplate-mir .sheet-rt-pool .inlinerollresult { background: none; border: none; padding: 0; font-weight: 700; }
+.sheet-rolltemplate-mir .sheet-rt-line { font-size: 12px; margin-top: 3px; }
+.sheet-rolltemplate-mir .sheet-rt-fail { margin: 4px 0 2px; padding: 3px 4px; background: #1c1c1c; color: #fff; text-align: center; font-family: 'Cinzel', serif; font-size: 13px; }
+.sheet-rolltemplate-mir .sheet-rt-line b { color: #d1232a; }
+
+
+/* ===== Protection contre les styles par défaut de Roll20 sur les cases à cocher et boutons radio ===== */
+.mir input[type="checkbox"], .mir input[type="radio"] {
+  -webkit-appearance: none !important; appearance: none !important; padding: 0 !important;
+  min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  box-sizing: border-box !important; vertical-align: middle; opacity: 1 !important; float: none !important;
+}
+.mir .wheel input.wcell { width: 22px !important; height: 22px !important; margin: 0 !important; border-radius: 50% !important; border: 3px solid #3a332c !important; background: #fff !important; transform: none !important; }
+.mir .wheel input.wcell:checked { background: #2b2b2b !important; }
+.mir .wheel input.wdiam { width: 26px !important; height: 26px !important; margin: 0 !important; border-radius: 0 !important; border: 3px solid #3a332c !important; background: #fff !important; transform: rotate(45deg) scale(.72) !important; }
+.mir .wheel input.wdiam:checked { background: #2b2b2b !important; }
+.mir .track input.dot { width: 12px !important; height: 12px !important; margin: 0 !important; border-radius: 50% !important; }
+.mir .track.small input.dot { width: 11px !important; height: 11px !important; }
+.mir .reltrack input.rdot { width: 10px !important; height: 10px !important; margin: 0 !important; border-radius: 50% !important; }
+.mir .reltrack input.rzero { width: 3px !important; height: 14px !important; margin: 0 2px !important; border-radius: 0 !important; border: none !important; }
+.mir input.chk { width: 12px !important; height: 12px !important; margin: 0 1px !important; }
+.mir .bless input.chk { width: 10px !important; height: 10px !important; margin: 0 1px 0 0 !important; }
+.mir .vol input.chk { width: 11px !important; height: 11px !important; }
+.mir input.chk.circle { border-radius: 50% !important; }
+.mir input.chk.square { border-radius: 0 !important; }
+.mir input.chk.diamond { border-radius: 0 !important; transform: rotate(45deg) scale(.8) !important; }
+.mir input.toggle { width: 13px !important; height: 13px !important; margin: 0 !important; border: none !important; background: none !important; }
+.mir .aggr input.chk:not(:checked) + input.chk,
+.mir .wheel input.wcell:not(:checked) + input.wcell,
+.mir .vol input.chk:not(:checked) + input.chk { opacity: .55 !important; }
+
+/* Roll20 affiche « +Add » sur ses boutons d'ajout : on remplace le libellé par « + Ajouter » */
+.mir .repcontrol .repcontrol_add { font-size: 0 !important; color: transparent !important; text-shadow: none !important; }
+.mir .repcontrol .repcontrol_add::before { content: none !important; display: none !important; }
+.mir .repcontrol .repcontrol_add::after { content: "+ Ajouter"; font-size: 11px; color: var(--ink); font-family: 'Roboto Condensed', Arial, sans-serif; }
+
+
+/* ===== Olena et suivants ===== */
+/* sections du Stigmate masquées si vides */
+.mir .secflag[value=""] + .stsec { display: none; }
+/* Volonté : seulement le nombre de losanges du personnage */
+.mir .volmax[value="0"] ~ .v1,
+.mir .volmax[value="0"] ~ .v2,
+.mir .volmax[value="0"] ~ .v3,
+.mir .volmax[value="0"] ~ .v4,
+.mir .volmax[value="0"] ~ .v5,
+.mir .volmax[value="0"] ~ .v6,
+.mir .volmax[value="1"] ~ .v2,
+.mir .volmax[value="1"] ~ .v3,
+.mir .volmax[value="1"] ~ .v4,
+.mir .volmax[value="1"] ~ .v5,
+.mir .volmax[value="1"] ~ .v6,
+.mir .volmax[value="2"] ~ .v3,
+.mir .volmax[value="2"] ~ .v4,
+.mir .volmax[value="2"] ~ .v5,
+.mir .volmax[value="2"] ~ .v6,
+.mir .volmax[value="3"] ~ .v4,
+.mir .volmax[value="3"] ~ .v5,
+.mir .volmax[value="3"] ~ .v6,
+.mir .volmax[value="4"] ~ .v5,
+.mir .volmax[value="4"] ~ .v6,
+.mir .volmax[value="5"] ~ .v6 { display: none !important; }
+/* Savoirs errants : effet de base et augmentations */
+.mir .augs { margin: 4px 0 2px; font-family: 'EB Garamond', Georgia, serif; font-size: 13.5px; line-height: 1.3; }
+.mir .augflag[value=""] + .augl { display: none; }
+.mir .augl { display: grid; grid-template-columns: 16px auto 1fr; align-items: baseline; gap: 3px; margin: 2px 0; }
+.mir div.augl { grid-template-columns: 16px 1fr; }
+.mir .augl .rc { color: var(--red); font-size: 11px; white-space: nowrap; }
+.mir input.augchk { width: 12px !important; height: 12px !important; margin: 0 !important; border: 1px solid var(--red) !important; border-radius: 2px !important; background: #fff; cursor: pointer; align-self: center; }
+.mir input.augchk:checked { background: var(--red) !important; box-shadow: inset 0 0 0 2px #fff; }
+.mir .slflag[value=""] + .sl { display: none; }
+.mir .sdiff { font-size: 11px; color: var(--red); margin-right: auto; padding-left: 2px; }
+.mir .sdiff .sdn { font-size: 12px; font-weight: 700; }
+.mir .hasaug[value=""] + .sdiff { visibility: hidden; }
+
+.mir .stitle { flex-wrap: wrap; row-gap: 0; }
+.mir .autow.autow-test { max-width: none; }
+.mir .autow.autow-test > span { font-weight: 700; }
+.mir label.augl { align-items: start; }
+.mir label.augl input.augchk { margin-top: 4px !important; align-self: start !important; }
+
+/* symbole de nation : image hébergée si un lien est donné, sinon caractère de remplacement */
+.mir .sigil .sigimg { max-width: 150px; max-height: 170px; display: inline-block; }
+.mir .sigflag[value=""] + .sigil .sigimg { display: none; }
+.mir .sigflag:not([value=""]) + .sigil .sigtxt { display: none; }
+.mir .verrouval[value="1"] ~ .page .purl-field { display: none; }
+
+/* Rites */
+.mir .secflag[value=""] + .ritesec { display: none; }
+.mir .sdiff.rite-etendu { visibility: visible; }
+
+/* lignes d'amélioration : case, icône dorée, texte */
+.mir .augl, .mir div.augl, .mir label.augl { grid-template-columns: 14px 16px 1fr !important; gap: 4px; align-items: start; }
+.mir .augl .augbox { width: 12px; }
+.mir .augl .augic {
+  width: 15px; height: 14px; margin-top: 2px;
+  background: url("https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/MIR/images/assets/arts-icon.png") center / contain no-repeat;
+}
+.mir .augs { font-size: 13.5px; }
+
+/* second Savoir ancré */
+.mir .secflag[value=""] + .sa2 { display: none; }
+/* Savoir à niveau variable */
+.mir .nivsel { display: none; font-size: 11px; color: var(--red); align-items: center; gap: 3px; }
+.mir .nivflag:not([value=""]) + .nivsel { display: inline-flex; }
+.mir .nivsel select { width: auto !important; height: 18px !important; font-size: 11px !important; padding: 0 2px !important; border: 1px solid var(--red) !important; color: var(--ink); background: #fff !important; }
+.mir .nivflag[value="2"] + .nivsel option[value="3"] { display: none; }
+
+/* emplacement de Savoir errant vide */
+.mir .secflag[value=""] + .savoir { display: none; }
+/* bulles de niveau du Savoir errant (selon son niveau propre) */
+.mir .sdots i.s4 { display: none; }
+.mir .nivval[value="4"] + .sdots i.s4 { display: inline-block; }
+.mir .nivval[value="1"] + .sdots .s1,
+.mir .nivval[value="2"] + .sdots .s1,
+.mir .nivval[value="2"] + .sdots .s2,
+.mir .nivval[value="3"] + .sdots .s1,
+.mir .nivval[value="3"] + .sdots .s2,
+.mir .nivval[value="3"] + .sdots .s3,
+.mir .nivval[value="4"] + .sdots .s1,
+.mir .nivval[value="4"] + .sdots .s2,
+.mir .nivval[value="4"] + .sdots .s3,
+.mir .nivval[value="4"] + .sdots .s4 { background: var(--dot); }
+.mir .nivflag[value="2"] + .nivsel option[value="4"], .mir .nivflag[value="3"] + .nivsel option[value="4"] { display: none; }
+.mir .rite2 { margin-top: 2px; }
+
+.mir .cb .boxes input[type="text"] { font-size: 16px; border-color: var(--ink); background: #fff; }
+
+/* nom du Stigmate sur plusieurs lignes si nécessaire */
+.mir .stigx { margin: 4px 0 6px; }
+.mir .stigx span, .mir .stigx textarea { font-family: 'Cinzel', serif !important; color: var(--red) !important; font-size: 20px !important;
+  line-height: 1.15 !important; text-align: center !important; text-transform: uppercase; border: none !important; background: transparent !important; }
+
+/* ---------- points de Faim sur la roue ---------- */
+.mir .wheel .faimv[value="1"] ~ input.wc1,
+.mir .wheel .faimv[value="2"] ~ input.wc1,
+.mir .wheel .faimv[value="2"] ~ input.wc2,
+.mir .wheel .faimv[value="3"] ~ input.wc1,
+.mir .wheel .faimv[value="3"] ~ input.wc2,
+.mir .wheel .faimv[value="3"] ~ input.wc3,
+.mir .wheel .faimv[value="4"] ~ input.wc1,
+.mir .wheel .faimv[value="4"] ~ input.wc2,
+.mir .wheel .faimv[value="4"] ~ input.wc3,
+.mir .wheel .faimv[value="4"] ~ input.wc4,
+.mir .wheel .faimv[value="5"] ~ input.wc1,
+.mir .wheel .faimv[value="5"] ~ input.wc2,
+.mir .wheel .faimv[value="5"] ~ input.wc3,
+.mir .wheel .faimv[value="5"] ~ input.wc4,
+.mir .wheel .faimv[value="5"] ~ input.wc5,
+.mir .wheel .faimv[value="6"] ~ input.wc1,
+.mir .wheel .faimv[value="6"] ~ input.wc2,
+.mir .wheel .faimv[value="6"] ~ input.wc3,
+.mir .wheel .faimv[value="6"] ~ input.wc4,
+.mir .wheel .faimv[value="6"] ~ input.wc5,
+.mir .wheel .faimv[value="6"] ~ input.wc6,
+.mir .wheel .faimv[value="7"] ~ input.wc1,
+.mir .wheel .faimv[value="7"] ~ input.wc2,
+.mir .wheel .faimv[value="7"] ~ input.wc3,
+.mir .wheel .faimv[value="7"] ~ input.wc4,
+.mir .wheel .faimv[value="7"] ~ input.wc5,
+.mir .wheel .faimv[value="7"] ~ input.wc6,
+.mir .wheel .faimv[value="7"] ~ input.wc7,
+.mir .wheel .faimv[value="8"] ~ input.wc1,
+.mir .wheel .faimv[value="8"] ~ input.wc2,
+.mir .wheel .faimv[value="8"] ~ input.wc3,
+.mir .wheel .faimv[value="8"] ~ input.wc4,
+.mir .wheel .faimv[value="8"] ~ input.wc5,
+.mir .wheel .faimv[value="8"] ~ input.wc6,
+.mir .wheel .faimv[value="8"] ~ input.wc7,
+.mir .wheel .faimv[value="8"] ~ input.wc8,
+.mir .wheel .faimv[value="9"] ~ input.wc1,
+.mir .wheel .faimv[value="9"] ~ input.wc2,
+.mir .wheel .faimv[value="9"] ~ input.wc3,
+.mir .wheel .faimv[value="9"] ~ input.wc4,
+.mir .wheel .faimv[value="9"] ~ input.wc5,
+.mir .wheel .faimv[value="9"] ~ input.wc6,
+.mir .wheel .faimv[value="9"] ~ input.wc7,
+.mir .wheel .faimv[value="9"] ~ input.wc8,
+.mir .wheel .faimv[value="9"] ~ input.wc9,
+.mir .wheel .faimv[value="10"] ~ input.wc1,
+.mir .wheel .faimv[value="10"] ~ input.wc2,
+.mir .wheel .faimv[value="10"] ~ input.wc3,
+.mir .wheel .faimv[value="10"] ~ input.wc4,
+.mir .wheel .faimv[value="10"] ~ input.wc5,
+.mir .wheel .faimv[value="10"] ~ input.wc6,
+.mir .wheel .faimv[value="10"] ~ input.wc7,
+.mir .wheel .faimv[value="10"] ~ input.wc8,
+.mir .wheel .faimv[value="10"] ~ input.wc9,
+.mir .wheel .faimv[value="10"] ~ input.wc10,
+.mir .wheel .faimv[value="11"] ~ input.wc1,
+.mir .wheel .faimv[value="11"] ~ input.wc2,
+.mir .wheel .faimv[value="11"] ~ input.wc3,
+.mir .wheel .faimv[value="11"] ~ input.wc4,
+.mir .wheel .faimv[value="11"] ~ input.wc5,
+.mir .wheel .faimv[value="11"] ~ input.wc6,
+.mir .wheel .faimv[value="11"] ~ input.wc7,
+.mir .wheel .faimv[value="11"] ~ input.wc8,
+.mir .wheel .faimv[value="11"] ~ input.wc9,
+.mir .wheel .faimv[value="11"] ~ input.wc10,
+.mir .wheel .faimv[value="11"] ~ input.wc11,
+.mir .wheel .faimv[value="12"] ~ input.wc1,
+.mir .wheel .faimv[value="12"] ~ input.wc2,
+.mir .wheel .faimv[value="12"] ~ input.wc3,
+.mir .wheel .faimv[value="12"] ~ input.wc4,
+.mir .wheel .faimv[value="12"] ~ input.wc5,
+.mir .wheel .faimv[value="12"] ~ input.wc6,
+.mir .wheel .faimv[value="12"] ~ input.wc7,
+.mir .wheel .faimv[value="12"] ~ input.wc8,
+.mir .wheel .faimv[value="12"] ~ input.wc9,
+.mir .wheel .faimv[value="12"] ~ input.wc10,
+.mir .wheel .faimv[value="12"] ~ input.wc11,
+.mir .wheel .faimv[value="12"] ~ input.wc12 {
+  background: linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%), #8b1a1a !important;
+  border-color: #5c0f0f !important; pointer-events: none !important; opacity: 1 !important; }
+.mir .faimflag[value=""] + .faimctl { display: none; }
+.mir .faimctl { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 2px;
+  font-family: 'Cinzel', serif; font-size: 13px; color: #8b1a1a; }
+.mir .faimctl .faimn { min-width: 18px; text-align: center; font-weight: bold; font-size: 15px; }
+
+/* ---------- Anathèmes / Harmonie / Destins mis en forme ---------- */
+.mir .blocs { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 14px; line-height: 1.35; color: var(--ink); }
+.mir .bk[value=""] + .blk { display: none; }
+.mir .blk { margin: 0 0 3px; }
+.mir .bhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mir .bt { font-weight: bold; }
+.mir .bc { color: #8b1a1a; font-weight: bold; white-space: nowrap; letter-spacing: 1px; }
+.mir .bx b { font-weight: bold; }
+/* paragraphe */
+.mir .bk[value="p"] + .blk { margin: 0 0 8px; }
+.mir .bk[value="p"] + .blk .bhead { display: none; }
+/* sous-titre (« Titre : texte » ou titre seul) */
+.mir .bk[value="h"] + .blk { margin: 8px 0 4px; }
+.mir .bk[value="h"] + .blk .bhead { display: inline; }
+.mir .bk[value="h"] + .blk .bt { color: #8b1a1a; }
+.mir .bk[value="h"] + .blk .bt::after { content: " "; }
+.mir .bk[value="h"] + .blk .bx { display: inline; }
+/* élément de liste */
+.mir .bk[value="i"] + .blk, .mir .bk[value="j"] + .blk { padding-left: 12px; position: relative; }
+.mir .bk[value="i"] + .blk::before { content: "–"; position: absolute; left: 0; color: #8b1a1a; }
+.mir .bk[value="j"] + .blk { margin-left: 14px; }
+.mir .bk[value="j"] + .blk::before { content: "·"; position: absolute; left: 2px; font-weight: bold; }
+.mir .bk[value="i"] + .blk .bx, .mir .bk[value="j"] + .blk .bx { font-size: 13px; color: #4a4038; }
+.mir .bk[value="i"] + .blk + .bk[value="p"] + .blk, .mir .bk[value="i"] + .blk + .bk[value="h"] + .blk { margin-top: 10px; }
+
+/* Roll20 applique son propre style aux <label> (gras, grande taille) : on impose celui de la fiche */
+.mir label.augl, .mir label.augl span, .mir div.augl, .mir div.augl span {
+  font-family: 'EB Garamond', Georgia, serif !important; font-size: 13.5px !important; font-weight: normal !important;
+  line-height: 1.3 !important; color: var(--ink) !important; margin-bottom: 0 !important; padding: 0 !important; }
+.mir label.augl { margin: 2px 0 !important; cursor: pointer; }
