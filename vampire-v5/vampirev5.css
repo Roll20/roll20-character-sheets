@@ -500,6 +500,7 @@
   background-color: var(--muted);
   box-shadow: 0 0 0 1px var(--muted);
   clip-path: path('M4.5 9l-1.1-.1-1.1-.4-.9-.7-.8-1-.4-.9-.2-1.2 0-.9.5-1.3.5-.8.6-.7.8-.5.8-.3 1.3-.2 1.2.2 1.2.5 1 .8 0-1.5 1.1 0 0 3.9-3.9 0 0-1.1 2.3 0-.4-.6-.6-.5-.7-.3-.7-.2-.9-.1-1.2.4-.8.6-.6.9-.4 1.4.3 1.4.8 1.1.5.5.7.3 1.1.2 1.2-.2.7-.4.5-.4.5-.6.3-.7 1.2 0-.6 1.4-1 1.1-1.3.7Z');
+  contain: paint;
 }
 .sheet-rolltemplate-night .sheet-rsolo {
   column-gap: 30px;
@@ -792,8 +793,11 @@
   --box: max(34px, var(--tap));
   --add-h: max(32px, var(--tap));
   --bar: max(30px, var(--tap));
-  --minus: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
-  --plus: var(--minus), linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  --midline:
+    rgba(0, 0, 0, 0) calc(50% - 1.2px), currentColor calc(50% - 0.4px) calc(50% + 0.4px),
+    rgba(0, 0, 0, 0) calc(50% + 1.2px);
+  --minus: linear-gradient(var(--midline));
+  --plus: var(--minus), linear-gradient(90deg, var(--midline));
   --heading-gap: 7px;
   --tools-room: calc(var(--bar) + 17px);
   --strip: 0px;
@@ -1233,6 +1237,7 @@
   width: 16px;
   height: 16px;
   background: currentColor;
+  contain: paint;
   clip-path: path('M1.6 14.4l0-12.8 12.8 0 0 10.4-10.4 0ZM4 9.6l5.6 0 0-1.2-5.6 0ZM4 7.4l8 0 0-1.2-8 0ZM4 5.2l8 0 0-1.2-8 0Z');
 }
 .v-sheet .v-heading > .v-iconbtn {
@@ -1257,60 +1262,26 @@
 
 /* Die icon on roll buttons */
 .v-sheet .v-die {
-  position: relative;
   flex: none;
   display: inline-block;
   width: 15px;
   height: 16px;
-  background: var(--trim);
-  clip-path: polygon(50% 0, 100% 39%, 100% 65%, 50% 100%, 0 65%, 0 39%);
+  background: currentColor;
+  box-shadow: 0 0 0 1px;
+  color: var(--trim);
+  clip-path: path('M7.5 0l7.3 6.2 0 4.1-7.3 5.7-7.3-5.7 0-4.1ZM3.5 9.3l4 2.1 4-2.1-4-8ZM1.4 6.7l0 2.7.9-.3 2.7-5.4ZM12.7 9.1l.9.3 0-2.7-3.6-3ZM2.2 10.4l4.7 3.6 0-1.6-4.2-2.2ZM8.1 12.4l0 1.6 4.7-3.6-.5-.2Z');
+  contain: paint;
 }
-.v-sheet button:not(.v-hot):is(:hover, :focus-visible) .v-die {
-  background: var(--accent);
+.v-sheet :is(.v-trait, .v-resroll, .v-launch, .v-hunt, .v-use) .v-die {
+  width: 12px;
+  height: 13px;
+  clip-path: path('M6 0l5.9 5 0 3.4-5.9 4.6-5.9-4.6 0-3.4ZM2.8 7.6l3.2 1.6 3.2-1.6-3.2-6.5ZM1 5.5l0 2.1.8-.2 2.2-4.4ZM10.2 7.4l.8.2 0-2.1-3-2.5ZM1.7 8.4l3.8 3 0-1.3-3.4-1.8ZM6.5 10.1l0 1.3 3.8-3-.4-.1Z');
 }
-.v-sheet .v-die:before,
-.v-sheet .v-die:after {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  background: var(--hover);
-  clip-path: polygon(50% 0, 100% 40%, 100% 63%, 50% 100%, 0 63%, 0 40%);
+.v-sheet button:is(:hover, :focus-visible) .v-die {
+  color: var(--accent);
 }
-.v-sheet .v-die:after {
-  background: inherit;
-  clip-path: polygon(
-    50% 0,
-    87% 58%,
-    100% 60%,
-    100% 67%,
-    85% 65%,
-    54% 79%,
-    54% 100%,
-    46% 100%,
-    46% 79%,
-    15% 65%,
-    0 67%,
-    0 60%,
-    13% 58%,
-    50% 0,
-    50% 17%,
-    24% 59%,
-    50% 69%,
-    76% 59%,
-    50% 17%
-  );
-}
-.v-sheet .v-hot .v-die {
-  background: var(--headline);
-}
-.v-sheet .v-hot .v-die:before {
-  background: var(--active);
-}
-.v-sheet .v-hot:hover .v-die {
-  background: var(--onhot);
-}
-.v-sheet .v-hot:hover .v-die:before {
-  background: var(--hot);
+.v-sheet button.v-hot .v-die {
+  color: inherit;
 }
 
 /* Folds */
@@ -1429,10 +1400,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.v-sheet :is(.v-toggle, .v-check, .v-addrow, .v-toggler, .v-restag, .v-chip, .v-tack, .v-leafline) {
+.v-sheet
+  :is(.v-toggle, .v-check, .v-addrow, .v-toggler, .v-restag, .v-modtick, .v-chip, .v-tack, .v-leafline) {
   user-select: none;
 }
-.v-sheet :is(.v-toggler, .v-restag, .v-addrow) input {
+.v-sheet :is(.v-toggler, .v-restag, .v-modtick, .v-addrow) input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1441,7 +1413,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.v-sheet :is(.v-toggler, .v-restag, .v-addrow):has(input:focus-visible),
+.v-sheet :is(.v-toggler, .v-restag, .v-tags .v-modtick, .v-addrow):has(input:focus-visible),
 .v-sheet button.v-pw:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -1550,7 +1522,10 @@
     border-color: CanvasText;
     background: Canvas;
   }
-  .v-sheet .v-dots input:first-child + span:before {
+  .v-sheet .v-dots input:first-child + span:before,
+  .v-sheet :is(.v-die, .v-share, .v-sigil, .v-discsigil, .v-trash, .v-drops i, .v-addspec span, .v-cog span),
+  .v-sheet :is(.v-turn, .v-lock, .v-tack, .v-gear, .v-xpdone, .v-findbox, .v-reroll):before,
+  .v-sheet :is(.repcontrol, .itemcontrol) button:before {
     color: CanvasText;
     forced-color-adjust: none;
   }
@@ -1584,7 +1559,7 @@
   /* Sections slide open where interpolate-size works and fade in elsewhere. */
   @supports (interpolate-size: allow-keywords) {
     .v-sheet .v-view:not(.v-front):has(~ .v-sections:focus-within),
-    .v-sheet .v-rolls:has(~ .v-sections:focus-within) .v-settings,
+    .v-sheet .v-rolls:has(~ .v-sections:focus-within) .v-drawer,
     .v-sheet
       :is(
         .v-fold:focus-within,
@@ -1884,6 +1859,7 @@
   width: 16px;
   height: 16px;
   background: currentColor;
+  contain: paint;
 }
 .v-frame .v-sheet .repcontrol .repcontrol_edit {
   grid-row: 1;
@@ -1926,7 +1902,7 @@
 /* Icons, and Done while a gear is on */
 .v-sheet .repcontrol .repcontrol_edit:before,
 .v-sheet .v-gear:before,
-.v-sheet .v-specialty .v-cog span {
+.v-sheet .v-group .v-cog span {
   clip-path: path('M6.5 15.4l-.4-2.2-.9-.4-.7-.5-2.2.7-1.4-2.6 1.6-1.5 0-1.8-1.6-1.5 1.4-2.6 2.2.8.7-.6.9-.4.4-2.2 3 0 .4 2.2.9.4.7.6 2.2-.8 1.4 2.6-1.6 1.5 0 1.8 1.6 1.5-1.4 2.6-2.2-.7-.7.5-.9.4-.4 2.2ZM8 10.8l1.1-.2.9-.6.6-.9.2-1.1-.2-1.1-.6-.9-.9-.6-1.1-.2-1.3.3-.7.5-.5.7-.3 1.3.2 1.1.6.9.9.6Z');
 }
 .v-frame .v-sheet .repcontainer.editmode + .repcontrol .repcontrol_edit {
@@ -2119,6 +2095,7 @@
   background: var(--trim);
   box-shadow: 0 0 0 1px var(--trim);
   clip-path: path('M0 5.3l.2-.5.2-.2.6.4 1.5.1-.5-.4-.5-.5-.3-.7-.2-.8 0-1 .5-.9.3-.3.9-.4 1 0 .9.4.3.3.5.9 0 1-.2.8-.6 1-.7.6 1.5-.1.6-.4.4.6 0 .3-.1.4-.9-.3-1.2 0-.4.2-.2.4-.1.4.2.6-.1 2 .2 2.7-.6 3.1-.5-3.1.1-3.3-.1-1.4.2-.6-.1-.4-.4-.5-.5-.1-1.2 0-.6.3ZM1.7 2.7l.1.7.3.5.3.5.5.3-.1-.9-.3-.5.4-.3.3-.4.3.4.4.3-.3.5-.1.9.5-.3.4-.5.2-.5.1-.7-.1-.7-.3-.6-.5-.3-.6-.2-.6.2-.5.3-.3.6Z');
+  contain: paint;
 }
 /* Where names need the room, the ankh stands in for the word. */
 @container (max-width: 384px) or ((min-width: 651px) and (max-width: 779px)) {
@@ -2264,6 +2241,7 @@
   height: 16px;
   margin: auto;
   background: currentColor;
+  contain: paint;
 }
 .v-frame .v-sheet .repcontainer .repitem .itemcontrol .repcontrol_move {
   left: 6px;
@@ -2284,6 +2262,7 @@
   width: 16px;
   height: 16px;
   background: currentColor;
+  contain: paint;
 }
 .v-sheet button.v-discard {
   color: var(--accent);
@@ -2449,6 +2428,10 @@
   .v-sheet .v-who:focus-within {
     width: 62cqi;
   }
+  /* The box is as wide as SPC, so the arrow moves up to PC. */
+  .v-frame .v-sheet .v-name select:has([value='0']:checked) {
+    --tip: calc(var(--inset) + 0.57em);
+  }
 }
 .v-frame .v-sheet .v-name select {
   --inset: 0.36em;
@@ -2457,9 +2440,6 @@
   color: var(--trim);
   font-size: 0.695em;
   letter-spacing: 0;
-}
-.v-frame .v-sheet .v-name select:has([value='0']:checked) {
-  --tip: calc(var(--inset) + 0.57em);
 }
 .v-frame .v-sheet .v-name select:is(:hover, :focus-visible) {
   color: var(--headline);
@@ -3048,6 +3028,7 @@
   width: 13px;
   height: 16px;
   background: currentColor;
+  contain: paint;
   box-shadow: 0 0 0 1px;
   clip-path: path('M.6 16l0-16 8.2 0 3.6 3.6 0 12.4ZM8 4.4l0-3.3-6.2 0 0 13.8 9.4 0 0-10.5Z');
 }
@@ -3139,6 +3120,7 @@
 .v-sheet .v-rollbar .v-die {
   width: 17px;
   height: 18px;
+  clip-path: path('M8.5 0l8.2 7 0 4.6-8.2 6.4-8.2-6.4 0-4.6ZM4 10.5l4.5 2.3 4.5-2.3-4.5-9ZM1.6 7.6l0 2.9 1.1-.3 3-6.1ZM14.3 10.2l1.1.3 0-2.9-4.1-3.5ZM2.5 11.7l5.3 4.1 0-1.8-4.7-2.5ZM9.2 14l0 1.8 5.3-4.1-.6-.2Z');
 }
 .v-frame .v-sheet .v-rollbar select {
   --arrow: 33px;
@@ -3610,10 +3592,6 @@
 .v-sheet .v-track .v-row :is(.v-hunt, .v-impair) {
   margin-left: auto;
 }
-.v-sheet .v-hunt .v-die {
-  width: 12px;
-  height: 13px;
-}
 .v-sheet .v-track .v-row .v-impair {
   align-self: stretch;
   min-height: 0;
@@ -3730,6 +3708,18 @@
   font-size: 10.5px;
   letter-spacing: 0.16em;
 }
+.v-sheet .v-column {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  margin-bottom: 2px;
+}
+.v-sheet .v-column h4 {
+  margin: 0;
+}
+.v-sheet .v-column > :is(.v-modifiers, .v-specform) {
+  grid-column: 1 / -1;
+}
 .v-sheet .v-entry {
   min-width: 0;
 }
@@ -3767,16 +3757,14 @@
 .v-sheet .v-trait button.v-traitbtn:focus-visible {
   outline-offset: -1px;
 }
+.v-sheet .v-group button.v-cog:focus-visible {
+  outline-offset: -2px;
+}
 .v-sheet :is(.v-trait, .v-resroll) .v-die {
-  width: 12px;
-  height: 13px;
   opacity: 0.72;
 }
 .v-sheet :is(.v-traitbtn, .v-resroll):is(:hover, :focus-visible) .v-die {
   opacity: 1;
-}
-.v-sheet :is(.v-trait, .v-resroll) .v-die:before {
-  background: var(--paper);
 }
 .v-sheet .v-trait .v-dots :is(input, span) {
   height: var(--tap);
@@ -3803,15 +3791,15 @@
 }
 
 /* Specialties */
-.v-sheet .v-entry .v-trait .v-addspec,
-.v-sheet .v-specialty button.v-btn {
+.v-sheet .v-group .v-addspec,
+.v-sheet :is(.v-specialty, .v-modifier) button.v-btn {
   min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
 }
-.v-sheet .v-entry .v-trait .v-addspec {
+.v-sheet .v-group .v-addspec {
   flex: none;
   align-self: stretch;
   width: 24px;
@@ -3820,40 +3808,33 @@
   color: var(--trim);
 }
 .v-sheet .v-addspec span {
-  position: relative;
-  width: 17px;
-  height: 17px;
+  --rim: var(--stroke);
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(currentColor 4.3px, var(--rim) 0);
+  box-shadow: 0 0 0 1px var(--rim);
+  clip-path: path(
+    'M8-.5 16.5 8 8 16.5-.5 8ZM8 .9 .9 8 8 15.1 15.1 8ZM7.2 4.5h1.6v2.7h2.7v1.6h-2.7v2.7h-1.6v-2.7h-2.7v-1.6h2.7z'
+  );
+  contain: paint;
 }
-.v-sheet .v-addspec span:before,
-.v-sheet .v-addspec span:after {
-  content: '';
-  position: absolute;
-}
-.v-sheet .v-addspec span:before {
-  inset: 2.5px;
-  border: 1px solid var(--stroke);
-  transform: rotate(45deg);
-}
-.v-sheet .v-addspec span:after {
-  inset: 5px;
-  background: var(--plus);
-}
-.v-sheet .v-entry .v-trait .v-addspec:is(:hover, :focus-visible) {
+.v-sheet .v-group .v-addspec:is(:hover, :focus-visible) {
   background: none;
   color: var(--headline);
 }
-.v-sheet .v-addspec:is(:hover, :focus-visible) span:before {
-  border-color: var(--accent);
-  background: var(--active);
+.v-sheet .v-addspec:is(:hover, :focus-visible) span {
+  --rim: var(--accent);
+}
+.v-sheet :is(.v-specialties, .v-modifiers, .v-specform) {
+  margin: -1px 0 4px 5px;
+  border-left: 1px solid var(--rule);
 }
 .v-sheet .v-specialties,
 .v-sheet .v-specform {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin: -1px 0 4px 5px;
   padding-left: 8px;
-  border-left: 1px solid var(--rule);
 }
 .v-sheet .v-specialties {
   gap: 0 4px;
@@ -3864,7 +3845,7 @@
   gap: 2px;
   min-width: 0;
 }
-.v-sheet .v-specialty button.v-btn:hover {
+.v-sheet :is(.v-specialty, .v-modifier) button.v-btn:hover {
   background: var(--active);
   color: var(--headline);
 }
@@ -3898,27 +3879,20 @@
 .v-sheet .v-specialty button.v-specroll span {
   pointer-events: none;
 }
-.v-sheet .v-specplus {
-  flex: none;
-  color: var(--muted);
-  font: 400 11.5px/1 var(--body);
-  font-variant-numeric: lining-nums tabular-nums;
-  white-space: nowrap;
-}
-.v-sheet .v-specplus:before {
-  content: '+';
-}
-.v-sheet .v-specroll:is(:hover, :focus-visible) .v-specplus {
-  color: inherit;
-}
-.v-sheet .v-specdice[value='1'] ~ button .v-specplus {
-  display: none;
-}
-.v-sheet .v-specialty .v-cog {
-  align-self: stretch;
+.v-sheet .v-group .v-cog {
   min-width: 24px;
 }
-.v-sheet .v-specialty .v-cog span {
+.v-sheet :is(.v-modifier .v-cog, .v-column > .v-addspec) {
+  position: relative;
+  top: 4px;
+  align-self: baseline;
+  margin-block: -16px;
+}
+.v-sheet .v-modifier .v-cog {
+  z-index: 1;
+  top: 3px;
+}
+.v-sheet .v-group .v-cog span {
   display: block;
   width: 16px;
   height: 16px;
@@ -3926,23 +3900,118 @@
   background: currentColor;
   scale: 0.8125;
 }
+
+/* Dice modifiers: a tick, the name, and the dice under the dots. The tick's
+   input covers the whole line. */
+.v-sheet .v-modifiers {
+  padding-left: 5px;
+}
+.v-sheet .v-specialties:has(.v-specvalue:not([value=''])) + .v-modifiers {
+  margin-top: -5px;
+}
+.v-sheet .v-modifier {
+  --rise: 3px;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  padding-block: var(--rise);
+  color: var(--muted);
+  font: italic 14.5px/1.2 var(--serif);
+}
+.v-sheet .v-modifier:is(:hover, :has(input:checked)) {
+  color: var(--headline);
+}
+.v-sheet .v-modifier:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.v-sheet .v-modifier .v-modtick {
+  display: contents;
+}
+.v-sheet .v-modifier .v-modtick:before {
+  content: '';
+  position: relative;
+  top: 1px;
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  border: 1px solid var(--stroke);
+  border-radius: 2px;
+}
+.v-sheet .v-modifier:hover .v-modtick:before {
+  border-color: var(--accent);
+}
+.v-sheet .v-modifier .v-modtick:has(input:checked):before {
+  border-color: var(--linehot);
+  background: var(--linehot);
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+.v-sheet .v-modifier .v-modtick span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.v-sheet .v-modifier .v-modtick span:last-child {
+  flex: none;
+  order: 1;
+  margin-left: auto;
+  padding: 0 2px 0 4px;
+  font: 600 12.5px/1 var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* With room, those of a column stand beside its heading. */
+@container (max-width:359px) or (min-width:746px) {
+  .v-sheet .v-column > .v-modifiers {
+    grid-column: 3;
+    justify-self: end;
+    margin: -5px 0 -6px;
+    padding: 0;
+    border: 0;
+  }
+  .v-sheet .v-column .v-modifier {
+    font-size: 12.5px;
+  }
+  .v-sheet .v-column .v-modtick:before {
+    top: 0;
+    width: 8px;
+    height: 8px;
+  }
+  .v-sheet .v-column .v-modtick span:last-child {
+    padding-left: 6px;
+    font-size: 11.5px;
+  }
+  .v-sheet .v-column .v-modifier .v-cog {
+    top: 4px;
+    order: -1;
+  }
+}
+
+/* The form for both */
 .v-sheet .v-specform {
   gap: 4px;
   padding-block: 3px;
   border-color: var(--accent);
 }
+.v-sheet .v-specform:after {
+  content: '';
+  flex: 0 0 100%;
+  order: 1;
+}
+.v-sheet .v-specform button {
+  order: 2;
+}
+.v-sheet .v-specform .v-chip {
+  height: 26px;
+  font-size: 12.5px;
+}
 .v-sheet .v-specform input.v-text {
-  flex: 1 1 calc(100% - 60px);
+  flex: 1 1 calc(100% - 64px);
   min-width: 88px;
   height: 30px;
   padding: 2px 7px;
 }
-.v-sheet .v-specform select {
-  --arrow: 20px;
-  flex: none;
-  width: 56px;
+.v-sheet .v-specform .v-signed input {
   height: 30px;
-  padding-left: 8px;
 }
 .v-sheet .v-specform button:is(.v-hot, .v-quiet) {
   min-height: 26px;
@@ -3956,35 +4025,57 @@
 .v-sheet .v-specform .v-discard {
   margin-left: auto;
 }
+
+/* Hidden while empty, full or not needed */
 .v-sheet .v-specform:has(.v-slot[value='']),
-.v-sheet .v-specform:has(.v-slot[value='add']) .v-discard,
+.v-sheet .v-specform:has(.v-slot:is([value='add'], [value='modifier'])) .v-discard,
+.v-sheet .v-specform:has(.v-slot:not([value='add'], [value='modifier'])) .v-chip,
+.v-sheet
+  .v-specform:has(.v-chip):not(:has([value='modifier']:checked, .v-slot[value*='modifiers']))
+  .v-signed,
+.v-sheet .v-entry:not(:has(.v-specvalue[value=''])) .v-specform .v-chip,
+.v-sheet .v-entry:not(:has(.v-modifier > .v-gate[value=''])) .v-specform .v-chip,
 .v-sheet .v-specialties:not(:has(.v-specvalue:not([value='']))),
+.v-sheet .v-modifiers:not(:has(.v-gate:not([value='']))),
 .v-sheet .v-specialty:has(.v-specvalue[value='']),
-.v-sheet .v-entry:not(:has(.v-specvalue[value=''])) .v-addspec,
-.v-sheet .v-entry:has(.v-slot:not([value=''])) .v-addspec {
+.v-sheet .v-modifier:has(.v-gate[value='']),
+.v-sheet :is(.v-entry, .v-column):not(:has(:is(.v-specvalue, .v-modifier > .v-gate)[value=''])) .v-addspec,
+.v-sheet :is(.v-entry, .v-column):has(.v-slot:not([value=''])) .v-addspec {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .v-sheet .v-trait:not(:hover, :has(:focus-visible)) .v-addspec,
-  .v-sheet .v-specialty:not(:hover, :has(:focus-visible)) .v-cog {
+  .v-sheet :is(.v-trait, .v-column):not(:hover, :has(:focus-visible)) .v-addspec,
+  .v-sheet .v-addspec:has(~ .v-modifiers:hover, ~ .v-modifiers :focus-visible),
+  .v-sheet :is(.v-specialty, .v-modifier):not(:hover, :has(:focus-visible)) .v-cog {
     opacity: 0;
   }
-  .v-sheet .v-trait:not(:hover, :has(:focus-visible)) .v-addspec span {
+  .v-sheet :is(.v-trait, .v-column):not(:hover, :has(:focus-visible)) .v-addspec span,
+  .v-sheet .v-addspec:has(~ .v-modifiers:hover, ~ .v-modifiers :focus-visible) span {
     transform: scale(0.6) rotate(-45deg);
   }
 }
 @media (hover: none), (pointer: coarse) {
-  .v-sheet .v-entry .v-trait .v-addspec {
+  .v-sheet .v-group .v-addspec {
     color: var(--muted);
   }
-  .v-sheet .v-addspec span:before {
-    border-color: var(--edge);
+  .v-sheet .v-addspec span {
+    --rim: var(--edge);
   }
 }
 @media (pointer: coarse) {
-  .v-sheet .v-specialty button.v-btn,
-  .v-sheet .v-entry .v-trait .v-addspec {
+  .v-sheet :is(.v-specialty, .v-modifier) button.v-btn,
+  .v-sheet .v-group .v-addspec {
     min-height: 32px;
+  }
+  .v-sheet .v-modifier {
+    --rise: 7px;
+  }
+}
+@container (max-width:359px) or (min-width:746px) {
+  @media (pointer: coarse) {
+    .v-sheet .v-column > .v-modifiers {
+      margin-block: -9px -10px;
+    }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -4020,11 +4111,27 @@
     --hit: min(3.65cqi, 20px);
     --dot: min(3cqi, 14px);
   }
-  .v-sheet .v-entry .v-trait {
+  .v-sheet :is(.v-entry .v-trait, .v-column) {
     display: grid;
     grid-template-columns: 1fr max-content 1fr;
     gap: 0;
+  }
+  .v-sheet .v-entry .v-trait {
     padding-block: 2px;
+  }
+  .v-sheet .v-group .v-addspec {
+    justify-self: start;
+    margin-left: 4px;
+  }
+  .v-sheet .v-column {
+    margin-bottom: 4px;
+  }
+  .v-sheet .v-column h4 {
+    grid-column: 2;
+    margin: 0;
+  }
+  .v-sheet .v-column > .v-addspec {
+    margin-left: 0;
   }
   .v-sheet .v-entry .v-trait button.v-traitbtn {
     grid-column: 2;
@@ -4033,10 +4140,6 @@
     max-width: calc((100cqi - 2 * var(--gutter) - 4cqi) / 3 - 28px);
     min-height: calc(var(--tap) - 4px);
     font-size: clamp(13.5px, 3.65cqi, 16px);
-  }
-  .v-sheet .v-entry .v-trait .v-addspec {
-    justify-self: start;
-    margin-left: 4px;
   }
   .v-sheet .v-entry .v-trait .v-dots {
     grid-column: 1 / -1;
@@ -4047,17 +4150,52 @@
   .v-sheet .v-entry .v-trait .v-dots :is(input, span) {
     height: calc(var(--tap) - 4px);
   }
-  .v-sheet .v-specialties {
-    justify-content: center;
+  .v-sheet .v-column > :is(.v-modifiers, .v-specform) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .v-sheet :is(.v-specialties, .v-modifiers) {
     margin-left: 0;
     padding-left: 0;
     border: 0;
+  }
+  .v-sheet .v-specialties {
+    justify-content: center;
   }
   .v-sheet .v-specialty:before {
     content: '';
     flex-shrink: 1000;
     width: 22px;
     min-width: 0;
+  }
+  .v-sheet .v-modifier {
+    display: block;
+    font-size: min(3.9cqi, 14.5px);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .v-sheet .v-modifier .v-modtick {
+    display: inline;
+  }
+  .v-sheet .v-modifier .v-modtick:before {
+    display: inline-block;
+    margin-right: 1px;
+  }
+  .v-sheet .v-modifier .v-modtick span:last-child {
+    padding: 0;
+  }
+  .v-sheet .v-modifier .v-cog {
+    min-width: 0;
+    margin-left: 3px;
+    vertical-align: baseline;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .v-sheet .v-modifier {
+      padding-inline: calc(20px - 2cqi);
+    }
+    .v-sheet .v-modifier .v-cog {
+      margin-right: -19px;
+    }
   }
   .v-sheet .v-specialty button.v-specroll {
     flex-shrink: 0;
@@ -4094,6 +4232,14 @@
   .v-sheet .v-entry .v-trait button.v-traitbtn:not(:hover, :focus-visible) {
     text-decoration: underline dotted var(--rule);
     text-underline-offset: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .v-sheet .v-modifier .v-modtick:has(input:checked):before {
+    border-color: CanvasText;
+    background: Highlight;
+    box-shadow: inset 0 0 0 1px Canvas;
+    forced-color-adjust: none;
   }
 }
 
@@ -4466,6 +4612,7 @@
   background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
   clip-path: path('M14 28l-14-14 14-14 14 14ZM14 23.3l9.3-9.3-9.3-9.2-9.2 9.2Z');
+  contain: paint;
 }
 .v-sheet .v-discipline:has(.v-choice-flag[value='Animalism']) .v-discsigil {
   clip-path: path('M0 14l14-14 14 14-14 14ZM7 13.9l.2 1.2.2.3.4.2.5 0 .9-.4.3-.5.1-1.7-.2-1-.5-1.1-.5-.3-.4-.4-.4.1-.1.5-.4 1ZM8.6 17.4l.2.6.6 1.3.9.4 1 .2.8-.4.7-.6 1.3-1.1 0-.8-.4-.7.4-.1.3.1.9 1 .1.4-.2 1.9.2.4.4.3.5 0 .8-.1.8-.7.3-.4.3-1 .1-1-.1-1-.4-.7-2.1-1.1-.4-.7-.5-.4-.6-.3-.7 0-2.8 1.6-1.2.9-1.1 1.2ZM10.1 12.1l.1.8.2.3.2.2.5.1 1.1-.5.4-.3.3-.5.1-1-.1-1.7-.2-.7-.6-1.4-.2-.3-.3-.1-1 1.6-.3.8ZM14.7 9.4l0 1.2.2 1.3 1.4 1.3.6 0 .4-.2.3-.2.4-1.2-.1-1.7-.7-1.4-.8-1.3-.3-.9-.3 0-.2.2 0 .6-.6 1ZM17.8 14.2l.1.5.3.2 1.1 1.3.7.2.6-.4.5-1.6-.3-2.6.1-1.3-.2-.2-.3 0-.4.8-.6.1-.5.4-1 2.2Z');
@@ -4555,16 +4702,25 @@
   margin-right: 3px;
 }
 
-/* Resonance tag */
-.v-frame .v-sheet .v-restag {
-  display: none;
+/* Tags: the Resonance die and dice modifiers */
+.v-sheet .v-tags {
+  display: flex;
+  flex: 0 99 auto;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.v-frame .v-sheet .v-restag,
+.v-frame .v-sheet .v-tags .v-modtick {
   position: relative;
+  display: inline-flex;
   flex: none;
   align-items: center;
   gap: 4px;
-  height: 20px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 20px;
   margin: 0;
-  padding: 0 8px;
+  padding: 2px 8px;
   border: 1px solid var(--linehot);
   border-radius: 10px;
   background: var(--active);
@@ -4572,13 +4728,18 @@
   font: 600 10.5px/11px var(--body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  white-space: nowrap;
   cursor: pointer;
 }
-.v-frame .v-sheet .v-restag:hover {
+.v-frame .v-sheet .v-restag,
+.v-frame .v-sheet .v-tags .v-gate[value=''] + .v-modtick {
+  display: none;
+}
+.v-frame .v-sheet .v-restag:hover,
+.v-frame .v-sheet .v-tags .v-modtick:hover {
   border-color: var(--accent);
 }
-.v-frame .v-sheet .v-restag:has(input:checked) {
+.v-frame .v-sheet .v-restag:has(input:checked),
+.v-frame .v-sheet .v-tags .v-modtick:has(input:not(:checked)) {
   border-style: dashed;
   border-color: var(--edge);
   background: rgba(0, 0, 0, 0);
@@ -4656,12 +4817,6 @@
 .v-sheet .v-temper[value='Intense'] ~ .v-content .v-rintense,
 .v-sheet .v-temper[value='Acute'] ~ .v-content .v-racute {
   display: block;
-}
-.v-sheet button.v-discroll .v-die:before {
-  background: var(--active);
-}
-.v-sheet button.v-discroll:hover .v-die:before {
-  background: var(--hover);
 }
 
 /* The gear opens the settings and turns each power's chevron into a bin. */
@@ -4788,19 +4943,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.v-sheet .v-use .v-die {
-  width: 12px;
-  height: 13px;
-}
-.v-sheet .v-use .v-die:before {
-  background: var(--base);
-}
-.v-sheet :is(.v-power, .v-ritual):has(.v-chev input:checked) .v-use .v-die:before {
-  background: var(--paper);
-}
-.v-sheet button.v-use:hover .v-die:before {
-  background: var(--hover);
-}
 .v-sheet
   :is(.v-power, .v-ritual):has(.v-patt:is([value='0'], [value=''])):has(.v-pabi:is([value='0'], [value='']))
   .v-use
@@ -4833,6 +4975,7 @@
   background: var(--pip);
   box-shadow: 0 0 0 1px var(--pip);
   clip-path: path('M4 10.4l-1.6-.3-1.2-.8-.9-1.4-.3-1.5.2-1.2.7-1.4 1.3-1.5 1.8-1.7 1.8 1.8 1.3 1.5.7 1.3.2 1.2-.3 1.5-.9 1.4-1.2.8Z');
+  contain: paint;
 }
 .v-sheet .v-drops b {
   display: none;
@@ -4864,6 +5007,7 @@
   background: var(--trim);
   box-shadow: 0 0 0 1px var(--trim);
   clip-path: path('M4.5 9l-1.1-.1-1.1-.4-.9-.7-.8-1-.4-.9-.2-1.2 0-.9.5-1.3.5-.8.6-.7.8-.5.8-.3 1.3-.2 1.2.2 1.2.5 1 .8 0-1.5 1.1 0 0 3.9-3.9 0 0-1.1 2.3 0-.4-.6-.6-.5-.7-.3-.7-.2-.9-.1-1.2.4-.8.6-.6.9-.4 1.4.3 1.4.8 1.1.5.5.7.3 1.1.2 1.2-.2.7-.4.5-.4.5-.6.3-.7 1.2 0-.6 1.4-1 1.1-1.3.7Z');
+  contain: paint;
 }
 .v-sheet
   .v-bpflag:not([value='0'])
@@ -4993,6 +5137,7 @@
   background: var(--pip);
   box-shadow: 0 0 0 1px var(--pip);
   clip-path: path('M3.5 9.3l-1.4-.3-1.1-.7-.8-1.2-.2-1.3.2-1.1.6-1.2 1.1-1.3 1.6-1.5 1.6 1.6 1.1 1.3.6 1.1.2 1.1-.2 1.3-.8 1.2-1.1.7Z');
+  contain: paint;
 }
 .v-sheet button.v-c0:after {
   width: 0;
@@ -5063,10 +5208,12 @@
     grid-template-columns: 24px minmax(0, 1fr) auto auto;
     gap: 0 4px;
   }
-  .v-sheet .v-dischead .v-restag {
+  .v-sheet .v-tags {
     grid-area: 2 / 2 / 3 / -1;
-    justify-self: start;
-    margin: 0 0 5px 4px;
+    padding-left: 4px;
+  }
+  .v-frame .v-sheet .v-tags label {
+    margin-bottom: 5px;
   }
   .v-sheet .v-dischead .v-choice :is(select, .v-free) {
     --arrow: 16px;
@@ -5116,7 +5263,7 @@
   .v-sheet .v-discacts {
     grid-area: 2 / 3;
   }
-  .v-sheet .v-dischead .v-restag {
+  .v-sheet .v-tags {
     grid-area: 3 / 2 / 4 / -1;
   }
 }
@@ -5207,6 +5354,7 @@
   height: 13px;
   background: var(--subtle);
   box-shadow: 0 0 0 1px var(--subtle);
+  contain: paint;
   pointer-events: none;
 }
 .v-sheet .v-findbox:before {
@@ -6391,12 +6539,14 @@
 .v-sheet .v-buildspec {
   max-width: 36%;
 }
-.v-sheet .v-specmark {
+.v-sheet :is(.v-specmark, .v-modmark) {
   flex: none;
   width: 8px;
   height: 8px;
   border: 1px solid currentColor;
   border-radius: 1px;
+}
+.v-sheet .v-specmark {
   transform: rotate(45deg);
 }
 .v-sheet .v-buildspec > span[name] {
@@ -6404,9 +6554,6 @@
   overflow: hidden;
   line-height: 20px;
   text-overflow: ellipsis;
-}
-.v-sheet .v-buildspec .v-specplus {
-  margin-left: -3px;
 }
 .v-sheet .v-build:has(.v-specpick:not([value=''])) .v-buildspec {
   border-color: var(--ring);
@@ -6420,7 +6567,6 @@
   text-decoration: line-through;
 }
 .v-sheet .v-build:has(.v-specpick[value='']) .v-buildspec > span[name],
-.v-sheet .v-build:has(.v-specn[value='1']) .v-specplus,
 .v-sheet .v-build:has(.v-specs[value='']) .v-buildspec,
 .v-sheet .v-build:has(.v-discflag[value='']) .v-buildbonus,
 .v-sheet .v-build:has(.v-bonusflag:is([value=''], [value='0'])) .v-buildbonus {
@@ -6517,13 +6663,6 @@
   border-color: rgba(0, 0, 0, 0);
   background: none;
 }
-.v-sheet .v-launch .v-die {
-  width: 12px;
-  height: 13px;
-}
-.v-sheet .v-launch:not(:hover) .v-die:before {
-  background: var(--raised);
-}
 .v-sheet .v-rundown .v-gear {
   margin-left: auto;
 }
@@ -6609,7 +6748,7 @@
 .v-frame .v-sheet .v-signed:has(.v-moddice[value^='-']) input[type='number'] {
   padding-left: 9px;
 }
-.v-sheet .v-signed input[type='number']:not(:hover, :focus) {
+.v-sheet .v-mod .v-signed input[type='number']:not(:hover, :focus) {
   border-color: rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) var(--rule);
   border-radius: 0;
   background: none;
@@ -6885,6 +7024,7 @@
   width: 16px;
   height: 16px;
   background: currentColor;
+  contain: paint;
   clip-path: path('M6.3 12.1l-3.8-3.7 1-1 2.8 2.7 6.2-6.2 1 1Z');
 }
 
@@ -7151,19 +7291,26 @@
   ~ .v-content
   :is(
     .v-view:not(.v-front, :has(.v-tack input:checked)),
-    .v-rolls:has(.v-leafbar .v-tack input:not(:checked)):has(.v-poolpanel .v-tack input:checked)
-      :is(.v-frontheading, .v-settings)
+    .v-rolls:has(.v-leafbar .v-tack input:not(:checked))
+      :is(.v-frontheading, .v-drawer:not(:has(.v-tack input:checked)))
   ) {
   display: none;
   grid-template-rows: 0fr;
   opacity: 0;
 }
+/* Saved rolls and dice modifiers pinned by themselves each keep their place. */
 .v-sheet
   .v-face:not([value='back'])
+  ~ .v-spcflag:not([value='1'])
+  ~ .v-content
+  .v-rolls:has(.v-leafbar .v-tack input:not(:checked)):has(.v-extra .v-tack input:checked),
+.v-sheet
+  .v-face:not([value='back'])
+  ~ .v-spcflag:not([value='1'])
   ~ .v-content
   .v-rolls:has(.v-leafbar .v-tack input:not(:checked))
-  .v-leafbody {
-  padding: 0;
+  :is(.v-rolls > .v-inner, .v-leaf, .v-leafbody) {
+  display: contents;
 }
 .v-sheet .v-face[value='back'] ~ .v-focus[value='hunt'] ~ .v-content .v-hunting {
   order: -1;
@@ -7256,13 +7403,18 @@
   width: 24px;
   height: 24px;
   background: currentColor;
+  contain: paint;
   color: var(--trim);
 }
 .v-sheet .v-leafline:hover .v-sigil {
   color: var(--ink);
 }
 .v-sheet .v-icon-rolls {
-  clip-path: path('M12 1l10 8.5 0 5.7-10 7.8-10-7.8 0-5.7ZM6.5 13.8l5.5 2.9 5.5-2.9-5.5-11ZM3.6 10.3l0 3.6 1.2-.4 3.8-7.4ZM19.2 13.5l1.2.4 0-3.6-5-4.2ZM4.7 15.3l6.5 5 0-2.2-5.8-3.1ZM12.8 18.1l0 2.2 6.5-5-.7-.3Z');
+  width: 20px;
+  height: 22px;
+  margin: 1px 2px;
+  box-shadow: 0 0 0 1px;
+  clip-path: path('M10 0l10 8.5 0 5.7-10 7.8-10-7.8 0-5.7ZM4.5 12.8l5.5 2.8 5.5-2.8-5.5-11ZM1.6 9.3l0 3.6 1.3-.4 3.7-7.4ZM17.1 12.5l1.3.4 0-3.6-5-4.2ZM2.7 14.2l6.5 5.1 0-2.3-5.8-3ZM10.8 17l0 2.3 6.5-5.1-.7-.2Z');
 }
 .v-sheet .v-icon-inventory {
   clip-path: path('M19.6 22l-3.3-3.3-2.4 2.4-.8-.9-.3-.9.2-.9.4-.6 4.6-4.6.5-.4.7-.1 1.1.3.9.8-2.4 2.4 3.3 3.3.3.7-.3.6-1.3 1.3-.7.2ZM22.4 5.1l-12.3 12.2.8.9.3 1-.3 1-.8.9-2.4-2.4-3.3 3.3-.4.2-.4.1-.4-.2-1.4-1.4-.2-.5.2-.6 3.4-3.4-2.4-2.4.7-.7.8-.4.9 0 .6.4.7.6 12.3-12.2 3.6 0ZM6.9 10.4l-5.3-5.3 0-3.6 3.6 0 5.2 5.3-1.1 1.1-4.7-4.7-1.3 0 0 1.2 4.7 4.8ZM9 16.2l11.7-11.8 0-1.2-1.3 0-11.7 11.7Z');
@@ -7464,6 +7616,7 @@
 .v-sheet :is(.v-lock, .v-tack):before {
   content: '';
   background: currentColor;
+  contain: paint;
   box-shadow: 0 0 0 1px;
 }
 .v-sheet :is(.v-lock, .v-tack) :is(input, span) {
@@ -7528,7 +7681,7 @@
     .v-dots input:first-child + span,
     .v-levels input,
     .v-addspec,
-    .v-cog,
+    .v-specialty .v-cog,
     .v-grow textarea
   ) {
   visibility: hidden;
@@ -7546,6 +7699,7 @@
     .v-addrow:not(.v-xp > *),
     .v-browse,
     .v-specform,
+    .v-modifier .v-cog,
     .v-gear,
     .v-discset,
     .v-discard,
@@ -7874,8 +8028,10 @@
 }
 
 .v-sheet .v-poolhint,
-.v-sheet .v-sections:has([name='attr_vpinrolls']:checked) .v-check:has([name='attr_vpinsaved']),
-.v-sheet .v-rolls:has(.v-leafbar .v-tack input:checked) .v-poolpanel .v-tack {
+.v-sheet
+  .v-sections:has([name='attr_vpinrolls']:checked)
+  .v-check:has([name='attr_vpinsaved'], [name='attr_vpinmodifiers']),
+.v-sheet .v-rolls:has(.v-leafbar .v-tack input:checked) .v-extra .v-tack {
   display: none;
 }
 .v-sheet .v-sections:has([name='attr_vpinrolls']:checked) .v-poolhint {
@@ -7906,88 +8062,97 @@
 
 /* Order of the sections on the front */
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:not(.v-front)) {
-  order: 13;
-}
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-sections {
   order: 14;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='1'])) {
-  order: 1;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer {
+  order: 14;
+}
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-sections {
+  order: 15;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='1'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='1']) {
   order: 1;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='2'])) {
-  order: 2;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='1']) {
+  order: 1;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='2'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='2']) {
   order: 2;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='3'])) {
-  order: 3;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='2']) {
+  order: 2;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='3'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='3']) {
   order: 3;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='4'])) {
-  order: 4;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='3']) {
+  order: 3;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='4'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='4']) {
   order: 4;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='5'])) {
-  order: 5;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='4']) {
+  order: 4;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='5'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='5']) {
   order: 5;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='6'])) {
-  order: 6;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='5']) {
+  order: 5;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='6'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='6']) {
   order: 6;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='7'])) {
-  order: 7;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='6']) {
+  order: 6;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='7'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='7']) {
   order: 7;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='8'])) {
-  order: 8;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='7']) {
+  order: 7;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='8'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='8']) {
   order: 8;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='9'])) {
-  order: 9;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='8']) {
+  order: 8;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='9'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='9']) {
   order: 9;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='10'])) {
-  order: 10;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='9']) {
+  order: 9;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='10'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='10']) {
   order: 10;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='11'])) {
-  order: 11;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='10']) {
+  order: 10;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='11'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='11']) {
   order: 11;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='12'])) {
-  order: 12;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='11']) {
+  order: 11;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='12'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='12']) {
   order: 12;
 }
-.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:where(:has(.v-poolpanel > .v-heading > .v-order[value='13'])) {
-  order: 13;
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='12']) {
+  order: 12;
 }
 .v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='13'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='13']) {
   order: 13;
+}
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='13']) {
+  order: 13;
+}
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-view:has(> .v-inner > .v-extra > .v-heading > .v-order[value='14'], > .v-inner > .v-leaf > .v-leafbar > .v-order[value='14']) {
+  order: 14;
+}
+.v-sheet .v-face:not([value='back']) ~ .v-spcflag:not([value='1']) ~ .v-content > .v-rolls .v-drawer:has(> .v-inner > .v-extra > .v-heading > .v-order[value='14']) {
+  order: 14;
 }
 
 /* Storyteller characters (SPCs) */

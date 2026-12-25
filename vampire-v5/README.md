@@ -4,7 +4,7 @@ A character sheet for Roll20 by Anster, Juhanian and Biz. The Legacy sheet it re
 
 <img src="preview.png" width="450" alt="The sheet in its dark and its light look">
 
-Click a Skill, an Attribute or a power to roll it. Basically everything you would want in a Vampire character sheet is here. Storytellers get a one-page version for SPCs. No Mod script is needed.
+Click a Skill, an Attribute or a power to roll it. Basically everything you would want in a Vampire character sheet is here. Storytellers get a one-page version for SPCs. No Mod script is needed. You can use custom roll modifiers, Blood Surge, Rouse advantage, etc. Pretty much every tiny Vampire convenience you can think of is built into the sheet for groups that are used to long-term play. Use Rolls & Settings on the back of the sheet to change the style and set up custom pools. 
 
 ## Using it
 
