@@ -690,6 +690,7 @@
 }
 
 .mainBgColor[value='white']       ~ .characterSheet { --paper: #ffffff; --card: #ffffff; --input-bg: #ffffff; --line: #a8977f; }
+.mainBgColor[value='blue']        ~ .characterSheet { --paper: #eef1f6; --card: #f9fafc; --input-bg: #f9fafc; --ink: #34394a; --muted: #5a6074; --line: #8f95a8; --rule: #dde2ea; }
 .mainBgColor[value='grayscale']   ~ .characterSheet { --paper: #f2f2f0; --card: #ffffff; --input-bg: #ffffff; --ink: #2b2b2b; --muted: #5a5a5a; --line: #8a8a8a; --rule: #e2e2e0; --margin-rule: #b5b5b5; }
 .mainBgColor[value='book']        ~ .characterSheet { --paper: #f1eadb; --card: #fbf7ee; --input-bg: #fbf7ee; }
 .mainBgColor[value='summer']      ~ .characterSheet { --paper: #fdf6e8; }
@@ -722,6 +723,7 @@
 .headerBgColor[value='twilight']  ~ .characterSheet { --wash: #3b3668; --wash-text: #ede7f7; }
 
 .iconBgColor[value='book']        ~ .characterSheet { --mark: #2f7f83; --mark-tint: #ddf0f0; --lower: #97393b; --lower-tint: #f5e0dd; }
+.iconBgColor[value='blue']        ~ .characterSheet { --mark: #2b3f73; --mark-tint: #dde3f0; --lower: #a8343f; --lower-tint: #f6dde0; }
 .iconBgColor[value='grayscale']   ~ .characterSheet { --mark: #6b6b6b; --mark-tint: #eaeaea; --lower: #8f3f3f; --lower-tint: #f2e2e2; }
 .iconBgColor[value='summer']      ~ .characterSheet { --mark: #b3264b; --mark-tint: #fbe1e7; --lower: #b3264b; --lower-tint: #fbe1e7; }
 .iconBgColor[value='fall']        ~ .characterSheet { --mark: #d0782a; --mark-tint: #fbe8d6; --lower: #b02f2a; --lower-tint: #f7dcda; }
@@ -1953,7 +1955,7 @@ input.gmtab2:checked ~ span.gmHistory {
 .characterStats .vital-label {
     flex: 1;
     min-width: 0;
-    white-space: nowrap;
+    line-height: 1.1;
     font-family: var(--font-title);
     font-size: 20px;
 }
@@ -2377,7 +2379,7 @@ input.gmtab2:checked ~ span.gmHistory {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     text-align: left;
 }
 
@@ -2399,7 +2401,9 @@ input.gmtab2:checked ~ span.gmHistory {
 .characterStats .step-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     line-height: 1.15;
+    overflow-wrap: anywhere;
 }
 
 .characterStats .step-name {
@@ -2414,7 +2418,7 @@ input.gmtab2:checked ~ span.gmHistory {
 }
 
 .charsheet .characterStats .journey-step input[type=number] {
-    width: 56px;
+    width: 48px;
     text-align: center;
 }
 
@@ -3033,13 +3037,25 @@ input.gmtab2:checked ~ span.gmHistory {
     background: var(--wash);
 }
 
-/* Size pills under a heading row get a fixed width so the columns line up */
+/* Size pills under a heading row: at least 68px, wider when the translated word needs it.
+   The number gets a two digit slot so every pill in a list is the same width,
+   and the heading holds a hidden copy of the pill so the columns still line up. */
 .characterEquipment .weapons-list .inv-size,
-.characterEquipment .armor-list .inv-size {
-    width: 68px;
+.characterEquipment .armor-list .inv-size,
+.characterEquipment .inv-head .h-size .inv-size {
+    min-width: 68px;
     margin-top: 1px;
     text-align: center;
     white-space: nowrap;
+}
+.characterEquipment .inv-size .size-num {
+    display: inline-block;
+    min-width: 2ch;
+}
+.characterEquipment .inv-head .h-size .inv-size {
+    display: inline-block;
+    visibility: hidden;
+    font-family: var(--font-body);
 }
 
 /* Heading row over the weapons list, lined up with the row columns */
@@ -3058,7 +3074,7 @@ input.gmtab2:checked ~ span.gmHistory {
 .characterEquipment .inv-head .h-acc,
 .characterEquipment .inv-head .h-dmg { flex: none; width: 92px; padding-left: 5px; }
 .characterEquipment .inv-head .h-dur { flex: none; width: 164px; padding-left: 20px; }
-.characterEquipment .inv-head .h-size { flex: none; width: 68px; }
+.characterEquipment .inv-head .h-size { flex: none; min-width: 68px; }
 
 .characterEquipment .weapon-fx {
     order: 10;
@@ -3155,7 +3171,7 @@ input.gmtab2:checked ~ span.gmHistory {
 .charsheet .dur-max[value="8"] ~ .dots i:nth-child(n+9) { display: none; }
 .charsheet .dur-max[value="9"] ~ .dots i:nth-child(n+10) { display: none; }
 
-/* Edit form behind the pencil */
+/* Edit form behind the pencil. Size columns grow to fit a long translated label. */
 .characterEquipment .inv-edit {
     display: grid;
     gap: 8px;
@@ -3163,15 +3179,15 @@ input.gmtab2:checked ~ span.gmHistory {
     padding: 4px 0 2px;
 }
 
-.characterEquipment .inv-edit-containers { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 60px 64px 54px; }
-.characterEquipment .inv-edit-items { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2.4fr) 60px 64px; }
-.characterEquipment .inv-edit-armor { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 64px 60px 64px 112px 56px; }
+.characterEquipment .inv-edit-containers { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) minmax(60px, min-content) minmax(64px, min-content) minmax(54px, min-content); }
+.characterEquipment .inv-edit-items { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2.4fr) minmax(60px, min-content) minmax(64px, min-content); }
+.characterEquipment .inv-edit-armor { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(64px, min-content) minmax(60px, min-content) minmax(64px, min-content) 112px minmax(56px, min-content); }
 .characterEquipment .inv-edit-outfit { grid-template-columns: minmax(0, 1fr); }
-.characterEquipment .inv-edit-animals { grid-template-columns: minmax(0, 1fr) 70px; }
+.characterEquipment .inv-edit-animals { grid-template-columns: minmax(0, 1fr) minmax(70px, min-content); }
 .characterEquipment .inv-edit-animals .inv-field:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
-.characterEquipment .inv-edit-weapon { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 112px 60px; }
+.characterEquipment .inv-edit-weapon { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 112px minmax(60px, min-content); }
 .characterEquipment .inv-edit-weapon .inv-span-all { grid-column: 1 / -1; }
-.characterEquipment .inv-edit-weapon .inv-span-half { grid-column: span 2; }
+.characterEquipment .inv-edit-weapon .inv-span-half { grid-column: span 2; width: 0; min-width: 100%; }
 
 .characterEquipment .inv-field {
     display: flex;
@@ -3197,6 +3213,12 @@ input.gmtab2:checked ~ span.gmHistory {
 .charsheet .characterEquipment .inv-field input[type=number] {
     padding: 2px;
     text-align: center;
+}
+
+/* Number boxes do not widen their column: only the label does */
+.charsheet .characterEquipment .inv-field > input[type=number] {
+    width: 0;
+    min-width: 100%;
 }
 
 .charsheet .characterEquipment .inv-field input[type=text] {
@@ -3292,6 +3314,21 @@ input.gmtab2:checked ~ span.gmHistory {
     color: var(--ink);
 }
 
+/* Terrain and weather need room for Rocky Terrain and Strong Wind; their apply boxes have no label (the tooltip says it) */
+.charsheet .characterStats select.today-select[name=attr_terrain],
+.charsheet .characterStats select.today-select[name=attr_weather] {
+    width: 150px;
+}
+
+/* Russian: the journey step names are long single words, so the plus sign before the modifier is dropped
+   and the names are a little smaller */
+.sheetLang[value=ru] ~ .characterSheet .characterStats .journey-step > span {
+    display: none;
+}
+.sheetLang[value=ru] ~ .characterSheet .characterStats .step-name {
+    font-size: 17px;
+}
+
 .characterStats .today-apply {
     display: inline-flex;
     align-items: center;
@@ -3312,7 +3349,7 @@ input.gmtab2:checked ~ span.gmHistory {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(5, 40px);
+    grid-template-rows: repeat(5, minmax(40px, auto));
     grid-auto-flow: column;
     column-gap: 28px;
     padding: 0 14px;
@@ -3323,15 +3360,26 @@ input.gmtab2:checked ~ span.gmHistory {
     background-color: var(--card);
     background-image:
         linear-gradient(to right, transparent calc((100% - 84px) / 3 + 27px), var(--rule) calc((100% - 84px) / 3 + 27px), var(--rule) calc((100% - 84px) / 3 + 29px), transparent calc((100% - 84px) / 3 + 29px)),
-        linear-gradient(to right, transparent calc((100% - 84px) * 2 / 3 + 55px), var(--rule) calc((100% - 84px) * 2 / 3 + 55px), var(--rule) calc((100% - 84px) * 2 / 3 + 57px), transparent calc((100% - 84px) * 2 / 3 + 57px)),
-        repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--rule) 39px, var(--rule) 40px);
+        linear-gradient(to right, transparent calc((100% - 84px) * 2 / 3 + 55px), var(--rule) calc((100% - 84px) * 2 / 3 + 55px), var(--rule) calc((100% - 84px) * 2 / 3 + 57px), transparent calc((100% - 84px) * 2 / 3 + 57px));
 }
 
 .characterStats .check-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
+}
+
+/* Ruled line under each check, reaching into the column gaps like the old background lines */
+.characterStats .checks-page > .check-row::after {
+    content: "";
+    position: absolute;
+    left: -14px;
+    right: -14px;
+    bottom: 0;
+    height: 1px;
+    background: var(--rule);
 }
 
 .charsheet .characterStats .check-row button[type=roll] {
@@ -3340,6 +3388,9 @@ input.gmtab2:checked ~ span.gmHistory {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    height: auto;
+    padding-top: 3px;
+    padding-bottom: 3px;
     text-align: left;
     line-height: 1.1;
 }
@@ -3375,7 +3426,7 @@ input.gmtab2:checked ~ span.gmHistory {
 
 .characterStats .checks-page.checks-page-small {
     grid-template-rows: none;
-    grid-auto-rows: 40px;
+    grid-auto-rows: minmax(40px, auto);
     grid-auto-flow: row;
     margin-bottom: 0;
 }
@@ -4094,6 +4145,7 @@ body.sheet-darkmode .charsheet .characterSheet {
 }
 
 /* Night versions of the theme choices */
+body.sheet-darkmode .mainBgColor[value='blue'] ~ .characterSheet { --paper: #1c2029; --card: #262b36; --input-bg: #1c2029; --ink: #e6e8ef; --edge: #5c6478; --muted: #b3b8c6; --line: #767d92; --rule: #343a48; --margin-rule: #343a48; }
 body.sheet-darkmode .mainBgColor[value='lilac'] ~ .characterSheet { --paper: #1e1a23; --card: #29252f; --input-bg: #1e1a23; --ink: #efe9dc; --edge: #655c70; --muted: #b6aec2; --line: #796e87; --rule: #3a3441; --margin-rule: #3a3441; }
 body.sheet-darkmode .mainBgColor[value='grayscale'] ~ .characterSheet { --paper: #1f1f1f; --card: #2a2a2a; --input-bg: #1f1f1f; --ink: #ececec; --edge: #666666; --muted: #b8b8b8; --line: #7a7a7a; --rule: #3b3b3b; --margin-rule: #3b3b3b; }
 body.sheet-darkmode .mainBgColor[value='book'] ~ .characterSheet { --paper: #231f1a; --card: #2f2b25; --input-bg: #231f1a; --ink: #efe9dc; --edge: #70685c; --muted: #c2b9ae; --line: #877c6e; --rule: #413c34; --margin-rule: #413c34; }
@@ -4126,6 +4178,7 @@ body.sheet-darkmode .headerBgColor[value='nightcamp'] ~ .characterSheet { --wash
 body.sheet-darkmode .headerBgColor[value='twilight'] ~ .characterSheet { --wash: #3b3668; --wash-text: #ede7f7; }
 
 body.sheet-darkmode .iconBgColor[value='lilac'] ~ .characterSheet { --mark: #ad6c8e; --mark-tint: #532d41; }
+body.sheet-darkmode .iconBgColor[value='blue'] ~ .characterSheet { --mark: #6f84b8; --mark-tint: #2c3550; }
 body.sheet-darkmode .iconBgColor[value='grayscale'] ~ .characterSheet { --mark: #888888; --mark-tint: #404040; }
 body.sheet-darkmode .iconBgColor[value='book'] ~ .characterSheet { --mark: #5eb6ba; --mark-tint: #2d5153; }
 body.sheet-darkmode .iconBgColor[value='summer'] ~ .characterSheet { --mark: #ba5e77; --mark-tint: #532d37; }
@@ -4363,4 +4416,9 @@ body.sheet-darkmode .charsheet .settingsTab .tile-sw span.sw-n {
     font-size: 12px;
     color: var(--muted);
     text-align: right;
+}
+
+/* Spell fields: a long placeholder or value ends in an ellipsis */
+.charsheet .characterClass .spellbook input[type=text] {
+    text-overflow: ellipsis;
 }

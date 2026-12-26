@@ -4,6 +4,13 @@
     <script type="text/worker">
         var translationLang = getTranslationLanguage();
 
+        // Store the language so CSS can make small per-language layout fixes
+        on("sheet:opened", () => {
+            getAttrs(["sheetLang"], v => {
+                if (v.sheetLang !== translationLang) setAttrs({sheetLang: translationLang}, {silent: true});
+            });
+        });
+
         function compareDieToBase(baseDie, newDie) {
             if(newDie < baseDie) {
                 return "reduced"
@@ -530,9 +537,9 @@
             getAttrs(["colorScheme"], function(values) {
                 const scheme = values.colorScheme || "default";
                 const has = {
-                    main:   ["white", "lilac", "grayscale", "book", "summer", "fall", "winter", "spring"],
+                    main:   ["white", "blue", "lilac", "grayscale", "book", "summer", "fall", "winter", "spring"],
                     header: ["blue", "lilac", "grayscale", "book", "summer", "fall", "winter", "spring"],
-                    icon:   ["lilac", "grayscale", "book", "summer", "fall", "winter", "spring"],
+                    icon:   ["blue", "lilac", "grayscale", "book", "summer", "fall", "winter", "spring"],
                     radio:  ["blue", "lilac", "grayscale", "book", "summer", "fall", "winter", "spring"]
                 };
                 const shared = ["sakura", "matcha", "harbor", "caravan", "fog", "nightcamp", "twilight"];
@@ -605,6 +612,8 @@
         <input class="mainBgColor"   name="attr_mainBgColor"   type="hidden" value="default"/>
         <input class="iconBgColor"   name="attr_iconBgColor"   type="hidden" value="default"/>
         <input class="radioBgColor"  name="attr_radioBgColor"  type="hidden" value="default"/>
+        <!-- Player language, set by the worker, for small per-language layout fixes -->
+        <input class="sheetLang"     name="attr_sheetLang"     type="hidden" value=""/>
         <!-- End Color Theme fields -->
 
         <input type="checkbox" name="attr_npc_switch" value="1" class="hidden hider" checked>
@@ -1255,7 +1264,7 @@
                                     <option value="@{wastelandMod}" data-i18n-list-item="terrain-wasteland" data-i18n="terrain-wasteland">Wasteland</option>
                                     <option value="@{woodsMod}" data-i18n-list-item="terrain-woods" data-i18n="terrain-woods">Woods</option>
                                 </select>
-                                <label class="today-apply" title="Apply terrain bonuses/penalties" data-i18n-title="apply-terrain"><input type="checkbox" name="attr_applyTerrain" value="@{terrain}" checked="checked"/> <span data-i18n="apply">apply</span></label>
+                                <label class="today-apply" title="Apply terrain bonuses/penalties" data-i18n-title="apply-terrain"><input type="checkbox" name="attr_applyTerrain" value="@{terrain}" checked="checked"/></label>
                             </div>
                             <div class="today-field">
                                 <span data-i18n="weather">Weather</span>
@@ -1273,7 +1282,7 @@
                                     <option value="@{snowMod}" data-i18n-list-item="weather-snow" data-i18n="weather-snow">Snow</option>
                                     <option value="@{strongWindMod}" data-i18n-list-item="weather-strongwind" data-i18n="weather-strongwind">Strong Wind</option>
                                 </select>
-                                <label class="today-apply" title="Apply weather bonuses/penalties" data-i18n-title="apply-weather"><input type="checkbox" name="attr_applyWeather" value="@{weather}" checked="checked"/> <span data-i18n="apply">apply</span></label>
+                                <label class="today-apply" title="Apply weather bonuses/penalties" data-i18n-title="apply-weather"><input type="checkbox" name="attr_applyWeather" value="@{weather}" checked="checked"/></label>
                             </div>
                         </div>
                         <div class="journey-steps">
@@ -1708,7 +1717,7 @@
                         <span class="h-acc" data-i18n="accuracy">Accuracy</span>
                         <span class="h-dmg" data-i18n="damage">Damage</span>
                         <span class="h-dur" data-i18n="durability">Durability</span>
-                        <span class="h-size"></span>
+                        <span class="h-size"><span class="inv-size"><span data-i18n="size">Size</span> <span class="size-num">00</span></span></span>
                     </div>
                     <div class="inv-list weapons-list">
                     <fieldset class="repeating_weapons">
@@ -1734,7 +1743,7 @@
                                     <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                                     <button type="action" name="act_durinc" class="dur-b" title="+1">+</button>
                                 </span>
-                                <span class="inv-size"><span data-i18n="size">Size</span> <span name="attr_weaponSize"></span></span>
+                                <span class="inv-size"><span data-i18n="size">Size</span> <span class="size-num" name="attr_weaponSize"></span></span>
                                 <span class="inv-fx weapon-fx" name="attr_weaponEffect"></span>
                                 <span class="fx-caret"></span>
                             </div>
@@ -1799,7 +1808,7 @@
                     <div class="inv-head">
                         <span class="h-name" data-i18n="name">Name</span>
                         <span class="h-dur" data-i18n="durability">Durability</span>
-                        <span class="h-size"></span>
+                        <span class="h-size"><span class="inv-size"><span data-i18n="size">Size</span> <span class="size-num">00</span></span></span>
                     </div>
                     <div class="inv-list armor-list">
                     <fieldset class="repeating_armor">
@@ -1828,7 +1837,7 @@
                                     <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                                     <button type="action" name="act_durinc" class="dur-b" title="+1">+</button>
                                 </span>
-                                <span class="inv-size"><span data-i18n="size">Size</span> <span name="attr_armorSize"></span></span>
+                                <span class="inv-size"><span data-i18n="size">Size</span> <span class="size-num" name="attr_armorSize"></span></span>
                             </div>
                             <div class="inv-edit inv-edit-armor">
                                 <span class="inv-field"><span class="inv-field-label" data-i18n="name">Name</span><input type="text" name="attr_armorName" class="inv-name-input"/></span>
@@ -1972,7 +1981,7 @@
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="spring"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #f7f8ee;"></span><span class="sw-l" style="background-color: #d9efc9;"></span><span class="sw-l" style="background-color: #3c87a8;"></span><span class="sw-l" style="background-color: #4f8a4a;"></span><span class="sw-n" style="background-color: #1a231a;"></span><span class="sw-n" style="background-color: #3d522e;"></span><span class="sw-n" style="background-color: #5e9eba;"></span><span class="sw-n" style="background-color: #75b26f;"></span></span><span data-i18n="season-spring">Spring</span></span></label>
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="book"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #f1eadb;"></span><span class="sw-l" style="background-color: #efe3a8;"></span><span class="sw-l" style="background-color: #2f7f83;"></span><span class="sw-l" style="background-color: #7d6340;"></span><span class="sw-n" style="background-color: #231f1a;"></span><span class="sw-n" style="background-color: #524c2e;"></span><span class="sw-n" style="background-color: #5eb6ba;"></span><span class="sw-n" style="background-color: #b4966d;"></span></span><span data-i18n="book">Book</span></span></label>
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="lilac"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #faf3fc;"></span><span class="sw-l" style="background-color: #e6d7f5;"></span><span class="sw-l" style="background-color: #915173;"></span><span class="sw-l" style="background-color: #6f4aa0;"></span><span class="sw-n" style="background-color: #1e1a23;"></span><span class="sw-n" style="background-color: #402e52;"></span><span class="sw-n" style="background-color: #ad6c8e;"></span><span class="sw-n" style="background-color: #8b68b9;"></span></span><span data-i18n="lilac">Lilac</span></span></label>
-                        <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="blue"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #fbf5e6;"></span><span class="sw-l" style="background-color: #d3ddf2;"></span><span class="sw-l" style="background-color: #88394d;"></span><span class="sw-l" style="background-color: #3d5a96;"></span><span class="sw-n" style="background-color: #1f2123;"></span><span class="sw-n" style="background-color: #2e3952;"></span><span class="sw-n" style="background-color: #474d51;"></span><span class="sw-n" style="background-color: #6281bf;"></span></span><span data-i18n="blue">Blue</span></span></label>
+                        <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="blue"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #eef1f6;"></span><span class="sw-l" style="background-color: #d3ddf2;"></span><span class="sw-l" style="background-color: #2b3f73;"></span><span class="sw-l" style="background-color: #3d5a96;"></span><span class="sw-n" style="background-color: #1c2029;"></span><span class="sw-n" style="background-color: #2e3952;"></span><span class="sw-n" style="background-color: #6f84b8;"></span><span class="sw-n" style="background-color: #6281bf;"></span></span><span data-i18n="blue">Blue</span></span></label>
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="grayscale"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #f2f2f0;"></span><span class="sw-l" style="background-color: #dcdcda;"></span><span class="sw-l" style="background-color: #6b6b6b;"></span><span class="sw-l" style="background-color: #4e4e4e;"></span><span class="sw-n" style="background-color: #1f1f1f;"></span><span class="sw-n" style="background-color: #404040;"></span><span class="sw-n" style="background-color: #888888;"></span><span class="sw-n" style="background-color: #a2a2a2;"></span></span><span data-i18n="grayscale">Grayscale</span></span></label>
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="fog"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #f2f4f3;"></span><span class="sw-l" style="background-color: #d6dee0;"></span><span class="sw-l" style="background-color: #7d6390;"></span><span class="sw-l" style="background-color: #4f6f7d;"></span><span class="sw-n" style="background-color: #1a2123;"></span><span class="sw-n" style="background-color: #36464a;"></span><span class="sw-n" style="background-color: #916cac;"></span><span class="sw-n" style="background-color: #709eb2;"></span></span><span data-i18n="weather-fog">Fog</span></span></label>
                         <label class="scheme-tile"><input type="radio" name="attr_colorScheme" value="sakura"/><span class="tile-face"><span class="tile-sw"><span class="sw-l" style="background-color: #fdf4f4;"></span><span class="sw-l" style="background-color: #f7d3da;"></span><span class="sw-l" style="background-color: #c4668a;"></span><span class="sw-l" style="background-color: #b5507a;"></span><span class="sw-n" style="background-color: #231a1e;"></span><span class="sw-n" style="background-color: #522e35;"></span><span class="sw-n" style="background-color: #ba5e82;"></span><span class="sw-n" style="background-color: #bd6489;"></span></span><span data-i18n="scheme-sakura">Sakura</span></span></label>
@@ -1988,6 +1997,7 @@
                             <select name="attr_mainBgColorSelect" value="default">
                             <option value="default"   data-i18n="default"       style="background-color: #eeffff;" selected="selected">Default</option>
                             <option value="white"     data-i18n="white"         style="background-color: #fff;">White</option>
+                            <option value="blue"      data-i18n="blue"          style="background-color: #eef1f6;">Blue</option>
                             <option value="lilac"     data-i18n="lilac"         style="background-color: #fbeeff;">Lilac</option>
                             <option value="grayscale" data-i18n="grayscale"     style="background-color: #f3f3f3;">Grayscale</option>
                             <option value="book"      data-i18n="book"          style="background-color: #f3efe6;">Book</option>
@@ -2027,6 +2037,7 @@
                         <div class="set-color"><span class="set-dot dot-mark"></span><span class="set-label" data-i18n="icon-color">Icon background color</span>
                             <select name="attr_iconBgColorSelect" value="default">
                             <option value="default"   data-i18n="default"       style="background-color: #88394d; color: white;" selected="selected">Default</option>
+                            <option value="blue"      data-i18n="blue"          style="background-color: #2b3f73; color: white;">Blue</option>
                             <option value="lilac"     data-i18n="lilac"         style="background-color: #915173; color: white;">Lilac</option>
                             <option value="grayscale" data-i18n="grayscale"     style="background-color: #8f8f8f; color: white;">Grayscale</option>
                             <option value="book"      data-i18n="book"          style="background-color: #5bb2b6; color: white;">Book</option>
