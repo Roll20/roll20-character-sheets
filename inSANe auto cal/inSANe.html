@@ -18,10 +18,8 @@
 
 	<input type="hidden" name="attr_template_desc" value="&{template:InsDesc}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}">
 	<input type="hidden" name="attr_template_dice" value="&{template:InsDice}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}">
-	<input type="hidden" name="attr_template_skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}">
 	<input type="hidden" name="attr_template_plot" value="&{template:InsPlot}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}">
 	<input type="hidden" name="attr_template_afterCheck" value="&{template:InsAfter}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}">
-
 
 	<div style="display:none;">
 		<input type="hidden" name="attr_ability_mod" value="0" />
@@ -92,6 +90,9 @@
 		<button type="roll" name="roll_abil_F11" value="@{roll_common}{{subject=@{underground}}}{{target=[[@{F11_value}]]}}{{target_real=[[@{F11_value}-(@{ability_mod}+0)]]}}{{mod=[[@{ability_mod}+0]]}}"></button>
 		<button type="roll" name="roll_abil_F12" value="@{roll_common}{{subject=@{universe}}}{{target=[[@{F12_value}]]}}{{target_real=[[@{F12_value}-(@{ability_mod}+0)]]}}{{mod=[[@{ability_mod}+0]]}}"></button>
 	</div>
+	<input type="hidden" name="attr_spec_whisper" value="">
+	<input type="hidden" name="attr_spec_hide_tag" value="">
+	<input type="hidden" name="attr_spec_hide_on" value="0">
 	<input type="hidden" name="attr_Isick" class="sheet-isick-flag" value="">
 
 		<input type="hidden" name="attr_A2_fear" class="sheet-fear-style-A2" value="">
@@ -183,26 +184,34 @@
 			</div>
 		</div>
 		<div class="sheet-right">
-			<div class="sheet-chk-theme"><input type="checkbox" name="attr_theme" value="1" class="sheet-switch"><span>Dark Mode</span><input type="checkbox" name="attr_old_ver" value="1" class="sheet-switch sheet-oldver-switch"><span>Old ver</span></div>
-			<div class="sheet-copy">Sad QAQ v1.02 & TATECK v2.1</div>
+			<div class="sheet-options">
+				<div class="sheet-options-btn"><span class="sheet-options-label" data-i18n="option">Option</span><span class="sheet-options-icon">y</span></div>
+				<input type="checkbox" name="attr_options_open" value="1" class="sheet-options-toggle" title="Option">
+				<div class="sheet-options-popup">
+					<div class="sheet-options-row"><span data-i18n="dark_theme">Dark Theme</span><input type="checkbox" name="attr_theme" value="1" class="sheet-switch"></div>
+					<div class="sheet-options-row" title="Applies the 2013 edition rules of inSANe to the sheet." data-i18n-title="old_rules_tip"><span data-i18n="old_rules">Old Rules</span><input type="checkbox" name="attr_old_ver" value="1" class="sheet-switch"></div>
+					<div class="sheet-options-row" title="Using an ability button posts its description and the roll together." data-i18n-title="declare_and_roll_tip"><span data-i18n="declare_and_roll">Roll on Declaration</span><input type="checkbox" name="attr_instant_roll" value="1" class="sheet-switch"></div>
+					<div class="sheet-copy">Sad QAQ v1.02 &amp; TATECK v2.2</div>
+				</div>
+			</div>
 			<div class="sheet-status">
-				<div class="sheet-status-item sheet-theme-box1">
+				<div class="sheet-status-item">
 					<strong data-i18n="hp">HP</strong>
 					<input type="number" name="attr_hp" placeholder="0" value="0" class="sheet-short" />
 					<span>/</span>
 					<input type="number" name="attr_hp_max" placeholder="0" value="0" class="sheet-short" />
 				</div>
-				<div class="sheet-status-item sheet-theme-box1">
+				<div class="sheet-status-item">
 					<strong data-i18n="san">SAN</strong>
 					<input type="number" name="attr_san" placeholder="0" value="0" class="sheet-short" />
 					<span>/</span>
 					<input type="number" name="attr_san_max" placeholder="0" value="0" class="sheet-short" />
 				</div>
-				<div class="sheet-status-item sheet-theme-box1">
+				<div class="sheet-status-item">
 					<strong data-i18n="score">Score</strong>
 					<input type="number" name="attr_score" placeholder="0" value="0" />
 				</div>
-				<div class="sheet-status-item sheet-theme-box1">
+				<div class="sheet-status-item">
 					<strong><input type="text" name="attr_state_name" placeholder="Etc" /></strong>
 					<input type="number" name="attr_state" placeholder="0" value="0" />
 				</div>
@@ -276,7 +285,8 @@
 			<div class="sheet-data-row">
 				<div class="sheet-tit" data-i18n="random_roll">Random Roll</div>
 				<div class="sheet-con"><div>
-					<div>
+					<div class="sheet-flex-grid sheet-rand-line">
+						<strong data-i18n="table_select">Tables</strong>
 						<div class="sheet-rand-table">
 							<input type="hidden" name="attr_randTable" class="sheet-check-rolltable" value="" />
 							<div>
@@ -297,9 +307,11 @@
 								<button type="roll" class="sheet-ty2" value="@{template_desc}{{subject=@{rollable_scene}}}{{desc=[[1t[@{rollable_scene}]]]}}"></button>
 							</div>
 						</div>
+						<strong style="margin-left:10px;">D66</strong>
+						<button type="action" name="act_d66" title="D66"></button>
 					</div>
-					<div style="margin-left:7px;">
-						<strong data-i18n="specialty">Specialty</strong>
+					<div class="sheet-flex-grid sheet-rand-line sheet-line-split">
+						<strong data-i18n="random_spec_label">Random Specialty</strong>
 						<select name="attr_randomSpec" style="width:100px;">
 							<option value="1d6" data-i18n="all">All</option>
 							<option value="1" data-i18n="violence">Violence</option>
@@ -312,100 +324,6 @@
 						<input type="hidden" name="attr_rand_spec_string" value="@{template_plot}{{randCategory=[[@{randomSpec}]]}}{{randSpec=[[2d6]]}}" />
 						<button type="roll" value="@{rand_spec_string}"></button>
 						<button class="sheet-gm" type="roll" value="/w gm @{rand_spec_string}"></button>
-					</div>
-				</div></div>
-			</div>
-
-			<div class="sheet-data-row">
-				<div class="sheet-tit" data-i18n="check_roll">Check Roll</div>
-				<div class="sheet-con"><div>
-					<div>
-						<strong data-i18n="fear_check">Fear Check</strong>
-						<input type="hidden" name="attr_fear_action_target" value=""/>
-						<input type="hidden" name="attr_fear_my_mod" value=""/>
-						<select name="attr_fear_action" style="width:116px;">
-							<option data-i18n="violence" value="@{violence}" style="background:#000; color:#fff !important;" disabled>Violence</option>
-							<option data-i18n="incineration" value="@{incineration}">Incineration</option>
-							<option data-i18n="torture" value="@{torture}">Torture</option>
-							<option data-i18n="binding" value="@{binding}">Binding</option>
-							<option data-i18n="threat" value="@{threat}">Threat</option>
-							<option data-i18n="destroy" value="@{destroy}">Destroy</option>
-							<option data-i18n="beaten" value="@{beaten}">Beaten</option>
-							<option data-i18n="cut_off" value="@{cut_off}">Cut Off</option>
-							<option data-i18n="puncture" value="@{puncture}">Puncture</option>
-							<option data-i18n="shoot" value="@{shoot}">Shoot</option>
-							<option data-i18n="war" value="@{war}">War</option>
-							<option data-i18n="bury" value="@{bury}">Bury</option>
-
-							<option data-i18n="emotion" value="@{emotion}" style="background:#000; color:#fff !important;" disabled>emotion</option>
-							<option data-i18n="love" value="@{love}">love</option>
-							<option data-i18n="joy" value="@{joy}">joy</option>
-							<option data-i18n="melancholy" value="@{melancholy}">melancholy</option>
-							<option data-i18n="shame" value="@{shame}">shame</option>
-							<option data-i18n="smile" value="@{smile}">smile</option>
-							<option data-i18n="patience" value="@{patience}">patience</option>
-							<option data-i18n="shocked" value="@{shocked}">shocked</option>
-							<option data-i18n="anger" value="@{anger}">anger</option>
-							<option data-i18n="hate" value="@{hate}">hate</option>
-							<option data-i18n="sad" value="@{sad}">sad</option>
-							<option data-i18n="affection" value="@{affection}">affection</option>
-
-							<option data-i18n="perception" value="@{perception}" style="background:#000; color:#fff !important;" disabled>perception</option>
-							<option data-i18n="pain" value="@{pain}">pain</option>
-							<option data-i18n="senses" value="@{senses}">senses</option>
-							<option data-i18n="touching" value="@{touching}">touching</option>
-							<option data-i18n="smell" value="@{smell}">smell</option>
-							<option data-i18n="taste" value="@{taste}">taste</option>
-							<option data-i18n="phonetic_sound" value="@{phonetic_sound}">phonetic_sound</option>
-							<option data-i18n="scene" value="@{scene}">scene</option>
-							<option data-i18n="pursuit" value="@{pursuit}">pursuit</option>
-							<option data-i18n="art" value="@{art}">art</option>
-							<option data-i18n="sixth_sense" value="@{sixth_sense}">sixth_sense</option>
-							<option data-i18n="shadow" value="@{shadow}">shadow</option>
-
-							<option data-i18n="technology" value="@{technology}" style="background:#000; color:#fff !important;" disabled>technology</option>
-							<option data-i18n="analysis" value="@{analysis}">analysis</option>
-							<option data-i18n="electron" value="@{electron}">electron</option>
-							<option data-i18n="arrange" value="@{arrange}">arrange</option>
-							<option data-i18n="drug" value="@{drug}">drug</option>
-							<option data-i18n="efficiency" value="@{efficiency}">efficiency</option>
-							<option data-i18n="medium" value="@{medium}">medium</option>
-							<option data-i18n="photography" value="@{photography}">photography</option>
-							<option data-i18n="drive" value="@{drive}">drive</option>
-							<option data-i18n="mechanical" value="@{mechanical}">mechanical</option>
-							<option data-i18n="trap" value="@{trap}">trap</option>
-							<option data-i18n="weapon" value="@{weapon}">weapon</option>
-
-							<option data-i18n="knowledge" value="@{knowledge}" style="background:#000; color:#fff !important;" disabled>knowledge</option>
-							<option data-i18n="physics" value="@{physics}">physics</option>
-							<option data-i18n="mathematics" value="@{mathematics}">mathematics</option>
-							<option data-i18n="chemical" value="@{chemical}">chemical</option>
-							<option data-i18n="biological" value="@{biological}">biological</option>
-							<option data-i18n="medicine" value="@{medicine}">medicine</option>
-							<option data-i18n="self_discipline" value="@{self_discipline}">self_discipline</option>
-							<option data-i18n="humanity" value="@{humanity}">humanity</option>
-							<option data-i18n="history" value="@{history}">history</option>
-							<option data-i18n="folkways" value="@{folkways}">folkways</option>
-							<option data-i18n="archeology" value="@{archeology}">archeology</option>
-							<option data-i18n="astronomical" value="@{astronomical}">astronomical</option>
-
-							<option data-i18n="strangeness" value="@{strangeness}" style="background:#000; color:#fff !important;" disabled>strangeness</option>
-							
-							<option data-i18n="time" value="@{time}">time</option>
-							<option data-i18n="chaos" value="@{chaos}">chaos</option>
-							<option data-i18n="deep_sea" value="@{deep_sea}">deep_sea</option>
-							<option data-i18n="death" value="@{death}">death</option>
-							<option data-i18n="soul" value="@{soul}">soul</option>
-							<option data-i18n="magic" value="@{magic}">magic</option>
-							<option data-i18n="dark" value="@{dark}">dark</option>
-							<option data-i18n="the_end" value="@{the_end}">the_end</option>
-							<option data-i18n="dream" value="@{dream}">dream</option>
-							<option data-i18n="underground" value="@{underground}">underground</option>
-							<option data-i18n="universe" value="@{universe}">universe</option>
-						</select>
-						<input type="hidden" name="attr_fear_common" value="@{roll_common}{{isFearCheck=1}}{{subject=@{fear_action}}}{{target=[[@{fear_action_target}]]}}{{target_real=[[@{fear_action_target}-(@{fear_my_mod}+(@{all_mod}))]]}}{{mod=[[@{all_mod}+@{fear_my_mod}]]}}" />
-						<button type="roll" value="@{fear_common}"></button>
-						<button class="sheet-gm" type="roll" value="/w gm @{fear_common}"></button>
 						<strong data-i18n="free_roll" style="margin-left:20px;">Free Roll</strong>
 						<input type="text" name="attr_free_roll" value="" placeholder="ex) 3D6+1" style="width:80px;" />
 						<button type="action" name="act_free_roll" title="Free Roll"></button>
@@ -416,7 +334,7 @@
 			<div class="sheet-data-row">
 				<div class="sheet-tit" data-i18n="combat_title">Combat</div>
 				<div class="sheet-con"><div>
-					<div class="sheet-flex-grid">
+					<div class="sheet-flex-grid" style="width:100%;">
 						<strong data-i18n="plot_t">Plot</strong>
 						<select name="attr_plot_roll" style="width:77px;">
 							<option data-i18n="random" value="1d6">random</option>
@@ -428,7 +346,20 @@
 							<option value="6">6</option>
 						</select>
 						<button type="action" name="act_plot_rolling" class="sheet-gm" value="/w gm @{template_plot}{{evas_send=@{plot_roll}}}{{evas_send_roll=[[@{plot_roll}+0]]}}"></button>
-						<strong data-i18n="modify" style="margin-left:20px;">Modify</strong>
+						<div class="sheet-flex-grid sheet-new-only" style="margin-left:10px;">
+							<strong data-i18n="evader">Evader</strong>
+							<button type="roll" class="sheet-evader-btn" name="roll_evader_fast" value="@{roll_common}{{evader=[[1]]}}{{target=[[8]]}}{{target_real=[[8-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0)]]}}" data-i18n="evader_fast">Fast</button>
+							<button type="roll" class="sheet-evader-btn" name="roll_evader_same" value="@{roll_common}{{evader=[[2]]}}{{target=[[10]]}}{{target_real=[[10-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0)]]}}" data-i18n="evader_same">Same Speed</button>
+							<button type="roll" class="sheet-evader-btn" name="roll_evader_slow" value="@{roll_common}{{evader=[[3]]}}{{target=[[6]]}}{{target_real=[[6-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0)]]}}" data-i18n="evader_slow">Slow</button>
+						</div>
+						<div class="sheet-flex-grid sheet-old-only" style="margin-left:10px;">
+							<strong><span data-i18n="evasion_title">Evasion</span> <span data-i18n="target">Target</span></strong>
+							<input type="text" name="attr_evas_target" value="0" placeholder="0" style="width:40px;">
+							<button type="roll" name="act_plot" value="@{roll_common}{{plot=@{plot_roll}}}{{target=[[@{evas_target}]]}}{{target_real=[[@{evas_target}-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+0)]]}}"></button>
+						</div>
+					</div>
+					<div class="sheet-flex-grid sheet-line-split" style="width:100%;">
+						<strong><span data-i18n="evasion_title">Evasion</span> <span data-i18n="modify">Modifier</span></strong>
 						<input type="text" name="attr_evas_mod" value="0" placeholder="0" style="width:40px;">
 						<div>
 							<span data-i18n="specialty">Specialty </span>
@@ -437,21 +368,6 @@
 						<div>
 							<span data-i18n="fear">Fear</span>
 							<input type="checkbox" class="sheet-switch" name="attr_evas_fear" value="-2">
-						</div>
-					</div>
-					<div class="sheet-flex-grid" style="width:100%;">
-						<strong>D66</strong>
-						<button type="action" name="act_d66" title="D66"></button>
-						<div class="sheet-flex-grid sheet-new-only" style="margin-left:10px;">
-							<strong data-i18n="evader">Evader</strong>
-							<button type="roll" class="sheet-evader-btn" name="roll_evader_fast" value="@{roll_common}{{evader=[[1]]}}{{target=[[8]]}}{{target_real=[[8-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod})))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod}))]]}}" data-i18n="evader_fast">Fast</button>
-							<button type="roll" class="sheet-evader-btn" name="roll_evader_same" value="@{roll_common}{{evader=[[2]]}}{{target=[[10]]}}{{target_real=[[10-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod})))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod}))]]}}" data-i18n="evader_same">Same Speed</button>
-							<button type="roll" class="sheet-evader-btn" name="roll_evader_slow" value="@{roll_common}{{evader=[[3]]}}{{target=[[6]]}}{{target_real=[[6-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod})))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod}))]]}}" data-i18n="evader_slow">Slow</button>
-						</div>
-						<div class="sheet-flex-grid sheet-old-only" style="margin-left:10px;">
-							<strong><span data-i18n="evasion_title">Evasion</span> <span data-i18n="target">Target</span></strong>
-						<input type="text" name="attr_evas_target" value="0" placeholder="0" style="width:40px;">
-							<button type="roll" name="act_plot" value="@{roll_common}{{plot=@{plot_roll}}}{{target=[[@{evas_target}]]}}{{target_real=[[@{evas_target}-((@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod})))]]}}{{mod=[[(@{evas_spec}+0)+(@{evas_fear}+0)+(@{evas_mod}+(@{all_mod}))]]}}"></button>
 						</div>
 					</div>
 				</div></div>
@@ -521,367 +437,367 @@
 			</div>
 		</div>
 		<input type="checkbox" name="attr_Z" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-Z" title="Gap" />
-		<div class="sheet-ins-category sheet-A">
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="violence">Violence</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-A2">
 					<input type="checkbox" name="attr_A2" value="1" />
-					<button type="roll" name="roll_spec_A2" value="@{roll_common}{{subject=@{incineration}}}{{target=[[@{A2_value}]]}}{{target_real=[[@{A2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="incineration">Incineration</button>
+					<button type="roll" name="roll_spec_A2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{incineration}}}{{target=[[@{A2_value}]]}}{{target_real=[[@{A2_value}-(@{all_mod})-(@{A2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="incineration">Incineration</button>
 					<input type="number" value="" name="attr_A2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A3">
 					<input type="checkbox" name="attr_A3" value="1" />
-					<button type="roll" name="roll_spec_A3" value="@{roll_common}{{subject=@{torture}}}{{target=[[@{A3_value}]]}}{{target_real=[[@{A3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}"  data-i18n="torture">Torture</button>
+					<button type="roll" name="roll_spec_A3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{torture}}}{{target=[[@{A3_value}]]}}{{target_real=[[@{A3_value}-(@{all_mod})-(@{A3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A3_fear}+0)*(@{spec_hide_on}+0)]]}}"  data-i18n="torture">Torture</button>
 					<input type="number" value="" name="attr_A3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A4">
 					<input type="checkbox" name="attr_A4" value="1" />
-					<button type="roll" name="roll_spec_A4" value="@{roll_common}{{subject=@{binding}}}{{target=[[@{A4_value}]]}}{{target_real=[[@{A4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="binding">Binding</button>
+					<button type="roll" name="roll_spec_A4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{binding}}}{{target=[[@{A4_value}]]}}{{target_real=[[@{A4_value}-(@{all_mod})-(@{A4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="binding">Binding</button>
 					<input type="number" value="" name="attr_A4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A5">
 					<input type="checkbox" name="attr_A5" value="1" />
-					<button type="roll" name="roll_spec_A5" value="@{roll_common}{{subject=@{threat}}}{{target=[[@{A5_value}]]}}{{target_real=[[@{A5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="threat">Threat</button>
+					<button type="roll" name="roll_spec_A5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{threat}}}{{target=[[@{A5_value}]]}}{{target_real=[[@{A5_value}-(@{all_mod})-(@{A5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="threat">Threat</button>
 					<input type="number" value="" name="attr_A5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A6">
 					<input type="checkbox" name="attr_A6" value="1" />
-					<button type="roll" name="roll_spec_A6" value="@{roll_common}{{subject=@{destroy}}}{{target=[[@{A6_value}]]}}{{target_real=[[@{A6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="destroy">Destroy</button>
+					<button type="roll" name="roll_spec_A6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{destroy}}}{{target=[[@{A6_value}]]}}{{target_real=[[@{A6_value}-(@{all_mod})-(@{A6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="destroy">Destroy</button>
 					<input type="number" value="" name="attr_A6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A7">
 					<input type="checkbox" name="attr_A7" value="1" />
-					<button type="roll" name="roll_spec_A7" value="@{roll_common}{{subject=@{beaten}}}{{target=[[@{A7_value}]]}}{{target_real=[[@{A7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="beaten">Beaten</button>
+					<button type="roll" name="roll_spec_A7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{beaten}}}{{target=[[@{A7_value}]]}}{{target_real=[[@{A7_value}-(@{all_mod})-(@{A7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="beaten">Beaten</button>
 					<input type="number" value="" name="attr_A7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A8">
 					<input type="checkbox" name="attr_A8" value="1" />
-					<button type="roll" name="roll_spec_A8" value="@{roll_common}{{subject=@{cut_off}}}{{target=[[@{A8_value}]]}}{{target_real=[[@{A8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="cut_off">Cut off</button>
+					<button type="roll" name="roll_spec_A8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{cut_off}}}{{target=[[@{A8_value}]]}}{{target_real=[[@{A8_value}-(@{all_mod})-(@{A8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="cut_off">Cut off</button>
 					<input type="number" value="" name="attr_A8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A9">
 					<input type="checkbox" name="attr_A9" value="1" />
-					<button type="roll" name="roll_spec_A9" value="@{roll_common}{{subject=@{puncture}}}{{target=[[@{A9_value}]]}}{{target_real=[[@{A9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="puncture">Puncture</button>
+					<button type="roll" name="roll_spec_A9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{puncture}}}{{target=[[@{A9_value}]]}}{{target_real=[[@{A9_value}-(@{all_mod})-(@{A9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="puncture">Puncture</button>
 					<input type="number" value="" name="attr_A9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A10">
 					<input type="checkbox" name="attr_A10" value="1" />
-					<button type="roll" name="roll_spec_A10" value="@{roll_common}{{subject=@{shoot}}}{{target=[[@{A10_value}]]}}{{target_real=[[@{A10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="shoot">Shoot</button>
+					<button type="roll" name="roll_spec_A10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{shoot}}}{{target=[[@{A10_value}]]}}{{target_real=[[@{A10_value}-(@{all_mod})-(@{A10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="shoot">Shoot</button>
 					<input type="number" value="" name="attr_A10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A11">
 					<input type="checkbox" name="attr_A11" value="1" />
-					<button type="roll" name="roll_spec_A11" value="@{roll_common}{{subject=@{war}}}{{target=[[@{A11_value}]]}}{{target_real=[[@{A11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="war">War</button>
+					<button type="roll" name="roll_spec_A11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{war}}}{{target=[[@{A11_value}]]}}{{target_real=[[@{A11_value}-(@{all_mod})-(@{A11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="war">War</button>
 					<input type="number" value="" name="attr_A11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-A12">
 					<input type="checkbox" name="attr_A12" value="1" />
-					<button type="roll" name="roll_spec_A12" value="@{roll_common}{{subject=@{bury}}}{{target=[[@{A12_value}]]}}{{target_real=[[@{A12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="bury">Bury</button>
+					<button type="roll" name="roll_spec_A12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{bury}}}{{target=[[@{A12_value}]]}}{{target_real=[[@{A12_value}-(@{all_mod})-(@{A12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{A12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="bury">Bury</button>
 					<input type="number" value="" name="attr_A12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
 		</div>
-		<input type="checkbox" name="attr_A" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-A" title="Gap" />
-		<div class="sheet-ins-category sheet-B">
+		<input type="checkbox" name="attr_A" value="1" class="sheet-ins-gaps sheet-gap-toggle" title="Gap" />
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="emotion">Emotion</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-B2">
 					<input type="checkbox" name="attr_B2" value="1" />
-					<button type="roll" name="roll_spec_B2" value="@{roll_common}{{subject=@{love}}}{{target=[[@{B2_value}]]}}{{target_real=[[@{B2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="love">Love</button>
+					<button type="roll" name="roll_spec_B2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{love}}}{{target=[[@{B2_value}]]}}{{target_real=[[@{B2_value}-(@{all_mod})-(@{B2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="love">Love</button>
 					<input type="number" value="" name="attr_B2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B3">
 					<input type="checkbox" name="attr_B3" value="1" />
-					<button type="roll" name="roll_spec_B3" value="@{roll_common}{{subject=@{joy}}}{{target=[[@{B3_value}]]}}{{target_real=[[@{B3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="joy">Joy</button>
+					<button type="roll" name="roll_spec_B3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{joy}}}{{target=[[@{B3_value}]]}}{{target_real=[[@{B3_value}-(@{all_mod})-(@{B3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B3_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="joy">Joy</button>
 					<input type="number" value="" name="attr_B3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B4">
 					<input type="checkbox" name="attr_B4" value="1" />
-					<button type="roll" name="roll_spec_B4" value="@{roll_common}{{subject=@{melancholy}}}{{target=[[@{B4_value}]]}}{{target_real=[[@{B4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="melancholy">Melancholy</button>
+					<button type="roll" name="roll_spec_B4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{melancholy}}}{{target=[[@{B4_value}]]}}{{target_real=[[@{B4_value}-(@{all_mod})-(@{B4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="melancholy">Melancholy</button>
 					<input type="number" value="" name="attr_B4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B5">
 					<input type="checkbox" name="attr_B5" value="1" />
-					<button type="roll" name="roll_spec_B5" value="@{roll_common}{{subject=@{shame}}}{{target=[[@{B5_value}]]}}{{target_real=[[@{B5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="shame">Shame</button>
+					<button type="roll" name="roll_spec_B5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{shame}}}{{target=[[@{B5_value}]]}}{{target_real=[[@{B5_value}-(@{all_mod})-(@{B5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="shame">Shame</button>
 					<input type="number" value="" name="attr_B5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B6">
 					<input type="checkbox" name="attr_B6" value="1" />
-					<button type="roll" name="roll_spec_B6" value="@{roll_common}{{subject=@{smile}}}{{target=[[@{B6_value}]]}}{{target_real=[[@{B6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="smile">Smile</button>
+					<button type="roll" name="roll_spec_B6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{smile}}}{{target=[[@{B6_value}]]}}{{target_real=[[@{B6_value}-(@{all_mod})-(@{B6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="smile">Smile</button>
 					<input type="number" value="" name="attr_B6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B7">
 					<input type="checkbox" name="attr_B7" value="1" />
-					<button type="roll" name="roll_spec_B7" value="@{roll_common}{{subject=@{patience}}}{{target=[[@{B7_value}]]}}{{target_real=[[@{B7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="patience">Patience</button>
+					<button type="roll" name="roll_spec_B7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{patience}}}{{target=[[@{B7_value}]]}}{{target_real=[[@{B7_value}-(@{all_mod})-(@{B7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="patience">Patience</button>
 					<input type="number" value="" name="attr_B7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B8">
 					<input type="checkbox" name="attr_B8" value="1" />
-					<button type="roll" name="roll_spec_B8" value="@{roll_common}{{subject=@{shocked}}}{{target=[[@{B8_value}]]}}{{target_real=[[@{B8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="shocked">Shocked</button>
+					<button type="roll" name="roll_spec_B8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{shocked}}}{{target=[[@{B8_value}]]}}{{target_real=[[@{B8_value}-(@{all_mod})-(@{B8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="shocked">Shocked</button>
 					<input type="number" value="" name="attr_B8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B9">
 					<input type="checkbox" name="attr_B9" value="1" />
-					<button type="roll" name="roll_spec_B9" value="@{roll_common}{{subject=@{anger}}}{{target=[[@{B9_value}]]}}{{target_real=[[@{B9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="anger">Anger</button>
+					<button type="roll" name="roll_spec_B9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{anger}}}{{target=[[@{B9_value}]]}}{{target_real=[[@{B9_value}-(@{all_mod})-(@{B9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="anger">Anger</button>
 					<input type="number" value="" name="attr_B9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B10">
 					<input type="checkbox" name="attr_B10" value="1" />
-					<button type="roll" name="roll_spec_B10" value="@{roll_common}{{subject=@{hate}}}{{target=[[@{B10_value}]]}}{{target_real=[[@{B10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="hate">Hate</button>
+					<button type="roll" name="roll_spec_B10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{hate}}}{{target=[[@{B10_value}]]}}{{target_real=[[@{B10_value}-(@{all_mod})-(@{B10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="hate">Hate</button>
 					<input type="number" value="" name="attr_B10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B11">
 					<input type="checkbox" name="attr_B11" value="1" />
-					<button type="roll" name="roll_spec_B11" value="@{roll_common}{{subject=@{sad}}}{{target=[[@{B11_value}]]}}{{target_real=[[@{B11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="sad">Sad</button>
+					<button type="roll" name="roll_spec_B11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{sad}}}{{target=[[@{B11_value}]]}}{{target_real=[[@{B11_value}-(@{all_mod})-(@{B11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="sad">Sad</button>
 					<input type="number" value="" name="attr_B11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-B12">
 					<input type="checkbox" name="attr_B12" value="1" />
-					<button type="roll" name="roll_spec_B12" value="@{roll_common}{{subject=@{affection}}}{{target=[[@{B12_value}]]}}{{target_real=[[@{B12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="affection">Affection</button>
+					<button type="roll" name="roll_spec_B12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{affection}}}{{target=[[@{B12_value}]]}}{{target_real=[[@{B12_value}-(@{all_mod})-(@{B12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{B12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="affection">Affection</button>
 					<input type="number" value="" name="attr_B12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
 		</div>
-		<input type="checkbox" name="attr_B" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-B" title="Gap" />
-		<div class="sheet-ins-category sheet-C">
+		<input type="checkbox" name="attr_B" value="1" class="sheet-ins-gaps sheet-gap-toggle" title="Gap" />
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="perception">Perception</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-C2">
 					<input type="checkbox" name="attr_C2" value="1" />
-					<button type="roll" name="roll_spec_C2" value="@{roll_common}{{subject=@{pain}}}{{target=[[@{C2_value}]]}}{{target_real=[[@{C2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="pain">Pain</button>
+					<button type="roll" name="roll_spec_C2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{pain}}}{{target=[[@{C2_value}]]}}{{target_real=[[@{C2_value}-(@{all_mod})-(@{C2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="pain">Pain</button>
 					<input type="number" value="" name="attr_C2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C3">
 					<input type="checkbox" name="attr_C3" value="1" />
-					<button type="roll" name="roll_spec_C3" value="@{roll_common}{{subject=@{senses}}}{{target=[[@{C3_value}]]}}{{target_real=[[@{C3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="senses">Senses</button>
+					<button type="roll" name="roll_spec_C3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{senses}}}{{target=[[@{C3_value}]]}}{{target_real=[[@{C3_value}-(@{all_mod})-(@{C3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C3_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="senses">Senses</button>
 					<input type="number" value="" name="attr_C3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C4">
 					<input type="checkbox" name="attr_C4" value="1" />
-					<button type="roll" name="roll_spec_C4" value="@{roll_common}{{subject=@{touching}}}{{target=[[@{C4_value}]]}}{{target_real=[[@{C4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="touching">Touching</button>
+					<button type="roll" name="roll_spec_C4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{touching}}}{{target=[[@{C4_value}]]}}{{target_real=[[@{C4_value}-(@{all_mod})-(@{C4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="touching">Touching</button>
 					<input type="number" value="" name="attr_C4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C5">
 					<input type="checkbox" name="attr_C5" value="1" />
-					<button type="roll" name="roll_spec_C5" value="@{roll_common}{{subject=@{smell}}}{{target=[[@{C5_value}]]}}{{target_real=[[@{C5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="smell">Smell</button>
+					<button type="roll" name="roll_spec_C5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{smell}}}{{target=[[@{C5_value}]]}}{{target_real=[[@{C5_value}-(@{all_mod})-(@{C5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="smell">Smell</button>
 					<input type="number" value="" name="attr_C5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C6">
 					<input type="checkbox" name="attr_C6" value="1" />
-					<button type="roll" name="roll_spec_C6" value="@{roll_common}{{subject=@{taste}}}{{target=[[@{C6_value}]]}}{{target_real=[[@{C6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="taste">Taste</button>
+					<button type="roll" name="roll_spec_C6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{taste}}}{{target=[[@{C6_value}]]}}{{target_real=[[@{C6_value}-(@{all_mod})-(@{C6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="taste">Taste</button>
 					<input type="number" value="" name="attr_C6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C7">
 					<input type="checkbox" name="attr_C7" value="1" />
-					<button type="roll" name="roll_spec_C7" value="@{roll_common}{{subject=@{phonetic_sound}}}{{target=[[@{C7_value}]]}}{{target_real=[[@{C7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="phonetic_sound">Phonetic sound</button>
+					<button type="roll" name="roll_spec_C7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{phonetic_sound}}}{{target=[[@{C7_value}]]}}{{target_real=[[@{C7_value}-(@{all_mod})-(@{C7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="phonetic_sound">Phonetic sound</button>
 					<input type="number" value="" name="attr_C7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C8">
 					<input type="checkbox" name="attr_C8" value="1" />
-					<button type="roll" name="roll_spec_C8" value="@{roll_common}{{subject=@{scene}}}{{target=[[@{C8_value}]]}}{{target_real=[[@{C8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="scene">Scene</button>
+					<button type="roll" name="roll_spec_C8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{scene}}}{{target=[[@{C8_value}]]}}{{target_real=[[@{C8_value}-(@{all_mod})-(@{C8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="scene">Scene</button>
 					<input type="number" value="" name="attr_C8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C9">
 					<input type="checkbox" name="attr_C9" value="1" />
-					<button type="roll" name="roll_spec_C9" value="@{roll_common}{{subject=@{pursuit}}}{{target=[[@{C9_value}]]}}{{target_real=[[@{C9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="pursuit">Pursuit</button>
+					<button type="roll" name="roll_spec_C9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{pursuit}}}{{target=[[@{C9_value}]]}}{{target_real=[[@{C9_value}-(@{all_mod})-(@{C9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="pursuit">Pursuit</button>
 					<input type="number" value="" name="attr_C9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C10">
 					<input type="checkbox" name="attr_C10" value="1" />
-					<button type="roll" name="roll_spec_C10" value="@{roll_common}{{subject=@{art}}}{{target=[[@{C10_value}]]}}{{target_real=[[@{C10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="art">Art</button>
+					<button type="roll" name="roll_spec_C10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{art}}}{{target=[[@{C10_value}]]}}{{target_real=[[@{C10_value}-(@{all_mod})-(@{C10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="art">Art</button>
 					<input type="number" value="" name="attr_C10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C11">
 					<input type="checkbox" name="attr_C11" value="1" />
-					<button type="roll" name="roll_spec_C11" value="@{roll_common}{{subject=@{sixth_sense}}}{{target=[[@{C11_value}]]}}{{target_real=[[@{C11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="sixth_sense">Sixth sense</button>
+					<button type="roll" name="roll_spec_C11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{sixth_sense}}}{{target=[[@{C11_value}]]}}{{target_real=[[@{C11_value}-(@{all_mod})-(@{C11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="sixth_sense">Sixth sense</button>
 					<input type="number" value="" name="attr_C11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-C12">
 					<input type="checkbox" name="attr_C12" value="1" />
-					<button type="roll" name="roll_spec_C12" value="@{roll_common}{{subject=@{shadow}}}{{target=[[@{C12_value}]]}}{{target_real=[[@{C12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="shadow">Shadow</button>
+					<button type="roll" name="roll_spec_C12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{shadow}}}{{target=[[@{C12_value}]]}}{{target_real=[[@{C12_value}-(@{all_mod})-(@{C12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{C12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="shadow">Shadow</button>
 					<input type="number" value="" name="attr_C12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
 		</div>
-		<input type="checkbox" name="attr_C" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-C" title="Gap" />
-		<div class="sheet-ins-category sheet-D">
+		<input type="checkbox" name="attr_C" value="1" class="sheet-ins-gaps sheet-gap-toggle" title="Gap" />
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="technology">Technology</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-D2">
 					<input type="checkbox" name="attr_D2" value="1" />
-					<button type="roll" name="roll_spec_D2" value="@{roll_common}{{subject=@{analysis}}}{{target=[[@{D2_value}]]}}{{target_real=[[@{D2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="analysis">Analysis</button>
+					<button type="roll" name="roll_spec_D2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{analysis}}}{{target=[[@{D2_value}]]}}{{target_real=[[@{D2_value}-(@{all_mod})-(@{D2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="analysis">Analysis</button>
 					<input type="number" value="" name="attr_D2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D3">
 					<input type="checkbox" name="attr_D3" value="1" />
-					<button type="roll" name="roll_spec_D3" value="@{roll_common}{{subject=@{electron}}}{{target=[[@{D3_value}]]}}{{target_real=[[@{D3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="electron">Electron</button>
+					<button type="roll" name="roll_spec_D3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{electron}}}{{target=[[@{D3_value}]]}}{{target_real=[[@{D3_value}-(@{all_mod})-(@{D3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D3_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="electron">Electron</button>
 					<input type="number" value="" name="attr_D3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D4">
 					<input type="checkbox" name="attr_D4" value="1" />
-					<button type="roll" name="roll_spec_D4" value="@{roll_common}{{subject=@{arrange}}}{{target=[[@{D4_value}]]}}{{target_real=[[@{D4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="arrange">Arrange</button>
+					<button type="roll" name="roll_spec_D4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{arrange}}}{{target=[[@{D4_value}]]}}{{target_real=[[@{D4_value}-(@{all_mod})-(@{D4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="arrange">Arrange</button>
 					<input type="number" value="" name="attr_D4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D5">
 					<input type="checkbox" name="attr_D5" value="1" />
-					<button type="roll" name="roll_spec_D5" value="@{roll_common}{{subject=@{drug}}}{{target=[[@{D5_value}]]}}{{target_real=[[@{D5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="drug">Drug</button>
+					<button type="roll" name="roll_spec_D5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{drug}}}{{target=[[@{D5_value}]]}}{{target_real=[[@{D5_value}-(@{all_mod})-(@{D5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="drug">Drug</button>
 					<input type="number" value="" name="attr_D5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D6">
 					<input type="checkbox" name="attr_D6" value="1" />
-					<button type="roll" name="roll_spec_D6" value="@{roll_common}{{subject=@{efficiency}}}{{target=[[@{D6_value}]]}}{{target_real=[[@{D6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="efficiency">Efficiency</button>
+					<button type="roll" name="roll_spec_D6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{efficiency}}}{{target=[[@{D6_value}]]}}{{target_real=[[@{D6_value}-(@{all_mod})-(@{D6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="efficiency">Efficiency</button>
 					<input type="number" value="" name="attr_D6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D7">
 					<input type="checkbox" name="attr_D7" value="1" />
-					<button type="roll" name="roll_spec_D7" value="@{roll_common}{{subject=@{medium}}}{{target=[[@{D7_value}]]}}{{target_real=[[@{D7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="medium">Medium</button>
+					<button type="roll" name="roll_spec_D7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{medium}}}{{target=[[@{D7_value}]]}}{{target_real=[[@{D7_value}-(@{all_mod})-(@{D7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="medium">Medium</button>
 					<input type="number" value="" name="attr_D7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D8">
 					<input type="checkbox" name="attr_D8" value="1" />
-					<button type="roll" name="roll_spec_D8" value="@{roll_common}{{subject=@{photography}}}{{target=[[@{D8_value}]]}}{{target_real=[[@{D8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="photography">Photography</button>
+					<button type="roll" name="roll_spec_D8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{photography}}}{{target=[[@{D8_value}]]}}{{target_real=[[@{D8_value}-(@{all_mod})-(@{D8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="photography">Photography</button>
 					<input type="number" value="" name="attr_D8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D9">
 					<input type="checkbox" name="attr_D9" value="1" />
-					<button type="roll" name="roll_spec_D9" value="@{roll_common}{{subject=@{drive}}}{{target=[[@{D9_value}]]}}{{target_real=[[@{D9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="drive">Drive</button>
+					<button type="roll" name="roll_spec_D9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{drive}}}{{target=[[@{D9_value}]]}}{{target_real=[[@{D9_value}-(@{all_mod})-(@{D9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="drive">Drive</button>
 					<input type="number" value="" name="attr_D9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D10">
 					<input type="checkbox" name="attr_D10" value="1" />
-					<button type="roll" name="roll_spec_D10" value="@{roll_common}{{subject=@{mechanical}}}{{target=[[@{D10_value}]]}}{{target_real=[[@{D10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="mechanical">Mechanical</button>
+					<button type="roll" name="roll_spec_D10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{mechanical}}}{{target=[[@{D10_value}]]}}{{target_real=[[@{D10_value}-(@{all_mod})-(@{D10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="mechanical">Mechanical</button>
 					<input type="number" value="" name="attr_D10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D11">
 					<input type="checkbox" name="attr_D11" value="1" />
-					<button type="roll" name="roll_spec_D11" value="@{roll_common}{{subject=@{trap}}}{{target=[[@{D11_value}]]}}{{target_real=[[@{D11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="trap">Trap</button>
+					<button type="roll" name="roll_spec_D11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{trap}}}{{target=[[@{D11_value}]]}}{{target_real=[[@{D11_value}-(@{all_mod})-(@{D11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="trap">Trap</button>
 					<input type="number" value="" name="attr_D11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-D12">
 					<input type="checkbox" name="attr_D12" value="1" />
-					<button type="roll" name="roll_spec_D12" value="@{roll_common}{{subject=@{weapon}}}{{target=[[@{D12_value}]]}}{{target_real=[[@{D12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="weapon">Weapon</button>
+					<button type="roll" name="roll_spec_D12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{weapon}}}{{target=[[@{D12_value}]]}}{{target_real=[[@{D12_value}-(@{all_mod})-(@{D12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{D12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="weapon">Weapon</button>
 					<input type="number" value="" name="attr_D12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
 		</div>
-		<input type="checkbox" name="attr_D" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-D" title="Gap" />
-		<div class="sheet-ins-category sheet-E">
+		<input type="checkbox" name="attr_D" value="1" class="sheet-ins-gaps sheet-gap-toggle" title="Gap" />
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="knowledge">Knowledge</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-E2">
 					<input type="checkbox" name="attr_E2" value="1" />
-					<button type="roll" name="roll_spec_E2" value="@{roll_common}{{subject=@{physics}}}{{target=[[@{E2_value}]]}}{{target_real=[[@{E2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="physics">Physics</button>
+					<button type="roll" name="roll_spec_E2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{physics}}}{{target=[[@{E2_value}]]}}{{target_real=[[@{E2_value}-(@{all_mod})-(@{E2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="physics">Physics</button>
 					<input type="number" value="" name="attr_E2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E3">
 					<input type="checkbox" name="attr_E3" value="1" />
-					<button type="roll" name="roll_spec_E3" value="@{roll_common}{{subject=@{mathematics}}}{{target=[[@{E3_value}]]}}{{target_real=[[@{E3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="mathematics">Mathematics</button>
+					<button type="roll" name="roll_spec_E3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{mathematics}}}{{target=[[@{E3_value}]]}}{{target_real=[[@{E3_value}-(@{all_mod})-(@{E3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E3_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="mathematics">Mathematics</button>
 					<input type="number" value="" name="attr_E3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E4">
 					<input type="checkbox" name="attr_E4" value="1" />
-					<button type="roll" name="roll_spec_E4" value="@{roll_common}{{subject=@{chemical}}}{{target=[[@{E4_value}]]}}{{target_real=[[@{E4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="chemical">Chemical</button>
+					<button type="roll" name="roll_spec_E4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{chemical}}}{{target=[[@{E4_value}]]}}{{target_real=[[@{E4_value}-(@{all_mod})-(@{E4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="chemical">Chemical</button>
 					<input type="number" value="" name="attr_E4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E5">
 					<input type="checkbox" name="attr_E5" value="1" />
-					<button type="roll" name="roll_spec_E5" value="@{roll_common}{{subject=@{biological}}}{{target=[[@{E5_value}]]}}{{target_real=[[@{E5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="biological">Biological</button>
+					<button type="roll" name="roll_spec_E5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{biological}}}{{target=[[@{E5_value}]]}}{{target_real=[[@{E5_value}-(@{all_mod})-(@{E5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="biological">Biological</button>
 					<input type="number" value="" name="attr_E5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E6">
 					<input type="checkbox" name="attr_E6" value="1" />
-					<button type="roll" name="roll_spec_E6" value="@{roll_common}{{subject=@{medicine}}}{{target=[[@{E6_value}]]}}{{target_real=[[@{E6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="medicine">Medicine</button>
+					<button type="roll" name="roll_spec_E6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{medicine}}}{{target=[[@{E6_value}]]}}{{target_real=[[@{E6_value}-(@{all_mod})-(@{E6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="medicine">Medicine</button>
 					<input type="number" value="" name="attr_E6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E7">
 					<input type="checkbox" name="attr_E7" value="1" />
-					<button type="roll" name="roll_spec_E7" value="@{roll_common}{{subject=@{self_discipline}}}{{target=[[@{E7_value}]]}}{{target_real=[[@{E7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="self_discipline">Self discipline</button>
+					<button type="roll" name="roll_spec_E7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{self_discipline}}}{{target=[[@{E7_value}]]}}{{target_real=[[@{E7_value}-(@{all_mod})-(@{E7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="self_discipline">Self discipline</button>
 					<input type="number" value="" name="attr_E7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E8">
 					<input type="checkbox" name="attr_E8" value="1" />
-					<button type="roll" name="roll_spec_E8" value="@{roll_common}{{subject=@{humanity}}}{{target=[[@{E8_value}]]}}{{target_real=[[@{E8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="humanity">Humanity</button>
+					<button type="roll" name="roll_spec_E8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{humanity}}}{{target=[[@{E8_value}]]}}{{target_real=[[@{E8_value}-(@{all_mod})-(@{E8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="humanity">Humanity</button>
 					<input type="number" value="" name="attr_E8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E9">
 					<input type="checkbox" name="attr_E9" value="1" />
-					<button type="roll" name="roll_spec_E9" value="@{roll_common}{{subject=@{history}}}{{target=[[@{E9_value}]]}}{{target_real=[[@{E9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="history">History</button>
+					<button type="roll" name="roll_spec_E9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{history}}}{{target=[[@{E9_value}]]}}{{target_real=[[@{E9_value}-(@{all_mod})-(@{E9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="history">History</button>
 					<input type="number" value="" name="attr_E9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E10">
 					<input type="checkbox" name="attr_E10" value="1" />
-					<button type="roll" name="roll_spec_E10" value="@{roll_common}{{subject=@{folkways}}}{{target=[[@{E10_value}]]}}{{target_real=[[@{E10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="folkways">Folkways</button>
+					<button type="roll" name="roll_spec_E10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{folkways}}}{{target=[[@{E10_value}]]}}{{target_real=[[@{E10_value}-(@{all_mod})-(@{E10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="folkways">Folkways</button>
 					<input type="number" value="" name="attr_E10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E11">
 					<input type="checkbox" name="attr_E11" value="1" />
-					<button type="roll" name="roll_spec_E11" value="@{roll_common}{{subject=@{archeology}}}{{target=[[@{E11_value}]]}}{{target_real=[[@{E11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="archeology">Archeology</button>
+					<button type="roll" name="roll_spec_E11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{archeology}}}{{target=[[@{E11_value}]]}}{{target_real=[[@{E11_value}-(@{all_mod})-(@{E11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="archeology">Archeology</button>
 					<input type="number" value="" name="attr_E11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-E12">
 					<input type="checkbox" name="attr_E12" value="1" />
-					<button type="roll" name="roll_spec_E12" value="@{roll_common}{{subject=@{astronomical}}}{{target=[[@{E12_value}]]}}{{target_real=[[@{E12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="astronomical">Astronomical</button>
+					<button type="roll" name="roll_spec_E12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{astronomical}}}{{target=[[@{E12_value}]]}}{{target_real=[[@{E12_value}-(@{all_mod})-(@{E12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{E12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="astronomical">Astronomical</button>
 					<input type="number" value="" name="attr_E12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
 		</div>
-		<input type="checkbox" name="attr_E" value="1" class="sheet-ins-gaps sheet-gap-toggle sheet-E" title="Gap" />
-		<div class="sheet-ins-category sheet-F">
+		<input type="checkbox" name="attr_E" value="1" class="sheet-ins-gaps sheet-gap-toggle" title="Gap" />
+		<div class="sheet-ins-category">
 			<div class="sheet-tit"><strong data-i18n="strangeness">Strangeness</strong></div>
 			<div class="sheet-items">
 				<div class="sheet-item-F2">
 					<input type="checkbox" name="attr_F2" value="1" />
-					<button type="roll" name="roll_spec_F2" value="@{roll_common}{{subject=@{time}}}{{target=[[@{F2_value}]]}}{{target_real=[[@{F2_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="time">Time</button>
+					<button type="roll" name="roll_spec_F2" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{time}}}{{target=[[@{F2_value}]]}}{{target_real=[[@{F2_value}-(@{all_mod})-(@{F2_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F2_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="time">Time</button>
 					<input type="number" value="" name="attr_F2_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F3">
 					<input type="checkbox" name="attr_F3" value="1" />
-					<button type="roll" name="roll_spec_F3" value="@{roll_common}{{subject=@{chaos}}}{{target=[[@{F3_value}]]}}{{target_real=[[@{F3_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="chaos">Chaos</button>
+					<button type="roll" name="roll_spec_F3" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{chaos}}}{{target=[[@{F3_value}]]}}{{target_real=[[@{F3_value}-(@{all_mod})-(@{F3_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F3_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="chaos">Chaos</button>
 					<input type="number" value="" name="attr_F3_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F4">
 					<input type="checkbox" name="attr_F4" value="1" />
-					<button type="roll" name="roll_spec_F4" value="@{roll_common}{{subject=@{deep_sea}}}{{target=[[@{F4_value}]]}}{{target_real=[[@{F4_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="deep_sea">Deep sea</button>
+					<button type="roll" name="roll_spec_F4" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{deep_sea}}}{{target=[[@{F4_value}]]}}{{target_real=[[@{F4_value}-(@{all_mod})-(@{F4_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F4_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="deep_sea">Deep sea</button>
 					<input type="number" value="" name="attr_F4_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F5">
 					<input type="checkbox" name="attr_F5" value="1" />
-					<button type="roll" name="roll_spec_F5" value="@{roll_common}{{subject=@{death}}}{{target=[[@{F5_value}]]}}{{target_real=[[@{F5_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="death">Death</button>
+					<button type="roll" name="roll_spec_F5" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{death}}}{{target=[[@{F5_value}]]}}{{target_real=[[@{F5_value}-(@{all_mod})-(@{F5_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F5_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="death">Death</button>
 					<input type="number" value="" name="attr_F5_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F6">
 					<input type="checkbox" name="attr_F6" value="1" />
-					<button type="roll" name="roll_spec_F6" value="@{roll_common}{{subject=@{soul}}}{{target=[[@{F6_value}]]}}{{target_real=[[@{F6_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="soul">Soul</button>
+					<button type="roll" name="roll_spec_F6" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{soul}}}{{target=[[@{F6_value}]]}}{{target_real=[[@{F6_value}-(@{all_mod})-(@{F6_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F6_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="soul">Soul</button>
 					<input type="number" value="" name="attr_F6_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F7">
 					<input type="checkbox" name="attr_F7" value="1" />
-					<button type="roll" name="roll_spec_F7" value="@{roll_common}{{subject=@{magic}}}{{target=[[@{F7_value}]]}}{{target_real=[[@{F7_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="magic">Magic</button>
+					<button type="roll" name="roll_spec_F7" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{magic}}}{{target=[[@{F7_value}]]}}{{target_real=[[@{F7_value}-(@{all_mod})-(@{F7_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F7_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="magic">Magic</button>
 					<input type="number" value="" name="attr_F7_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F8">
 					<input type="checkbox" name="attr_F8" value="1" />
-					<button type="roll" name="roll_spec_F8" value="@{roll_common}{{subject=@{dark}}}{{target=[[@{F8_value}]]}}{{target_real=[[@{F8_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="dark">Dark</button>
+					<button type="roll" name="roll_spec_F8" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{dark}}}{{target=[[@{F8_value}]]}}{{target_real=[[@{F8_value}-(@{all_mod})-(@{F8_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F8_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="dark">Dark</button>
 					<input type="number" value="" name="attr_F8_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F9">
 					<input type="checkbox" name="attr_F9" value="1" />
-					<button type="roll" name="roll_spec_F9" value="@{roll_common}{{subject=@{the_end}}}{{target=[[@{F9_value}]]}}{{target_real=[[@{F9_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="the_end">The end</button>
+					<button type="roll" name="roll_spec_F9" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{the_end}}}{{target=[[@{F9_value}]]}}{{target_real=[[@{F9_value}-(@{all_mod})-(@{F9_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F9_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="the_end">The end</button>
 					<input type="number" value="" name="attr_F9_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F10">
 					<input type="checkbox" name="attr_F10" value="1" />
-					<button type="roll" name="roll_spec_F10" value="@{roll_common}{{subject=@{dream}}}{{target=[[@{F10_value}]]}}{{target_real=[[@{F10_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="dream">Dream</button>
+					<button type="roll" name="roll_spec_F10" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{dream}}}{{target=[[@{F10_value}]]}}{{target_real=[[@{F10_value}-(@{all_mod})-(@{F10_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F10_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="dream">Dream</button>
 					<input type="number" value="" name="attr_F10_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F11">
 					<input type="checkbox" name="attr_F11" value="1" />
-					<button type="roll" name="roll_spec_F11" value="@{roll_common}{{subject=@{underground}}}{{target=[[@{F11_value}]]}}{{target_real=[[@{F11_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="underground">Underground</button>
+					<button type="roll" name="roll_spec_F11" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{underground}}}{{target=[[@{F11_value}]]}}{{target_real=[[@{F11_value}-(@{all_mod})-(@{F11_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F11_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="underground">Underground</button>
 					<input type="number" value="" name="attr_F11_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 				<div class="sheet-item-F12">
 					<input type="checkbox" name="attr_F12" value="1" />
-					<button type="roll" name="roll_spec_F12" value="@{roll_common}{{subject=@{universe}}}{{target=[[@{F12_value}]]}}{{target_real=[[@{F12_value}-(@{all_mod})]]}}{{mod=[[@{all_mod}+0]]}}" data-i18n="universe">Universe</button>
+					<button type="roll" name="roll_spec_F12" value="@{spec_whisper}@{roll_common}@{spec_hide_tag}{{subject=@{universe}}}{{target=[[@{F12_value}]]}}{{target_real=[[@{F12_value}-(@{all_mod})-(@{F12_fear}+0)*(@{spec_hide_on}+0)]]}}{{mod=[[@{all_mod}+(@{F12_fear}+0)*(@{spec_hide_on}+0)]]}}" data-i18n="universe">Universe</button>
 					<input type="number" value="" name="attr_F12_value" min="-100" max="100" placeholder="0" value="0" />
 				</div>
 			</div>
@@ -894,15 +810,23 @@
 				<strong data-i18n="fear">Fear</strong>
 				<input type="text" name="attr_fear" data-i18n-placeholder="fear_example" style="width:250px;"/>
 			</div>
-		</div>
-		<div class="sheet-right">
 			<div>
-				<strong data-i18n="spec_roll_mod">Specialty Roll Modifier</strong>
+				<strong data-i18n="spec_roll_mod">Modifier</strong>
 				<input type="number" value="0" name="attr_all_mod" placeholder="0" min="-100" max="100" style="width:40px !important; text-align:center;"/>
 			</div>
 			<div>
-				<input type="checkbox" name="attr_Isick" class="sheet-switch" value="1" />
+				<span data-i18n="fear_check">Hidden</span>
+				<input type="checkbox" name="attr_spec_hide" value="1" class="sheet-switch">
+			</div>
+			<div>
+				<span data-i18n="to_gm">To GM</span>
+				<input type="checkbox" name="attr_spec_gm" value="1" class="sheet-switch">
+			</div>
+		</div>
+		<div class="sheet-right">
+			<div>
 				<span data-i18n="isick_Fundamental_law">Isick : Fundamental Law</span>
+				<input type="checkbox" name="attr_Isick" class="sheet-switch" value="1" />
 			</div>
 		</div>
 	</div>
@@ -914,9 +838,9 @@
 				<span class="sheet-w-input" data-i18n="skill_list">skill list</span>
 				<span class="sheet-w-select" data-i18n="types">types</span>
 				<span class="sheet-w-select" data-i18n="assigned_skill">assigned skill</span>
-				<span class="sheet-w-mod" data-i18n="modify">Modify</span>
+				<span class="sheet-w-mod" data-i18n="modify">Modifier</span>
 			</div>
-			<div class="sheet-list">
+			<div>
 				<div class="sheet-abillity-item">
 					<input type="hidden" name="attr_options-flag-01" class="sheet-check-flag" value=""/>
 					<input type="hidden" name="attr_Ninpo_01_is_Skill" class="sheet-check-skill" value=""/>
@@ -925,7 +849,7 @@
 						<span class="sheet-pen-icon">p</span>
 					</div>
 					<button name="act_abillity" class="sheet-yes-skill" type="action"
-						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}{{subject=@{Ninpo_01_Name}}}{{Types=@{Ninpo_01_Types}}}{{AssignedSkill=@{Ninpo_01_Assigned_Skill}}}{{Effect=@{Ninpo_01_Effect}}}{{mod=[[@{all_mod}+0]]}}{{target=[[@{Ninpo_01_target}]]}}{{target_real=[[@{Ninpo_01_target}-(@{all_mod})]]}}"></button>
+						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_01_Name}}}{{Types=@{Ninpo_01_Types}}}{{AssignedSkill=@{Ninpo_01_Assigned_Skill}}}{{Effect=@{Ninpo_01_Effect}}}"></button>
 					<button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_01_Name}}}{{Types=@{Ninpo_01_Types}}}{{Effect=@{Ninpo_01_Effect}}}"></button>
 
 					<input type="text" name="attr_Ninpo_01_Name" data-i18n-placeholder="baseAttack" data-i18n="baseAttack" value="@{baseAttack}" disabled />
@@ -1017,7 +941,6 @@
 						<option data-i18n="universe" value="@{universe}">universe</option>
 					</select>
 					<input type="number" name="attr_Ninpo_01_mod" class="sheet-abil-mod" value="0" placeholder="0" title="Modifier" />
-					<input type="number" style="display:none" name="attr_Ninpo_01_target" value="" />
 					<div class="sheet-flip-content">
 						<textarea name="attr_Ninpo_01_Effect" placeholder="Descript..." data-i18n="baseAttack_effect"></textarea>
 					</div>
@@ -1031,7 +954,7 @@
 						<span class="sheet-pen-icon">p</span>
 					</div>
 					<button name="act_abillity" class="sheet-yes-skill" type="action"
-						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}{{subject=@{Ninpo_02_Name}}}{{Types=@{Ninpo_02_Types}}}{{AssignedSkill=@{Ninpo_02_Assigned_Skill}}}{{Effect=@{Ninpo_02_Effect}}}{{mod=[[@{all_mod}+0]]}}{{target=[[@{Ninpo_02_target}]]}}{{target_real=[[@{Ninpo_02_target}-(@{all_mod})]]}}"></button>
+						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_02_Name}}}{{Types=@{Ninpo_02_Types}}}{{AssignedSkill=@{Ninpo_02_Assigned_Skill}}}{{Effect=@{Ninpo_02_Effect}}}"></button>
 					<button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_02_Name}}}{{Types=@{Ninpo_02_Types}}}{{Effect=@{Ninpo_02_Effect}}}"></button>
 
 					<input type="text" name="attr_Ninpo_02_Name" data-i18n-placeholder="battlefield_movement" data-i18n="battlefield_movement" value="@{battlefield_movement}" disabled />
@@ -1123,7 +1046,6 @@
 						<option data-i18n="universe" value="@{universe}">universe</option>
 					</select>
 					<input type="number" name="attr_Ninpo_02_mod" class="sheet-abil-mod" value="0" placeholder="0" title="Modifier" />
-					<input type="number" style="display:none" name="attr_Ninpo_02_target" value="" />
 					<div class="sheet-flip-content">
 						<textarea name="attr_Ninpo_02_Effect" placeholder="Descript..." data-i18n="battlefield_movement_effect"></textarea>
 					</div>
@@ -1137,7 +1059,7 @@
 						<span class="sheet-pen-icon">p</span>
 					</div>
 					<button name="act_abillity" class="sheet-yes-skill" type="action"
-						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}{{subject=@{Ninpo_03_Name}}}{{Types=@{Ninpo_03_Types}}}{{AssignedSkill=@{Ninpo_03_Assigned_Skill}}}{{Effect=@{Ninpo_03_Effect}}}{{mod=[[@{all_mod}+0]]}}{{target=[[@{Ninpo_03_target}]]}}{{target_real=[[@{Ninpo_03_target}-(@{all_mod})]]}}"></button>
+						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_03_Name}}}{{Types=@{Ninpo_03_Types}}}{{AssignedSkill=@{Ninpo_03_Assigned_Skill}}}{{Effect=@{Ninpo_03_Effect}}}"></button>
 					<button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_03_Name}}}{{Types=@{Ninpo_03_Types}}}{{Effect=@{Ninpo_03_Effect}}}"></button>
 					<input type="text" name="attr_Ninpo_03_Name" value="" placeholder="Name..." />
 					<select name="attr_Ninpo_03_Types" value="">
@@ -1228,7 +1150,6 @@
 						<option data-i18n="universe" value="@{universe}">universe</option>
 					</select>
 					<input type="number" name="attr_Ninpo_03_mod" class="sheet-abil-mod" value="0" placeholder="0" title="Modifier" />
-					<input type="number" style="display:none" name="attr_Ninpo_03_target" value="" />
 					<div class="sheet-flip-content">
 						<textarea name="attr_Ninpo_03_Effect" placeholder="Descript..."></textarea>
 					</div>
@@ -1242,7 +1163,7 @@
 						<span class="sheet-pen-icon">p</span>
 					</div>
 					<button name="act_abillity" class="sheet-yes-skill" type="action"
-						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}{{subject=@{Ninpo_04_Name}}}{{Types=@{Ninpo_04_Types}}}{{AssignedSkill=@{Ninpo_04_Assigned_Skill}}}{{Effect=@{Ninpo_04_Effect}}}{{mod=[[@{all_mod}+0]]}}{{target=[[@{Ninpo_04_target}]]}}{{target_real=[[@{Ninpo_04_target}-(@{all_mod})]]}}"></button>
+						value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_04_Name}}}{{Types=@{Ninpo_04_Types}}}{{AssignedSkill=@{Ninpo_04_Assigned_Skill}}}{{Effect=@{Ninpo_04_Effect}}}"></button>
 					<button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_04_Name}}}{{Types=@{Ninpo_04_Types}}}{{Effect=@{Ninpo_04_Effect}}}"></button>
 					<input type="text" name="attr_Ninpo_04_Name" value="" placeholder="Name..." />
 					<select name="attr_Ninpo_04_Types" value="">
@@ -1333,7 +1254,6 @@
 						<option data-i18n="universe" value="@{universe}">universe</option>
 					</select>
 					<input type="number" name="attr_Ninpo_04_mod" class="sheet-abil-mod" value="0" placeholder="0" title="Modifier" />
-					<input type="number" style="display:none" name="attr_Ninpo_04_target" value="" />
 					<div class="sheet-flip-content">
 						<textarea name="attr_Ninpo_04_Effect" placeholder="Descript..."></textarea>
 					</div>
@@ -1348,7 +1268,7 @@
 							<span class="sheet-pen-icon">p</span>
 						</div>
 						<button name="act_abillity" class="sheet-yes-skill" type="action"
-							value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}{{subject=@{rowid-Ninpo_Name}}}{{Types=@{rowid-Ninpo_Types}}}{{AssignedSkill=@{rowid-Ninpo_Assigned_Skill}}}{{Effect=@{rowid-Ninpo_Effect}}}{{mod=[[@{all_mod}+0]]}}{{target=[[@{rowid-Ninpo_target}]]}}{{target_real=[[@{rowid-Ninpo_target}-(@{all_mod})]]}}"></button>
+							value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{rowid-Ninpo_Name}}}{{Types=@{rowid-Ninpo_Types}}}{{AssignedSkill=@{rowid-Ninpo_Assigned_Skill}}}{{Effect=@{rowid-Ninpo_Effect}}}"></button>
 						<button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{name=@{character_name}}}{{is_mad=[[@{mad}]]}}{{subject=@{Ninpo_Name}}}{{Types=@{Ninpo_Types}}}{{Effect=@{Ninpo_Effect}}}"></button>
 						<input type="text" name="attr_Ninpo_Name" value="" placeholder="Name..." />
 						<select name="attr_Ninpo_Types" value="">
@@ -1439,7 +1359,6 @@
 							<option data-i18n="universe" value="@{universe}">universe</option>
 						</select>
 						<input type="number" name="attr_Ninpo_mod" class="sheet-abil-mod" value="0" placeholder="0" title="Modifier" />
-						<input type="number" style="display:none" name="attr_Ninpo_target" value="" />
 						<div class="sheet-flip-content">
 							<textarea name="attr_Ninpo_Effect" placeholder="Descript..."></textarea>
 						</div>
@@ -1454,8 +1373,9 @@
 				<span class="sheet-w-checked" data-i18n="location">location</span>
 				<span class="sheet-w-checked" data-i18n="secret">secret</span>
 				<span class="sheet-w-input" data-i18n="emotion_z">assigned skill</span>
+				<span class="sheet-w-emo"></span>
 			</div>
-			<div class="sheet-list">
+			<div>
 				<div class="sheet-abillity-item">
 					<input type="hidden" name="attr_options-flag-bg-01" class="sheet-check-flag" value=""/>
 					<div class="sheet-flag-checked">
@@ -1470,6 +1390,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_01" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_01" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_01}}}{{emosense=@{background_sense_01}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_01" placeholder="Descript..."></textarea>
 					</div>
@@ -1489,6 +1410,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_02" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_02" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_02}}}{{emosense=@{background_sense_02}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_02" placeholder="Descript..."></textarea>
 					</div>
@@ -1508,6 +1430,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_03" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_03" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_03}}}{{emosense=@{background_sense_03}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_03" placeholder="Descript..."></textarea>
 					</div>
@@ -1527,6 +1450,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_04" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_04" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_04}}}{{emosense=@{background_sense_04}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_04" placeholder="Descript..."></textarea>
 					</div>
@@ -1546,6 +1470,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_05" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_05" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_05}}}{{emosense=@{background_sense_05}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_05" placeholder="Descript..."></textarea>
 					</div>
@@ -1565,6 +1490,7 @@
 						<input type="checkbox" class="sheet-switch" name="attr_background_secret_06" value="1">
 					</div>
 					<input type="text" name="attr_background_sense_06" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+					<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name_06}}}{{emosense=@{background_sense_06}}}"></button>
 					<div class="sheet-flip-content">
 						<textarea name="attr_background_06" placeholder="Descript..."></textarea>
 					</div>
@@ -1585,6 +1511,7 @@
 							<input type="checkbox" class="sheet-switch" name="attr_background_secret" value="1">
 						</div>
 						<input type="text" name="attr_background_sense" data-i18n-placeholder="emotion_z" class="sheet-center"/>
+						<button type="roll" class="sheet-emo-btn" title="Emotion Change" value="&{template:InsDesc}{{name=@{character_name}}}{{emotarget=@{background_name}}}{{emosense=@{background_sense}}}"></button>
 						<div class="sheet-flip-content">
 							<textarea name="attr_background" placeholder="Descript..."></textarea>
 						</div>
@@ -1950,78 +1877,6 @@
 		}
 		return data[type] ? data[type] : '';
 	}
-	function getIsFearName(type) {
-		var data = {
-			'@{incineration}' : '@{A2_fear}',
-			'@{torture}' : '@{A3_fear}',
-			'@{binding}' : '@{A4_fear}',
-			'@{threat}' : '@{A5_fear}',
-			'@{destroy}' : '@{A6_fear}',
-			'@{beaten}' : '@{A7_fear}',
-			'@{cut_off}' : '@{A8_fear}',
-			'@{puncture}' : '@{A9_fear}',
-			'@{shoot}' : '@{A10_fear}',
-			'@{war}' : '@{A11_fear}',
-			'@{bury}' : '@{A12_fear}',
-			'@{love}' : '@{B2_fear}',
-			'@{joy}' : '@{B3_fear}',
-			'@{melancholy}' : '@{B4_fear}',
-			'@{shame}' : '@{B5_fear}',
-			'@{smile}' : '@{B6_fear}',
-			'@{patience}' : '@{B7_fear}',
-			'@{shocked}' : '@{B8_fear}',
-			'@{anger}' : '@{B9_fear}',
-			'@{hate}' : '@{B10_fear}',
-			'@{sad}' : '@{B11_fear}',
-			'@{affection}' : '@{B12_fear}',
-			'@{pain}' : '@{C2_fear}',
-			'@{senses}' : '@{C3_fear}',
-			'@{touching}' : '@{C4_fear}',
-			'@{smell}' : '@{C5_fear}',
-			'@{taste}' : '@{C6_fear}',
-			'@{phonetic_sound}' : '@{C7_fear}',
-			'@{scene}' : '@{C8_fear}',
-			'@{pursuit}' : '@{C9_fear}',
-			'@{art}' : '@{C10_fear}',
-			'@{sixth_sense}' : '@{C11_fear}',
-			'@{shadow}' : '@{C12_fear}',
-			'@{analysis}' : '@{D2_fear}',
-			'@{electron}' : '@{D3_fear}',
-			'@{arrange}' : '@{D4_fear}',
-			'@{drug}' : '@{D5_fear}',
-			'@{efficiency}' : '@{D6_fear}',
-			'@{medium}' : '@{D7_fear}',
-			'@{photography}' : '@{D8_fear}',
-			'@{drive}' : '@{D9_fear}',
-			'@{mechanical}' : '@{D10_fear}',
-			'@{trap}' : '@{D11_fear}',
-			'@{weapon}' : '@{D12_fear}',
-			'@{physics}' : '@{E2_fear}',
-			'@{mathematics}' : '@{E3_fear}',
-			'@{chemical}' : '@{E4_fear}',
-			'@{biological}' : '@{E5_fear}',
-			'@{medicine}' : '@{E6_fear}',
-			'@{self_discipline}' : '@{E7_fear}',
-			'@{humanity}' : '@{E8_fear}',
-			'@{history}' : '@{E9_fear}',
-			'@{folkways}' : '@{E10_fear}',
-			'@{archeology}' : '@{E11_fear}',
-			'@{astronomical}' : '@{E12_fear}',
-			'@{time}' : '@{F2_fear}',
-			'@{chaos}' : '@{F3_fear}',
-			'@{deep_sea}' : '@{F4_fear}',
-			'@{death}' : '@{F5_fear}',
-			'@{soul}' : '@{F6_fear}',
-			'@{magic}' : '@{F7_fear}',
-			'@{dark}' : '@{F8_fear}',
-			'@{the_end}' : '@{F9_fear}',
-			'@{dream}' : '@{F10_fear}',
-			'@{underground}' : '@{F11_fear}',
-			'@{universe}' : '@{F12_fear}',
-			'':''
-		}
-		return data[type] ? data[type] : '';
-	}
 	function getSpecName(type) {
 		var data = {
 			'A2_value':getTranslationByKey('incineration'),
@@ -2147,101 +2002,35 @@
 			);
 		}
 	);
-	on("change:fear",
-		function() {
-			getAttrs(["fear"],
-				function(values) {
-					var temp_str = values.fear;
-					
-					if(temp_str.indexOf(getTranslationByKey('incineration')) != -1) setAttrs({A2_fear:'-2'}); else setAttrs({A2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('torture')) != -1) setAttrs({A3_fear:'-2'}); else setAttrs({A3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('binding')) != -1) setAttrs({A4_fear:'-2'}); else setAttrs({A4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('threat')) != -1) setAttrs({A5_fear:'-2'}); else setAttrs({A5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('destroy')) != -1) setAttrs({A6_fear:'-2'}); else setAttrs({A6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('beaten')) != -1) setAttrs({A7_fear:'-2'}); else setAttrs({A7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('cut_off')) != -1) setAttrs({A8_fear:'-2'}); else setAttrs({A8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('puncture')) != -1) setAttrs({A9_fear:'-2'}); else setAttrs({A9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('shoot')) != -1) setAttrs({A10_fear:'-2'}); else setAttrs({A10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('war')) != -1) setAttrs({A11_fear:'-2'}); else setAttrs({A11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('bury')) != -1) setAttrs({A12_fear:'-2'}); else setAttrs({A12_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('love')) != -1) setAttrs({B2_fear:'-2'}); else setAttrs({B2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('joy')) != -1) setAttrs({B3_fear:'-2'}); else setAttrs({B3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('melancholy')) != -1) setAttrs({B4_fear:'-2'}); else setAttrs({B4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('shame')) != -1) setAttrs({B5_fear:'-2'}); else setAttrs({B5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('smile')) != -1) setAttrs({B6_fear:'-2'}); else setAttrs({B6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('patience')) != -1) setAttrs({B7_fear:'-2'}); else setAttrs({B7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('shocked')) != -1) setAttrs({B8_fear:'-2'}); else setAttrs({B8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('anger')) != -1) setAttrs({B9_fear:'-2'}); else setAttrs({B9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('hate')) != -1) setAttrs({B10_fear:'-2'}); else setAttrs({B10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('sad')) != -1) setAttrs({B11_fear:'-2'}); else setAttrs({B11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('affection')) != -1) setAttrs({B12_fear:'-2'}); else setAttrs({B12_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('pain')) != -1) setAttrs({C2_fear:'-2'}); else setAttrs({C2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('senses')) != -1) setAttrs({C3_fear:'-2'}); else setAttrs({C3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('touching')) != -1) setAttrs({C4_fear:'-2'}); else setAttrs({C4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('smell')) != -1) setAttrs({C5_fear:'-2'}); else setAttrs({C5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('taste')) != -1) setAttrs({C6_fear:'-2'}); else setAttrs({C6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('phonetic_sound')) != -1) setAttrs({C7_fear:'-2'}); else setAttrs({C7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('scene')) != -1) setAttrs({C8_fear:'-2'}); else setAttrs({C8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('pursuit')) != -1) setAttrs({C9_fear:'-2'}); else setAttrs({C9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('art')) != -1) setAttrs({C10_fear:'-2'}); else setAttrs({C10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('sixth_sense')) != -1) setAttrs({C11_fear:'-2'}); else setAttrs({C11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('shadow')) != -1) setAttrs({C12_fear:'-2'}); else setAttrs({C12_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('analysis')) != -1) setAttrs({D2_fear:'-2'}); else setAttrs({D2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('electron')) != -1) setAttrs({D3_fear:'-2'}); else setAttrs({D3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('arrange')) != -1) setAttrs({D4_fear:'-2'}); else setAttrs({D4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('drug')) != -1) setAttrs({D5_fear:'-2'}); else setAttrs({D5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('efficiency')) != -1) setAttrs({D6_fear:'-2'}); else setAttrs({D6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('medium')) != -1) setAttrs({D7_fear:'-2'}); else setAttrs({D7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('photography')) != -1) setAttrs({D8_fear:'-2'}); else setAttrs({D8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('drive')) != -1) setAttrs({D9_fear:'-2'}); else setAttrs({D9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('mechanical')) != -1) setAttrs({D10_fear:'-2'}); else setAttrs({D10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('trap')) != -1) setAttrs({D11_fear:'-2'}); else setAttrs({D11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('weapon')) != -1) setAttrs({D12_fear:'-2'}); else setAttrs({D12_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('physics')) != -1) setAttrs({E2_fear:'-2'}); else setAttrs({E2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('mathematics')) != -1) setAttrs({E3_fear:'-2'}); else setAttrs({E3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('chemical')) != -1) setAttrs({E4_fear:'-2'}); else setAttrs({E4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('biological')) != -1) setAttrs({E5_fear:'-2'}); else setAttrs({E5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('medicine')) != -1) setAttrs({E6_fear:'-2'}); else setAttrs({E6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('self_discipline')) != -1) setAttrs({E7_fear:'-2'}); else setAttrs({E7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('humanity')) != -1) setAttrs({E8_fear:'-2'}); else setAttrs({E8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('history')) != -1) setAttrs({E9_fear:'-2'}); else setAttrs({E9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('folkways')) != -1) setAttrs({E10_fear:'-2'}); else setAttrs({E10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('archeology')) != -1) setAttrs({E11_fear:'-2'}); else setAttrs({E11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('astronomical')) != -1) setAttrs({E12_fear:'-2'}); else setAttrs({E12_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('time')) != -1) setAttrs({F2_fear:'-2'}); else setAttrs({F2_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('chaos')) != -1) setAttrs({F3_fear:'-2'}); else setAttrs({F3_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('deep_sea')) != -1) setAttrs({F4_fear:'-2'}); else setAttrs({F4_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('death')) != -1) setAttrs({F5_fear:'-2'}); else setAttrs({F5_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('soul')) != -1) setAttrs({F6_fear:'-2'}); else setAttrs({F6_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('magic')) != -1) setAttrs({F7_fear:'-2'}); else setAttrs({F7_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('dark')) != -1) setAttrs({F8_fear:'-2'}); else setAttrs({F8_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('the_end')) != -1) setAttrs({F9_fear:'-2'}); else setAttrs({F9_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('dream')) != -1) setAttrs({F10_fear:'-2'}); else setAttrs({F10_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('underground')) != -1) setAttrs({F11_fear:'-2'}); else setAttrs({F11_fear:''});
-					if(temp_str.indexOf(getTranslationByKey('universe')) != -1) setAttrs({F12_fear:'-2'}); else setAttrs({F12_fear:''});
-				}
-			);
-		}
-	);
-	on("change:fear_action",
-		function() {
-			getAttrs(["fear_action"],
-				function(values) {
-					var temp_fear = values.fear_action;
-					var temp_target = getName(temp_fear)
+	// Specialty table switches: "Hidden Specialty" hides the name and applies the Fear penalty, "To GM" whispers the roll
+	function updateSpecSwitches() {
+		getAttrs(["spec_hide", "spec_gm"], function(v) {
+			const hide = v.spec_hide == "1";
+			setAttrs({
+				spec_hide_tag: hide ? "{{isFearCheck=1}}" : "",
+				spec_hide_on: hide ? 1 : 0,
+				spec_whisper: v.spec_gm == "1" ? "/w gm " : ""
+			}, {silent:true});
+		});
+	}
+	on("change:spec_hide change:spec_gm sheet:opened", updateSpecSwitches);
 
-					if(temp_target == '') {
-						setAttrs({fear_action:''});
-						setAttrs({fear_action_target:''});
-					} else {
-						var temp_my_fear = getIsFearName(temp_fear);
-						setAttrs({fear_my_mod:temp_my_fear});
-						setAttrs({fear_action_target:temp_target});
-					}
-				}
-			);
-		}
-	);
+	// Fear: mark every specialty whose name appears in the Fear text (translated name, Korean name or English name)
+	const SPEC_KEYS = {"A2": "incineration", "A3": "torture", "A4": "binding", "A5": "threat", "A6": "destroy", "A7": "beaten", "A8": "cut_off", "A9": "puncture", "A10": "shoot", "A11": "war", "A12": "bury", "B2": "love", "B3": "joy", "B4": "melancholy", "B5": "shame", "B6": "smile", "B7": "patience", "B8": "shocked", "B9": "anger", "B10": "hate", "B11": "sad", "B12": "affection", "C2": "pain", "C3": "senses", "C4": "touching", "C5": "smell", "C6": "taste", "C7": "phonetic_sound", "C8": "scene", "C9": "pursuit", "C10": "art", "C11": "sixth_sense", "C12": "shadow", "D2": "analysis", "D3": "electron", "D4": "arrange", "D5": "drug", "D6": "efficiency", "D7": "medium", "D8": "photography", "D9": "drive", "D10": "mechanical", "D11": "trap", "D12": "weapon", "E2": "physics", "E3": "mathematics", "E4": "chemical", "E5": "biological", "E6": "medicine", "E7": "self_discipline", "E8": "humanity", "E9": "history", "E10": "folkways", "E11": "archeology", "E12": "astronomical", "F2": "time", "F3": "chaos", "F4": "deep_sea", "F5": "death", "F6": "soul", "F7": "magic", "F8": "dark", "F9": "the_end", "F10": "dream", "F11": "underground", "F12": "universe"};
+	const SPEC_KO = {"A2": "소각", "A3": "고문", "A4": "포박", "A5": "협박", "A6": "파괴", "A7": "구타", "A8": "절단", "A9": "찌르기", "A10": "사격", "A11": "전쟁", "A12": "매장", "B2": "연심", "B3": "기쁨", "B4": "걱정", "B5": "부끄러움", "B6": "웃음", "B7": "인내", "B8": "놀람", "B9": "노여움", "B10": "원한", "B11": "슬픔", "B12": "친애", "C2": "고통", "C3": "관능", "C4": "촉감", "C5": "냄새", "C6": "맛", "C7": "소리", "C8": "풍경", "C9": "추적", "C10": "예술", "C11": "제육감", "C12": "그늘", "D2": "분해", "D3": "전자기기", "D4": "정리", "D5": "약품", "D6": "효율", "D7": "미디어", "D8": "카메라", "D9": "탈것", "D10": "기계", "D11": "함정", "D12": "병기", "E2": "물리학", "E3": "수학", "E4": "화학", "E5": "생물학", "E6": "의학", "E7": "교양", "E8": "인류학", "E9": "역사", "E10": "민속학", "E11": "고고학", "E12": "천문학", "F2": "시간", "F3": "혼돈", "F4": "심해", "F5": "죽음", "F6": "영혼", "F7": "마술", "F8": "암흑", "F9": "종말", "F10": "꿈", "F11": "지저", "F12": "우주"};
+	function updateFear() {
+		getAttrs(["fear"], function(values) {
+			const text = String(values.fear || "");
+			const out = {};
+			Object.keys(SPEC_KEYS).forEach(function(cell) {
+				const names = [getTranslationByKey(SPEC_KEYS[cell]), SPEC_KO[cell], SPEC_FALLBACK[cell]]
+					.filter(function(n) { return n && n !== "false"; });
+				out[cell + "_fear"] = names.some(function(n) { return text.indexOf(n) !== -1; }) ? "-2" : "";
+			});
+			setAttrs(out);
+		});
+	}
+	on("change:fear sheet:opened", updateFear);
 
 	on("change:Z change:A change:B change:C change:D change:E change:A2 change:B2 change:C2 change:D2 change:E2 change:F2 change:A3 change:B3 change:C3 change:D3 change:E3 change:F3 change:A4 change:B4 change:C4 change:D4 change:E4 change:F4 change:A5 change:B5 change:C5 change:D5 change:E5 change:F5 change:A6 change:B6 change:C6 change:D6 change:E6 change:F6 change:A7 change:B7 change:C7 change:D7 change:E7 change:F7 change:A8 change:B8 change:C8 change:D8 change:E8 change:F8 change:A9 change:B9 change:C9 change:D9 change:E9 change:F9 change:A10 change:B10 change:C10 change:D10 change:E10 change:F10 change:A11 change:B11 change:C11 change:D11 change:E11 change:F11 change:A12 change:B12 change:C12 change:D12 change:E12 change:F12", function () { Count() });
 
@@ -2258,14 +2047,10 @@
 
 	on("sheet:opened", function(eventInfo){
 		setAttrs({baseAttack: getTranslationByKey("baseAttack")});
-		setAttrs({baseAttack_effect: getTranslationByKey("baseAttack_effect")});
 		setAttrs({battlefield_movement: getTranslationByKey("battlefield_movement")});	
-		setAttrs({battlefield_movement_effect: getTranslationByKey("battlefield_movement_effect")});	
 		setAttrs({equip: getTranslationByKey("equip")});   
 		setAttrs({support: getTranslationByKey("support")});   
 		setAttrs({attack: getTranslationByKey("attack")});  
-		setAttrs({plot: getTranslationByKey("plot")});    
-		setAttrs({roll: getTranslationByKey("roll")});    
 		setAttrs({incineration: getTranslationByKey("incineration")});   
 		setAttrs({love: getTranslationByKey("love")});   
 		setAttrs({pain: getTranslationByKey("pain")});   
@@ -2360,10 +2145,10 @@
 					var temp_03 = getName(values.Ninpo_03_Assigned_Skill);
 					var temp_04 = getName(values.Ninpo_04_Assigned_Skill);
 
-					if(temp_01 != "") setAttrs({Ninpo_01_target: temp_01}); else { setAttrs({Ninpo_01_target: temp_01}); setAttrs({Ninpo_01_Assigned_Skill: ''}); }
-					if(temp_02 != "") setAttrs({Ninpo_02_target: temp_02}); else { setAttrs({Ninpo_02_target: temp_02}); setAttrs({Ninpo_02_Assigned_Skill: ''}); }
-					if(temp_03 != "") setAttrs({Ninpo_03_target: temp_03}); else { setAttrs({Ninpo_03_target: temp_03}); setAttrs({Ninpo_03_Assigned_Skill: ''}); }
-					if(temp_04 != "") setAttrs({Ninpo_04_target: temp_04}); else { setAttrs({Ninpo_04_target: temp_04}); setAttrs({Ninpo_04_Assigned_Skill: ''}); }
+					if(temp_01 == "") setAttrs({Ninpo_01_Assigned_Skill: ''});
+					if(temp_02 == "") setAttrs({Ninpo_02_Assigned_Skill: ''});
+					if(temp_03 == "") setAttrs({Ninpo_03_Assigned_Skill: ''});
+					if(temp_04 == "") setAttrs({Ninpo_04_Assigned_Skill: ''});
 
 					setAttrs({Ninpo_01_is_Skill: values.Ninpo_01_Assigned_Skill})
 					setAttrs({Ninpo_02_is_Skill: values.Ninpo_02_Assigned_Skill})
@@ -2378,13 +2163,12 @@
 			getAttrs(["repeating_acitems_Ninpo_Assigned_Skill"],
 				function(values) {
 					var temp = getName(values.repeating_acitems_Ninpo_Assigned_Skill);
-					if(temp != "") setAttrs({repeating_acitems_Ninpo_target: temp}); else { setAttrs({repeating_acitems_Ninpo_target: temp}); setAttrs({repeating_acitems_Ninpo_Assigned_Skill: ''}); }
+					if(temp == "") setAttrs({repeating_acitems_Ninpo_Assigned_Skill: ''});
 					setAttrs({repeating_acitems_Ninpo_is_Skill: values.repeating_acitems_Ninpo_Assigned_Skill})
 				}
 			);
 		}
 	);
-
 
 	// items 7-9 are the revised-edition Painkiller / Weapon / Talisman and share quantity with items 1-3
 	[1,2,3,4,5,6,7,8,9].forEach((n) => {
@@ -2431,7 +2215,7 @@
 		let field = getTranslationByKey(FIELD_KEYS[col]);
 		if (!field || field === "false") field = FIELD_FALLBACK[col];
 		field = String(field).replace(/^\d+\.\s*/, '');
-		return "《" + specLabel(cell) + "/" + field + row + "》";
+		return specLabel(cell) + "/" + field + row;
 	}
 
 	on("clicked:abillity clicked:repeating_acitems:abillity", (eventInfo) => {
@@ -2448,14 +2232,10 @@
 			ninpo = m ? m[0] : "";
 		}
 
-		templateStr = templateStr.replace(/\{\{roll=\[\[\(\[\[1d6\]\]\+\[\[1d6\]\]\)\]\]\}\}\{\{roll1=\$\[\[1\]\]\}\}\{\{roll2=\$\[\[2\]\]\}\}/, '');
-		templateStr = templateStr.replace(/\{\{target=\[\[[^\]]*\]\]\}\}/, '').replace(/\{\{target_real=\[\[[^\]]*\]\]\}\}/, '');
-
-		getAttrs([ninpo + "Assigned_Skill", ninpo + "mod"], function(values) {
+		getAttrs([ninpo + "Assigned_Skill", ninpo + "mod", "instant_roll"], function(values) {
 			let ref = getName(values[ninpo + "Assigned_Skill"]);
 			let abilMod = parseInt(values[ninpo + "mod"]) || 0;
 			setAttrs({ability_mod: abilMod}, {silent:true});
-			templateStr = templateStr.replace("{{mod=[[@{all_mod}+0]]}}", "{{mod=[[" + abilMod + "]]}}");
 			let cell = "";
 			if (ref.startsWith('@{')) {
 				cell = ref.replace('@{','').replace('_value}','');
@@ -2473,6 +2253,19 @@
 
 			getAttrs([cell + "_value"], function(v) {
 				let target = parseInt(v[cell + "_value"]) || 0;
+				// "Roll on declaration" option: roll 2d6 together with the declaration (old InsSkill layout)
+				if (values.instant_roll == "1") {
+					const isRandom = !ref.startsWith('@{');
+					templateStr += "{{roll=[[([[1d6]]+[[1d6]])]]}}{{roll1=$[[1]]}}{{roll2=$[[2]]}}"
+						+ "{{mod=[[" + abilMod + "]]}}"
+						+ "{{target=[[" + target + "]]}}"
+						+ "{{target_real=[[" + (target - abilMod) + "]]}}"
+						+ "{{randomSpec=[[0]]}}";
+					startRoll(templateStr, (results) => {
+						finishRoll(results.rollId, {randomSpec: isRandom ? " : " + specLabel(cell) : ""});
+					});
+					return;
+				}
 				templateStr += "{{target=[[" + target + "]]}}"
 					+ "{{SkillName=" + specButtonLabel(cell) + "}}"
 					+ "{{SkillButton=abil_" + cell + "}}"
@@ -2496,6 +2289,10 @@
 			<div class="sheet-desc sheet-emot sheet-d66">{{freeroll}}</div>
 			<div class="sheet-desc sheet-free-dice">{{computed::freedice}}</div>
 		{{/freeroll}}
+
+		{{#emotarget}}
+			<div class="sheet-desc sheet-emo-line">{{emotarget}}{{#emosense}} ({{emosense}}){{/emosense}} <span class="sheet-emo-suffix" data-i18n="emotion_change">Emotion Change</span></div>
+		{{/emotarget}}
 
 		{{#d66}}
 			<div class="sheet-desc sheet-emot sheet-d66">{{computed::d66}}</div>
@@ -2815,7 +2612,7 @@
 				{{/roll1}}
 			</div>
 			<div class="sheet-data">
-				{{#subject}}<div class="sheet-subj">{{#isFearCheck}}<span data-i18n="fear_check">Fear Check</span>{{/isFearCheck}}{{^isFearCheck}}{{subject}}{{/isFearCheck}}</div>{{/subject}}
+				{{#subject}}<div class="sheet-subj">{{#isFearCheck}}<span data-i18n="fear_check">Hidden</span>{{/isFearCheck}}{{^isFearCheck}}{{subject}}{{/isFearCheck}}</div>{{/subject}}
 				{{#evader}}<div class="sheet-subj">{{#rollTotal() evader 1}}<strong data-i18n="evader_result_fast">Evader Fast</strong>{{/rollTotal() evader 1}}{{#rollTotal() evader 2}}<strong data-i18n="evader_result_same">Same Speed</strong>{{/rollTotal() evader 2}}{{#rollTotal() evader 3}}<strong data-i18n="evader_result_slow">Evader Slow</strong>{{/rollTotal() evader 3}}</div>{{/evader}}
 				{{#plot}}<div class="sheet-subj"><strong data-i18n="evasion_title">Evasion</strong> : <span><span data-i18n="speed">Speed</span>{{plot}}</span></div>{{/plot}}
 				<div class="sheet-target-result">
@@ -2837,7 +2634,7 @@
 					{{/^rollTotal() roll 12}}
 				</div>
 
-				<div class="sheet-target">
+				<div>
 					<span data-i18n="target">Traget</span>
 					<strong>{{target}}</strong>
 				</div>
@@ -2906,7 +2703,7 @@
 						{{/^rollTotal() roll 12}}
 					</div>
 
-					<div class="sheet-target">
+					<div>
 						<span data-i18n="target">Traget</span>
 						<strong>
 							{{#computed::target}}{{computed::target}}{{/computed::target}}
@@ -2930,7 +2727,7 @@
 				<div class="sheet-tit">
 					<strong data-i18n="plot_t">Plot</strong><em>{{evas_send}}</em>
 				</div>
-				<div class="sheet-value">
+				<div>
 					<strong data-i18n="speed">Speed</strong>
 					<em>{{evas_send_roll}}</em>
 				</div>
@@ -3026,8 +2823,7 @@
 		{{#name}}<div class="sheet-ch-name">{{name}}</div>{{/name}}
 		<div class="sheet-subj" data-i18n="respect">Respect</div>
 
-
-		{{#rollGreater() mad_count 1}}
+		{{#rollGreater() mad_count 0}}
 			<div class="sheet-sub-subj" data-i18n="aftermath_check">Aftermath Check </div>
 			<div class="sheet-dice-area">
 				<div class="sheet-total">
@@ -3161,7 +2957,7 @@
 						{{/^rollTotal() roll 12}}
 					</div>
 
-					<div class="sheet-target">
+					<div>
 						<span data-i18n="target">Traget</span>
 						<strong>
 							{{#rollTotal() afterRoll 2}}{{B2}}{{/rollTotal() afterRoll 2}}
@@ -3183,37 +2979,37 @@
 				<span data-i18n="fear">Fear</span>
 				{{#rollTotal() roll 12}}
 					{{#rollTotal() isMad 1}}
-						<em class="sheet-equal">-</span>
+						<em>-</span>
 					{{/rollTotal() isMad 1}}
 					{{#^rollTotal() isMad 1}}
-						<em class="sheet-del">-1</span>
+						<em>-1</span>
 					{{/^rollTotal() isMad 1}}
 				{{/rollTotal() roll 12}}
 				{{#^rollTotal() roll 12}}
 					{{#^rollGreater() roll afterFumble}}
 						{{#rollTotal() isMad 1}}
-							<em class="sheet-add">+3</span>
+							<em>+3</span>
 						{{/rollTotal() isMad 1}}
 						{{#^rollTotal() isMad 1}}
-							<em class="sheet-add">+2</span>
+							<em>+2</span>
 						{{/^rollTotal() isMad 1}}
 					{{/^rollGreater() roll afterFumble}}
 					{{#rollGreater() roll afterFumble}}
 						{{#rollTotal() afterRoll 2}}
 							{{#^rollLess() roll B2}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B2}}
 							{{#rollLess() roll B2}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B2}}
 						{{/rollTotal() afterRoll 2}}
@@ -3221,19 +3017,19 @@
 						{{#rollTotal() afterRoll 3}}
 							{{#^rollLess() roll B3}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 								</p>
 							{{/^rollLess() roll B3}}
 							{{#rollLess() roll B3}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B3}}
 						{{/rollTotal() afterRoll 3}}
@@ -3241,18 +3037,18 @@
 						{{#rollTotal() afterRoll 4}}
 							{{#^rollLess() roll B4}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B4}}
 							{{#rollLess() roll B4}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B4}}
 						{{/rollTotal() afterRoll 4}}
@@ -3260,18 +3056,18 @@
 						{{#rollTotal() afterRoll 5}}
 							{{#^rollLess() roll B5}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B5}}
 							{{#rollLess() roll B5}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B5}}
 						{{/rollTotal() afterRoll 5}}
@@ -3279,18 +3075,18 @@
 						{{#rollTotal() afterRoll 6}}
 							{{#^rollLess() roll B6}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B6}}
 							{{#rollLess() roll B6}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B6}}
 						{{/rollTotal() afterRoll 6}}
@@ -3298,18 +3094,18 @@
 						{{#rollTotal() afterRoll 7}}
 							{{#^rollLess() roll B7}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B7}}
 							{{#rollLess() roll B7}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B7}}
 						{{/rollTotal() afterRoll 7}}
@@ -3317,18 +3113,18 @@
 						{{#rollTotal() afterRoll 8}}
 							{{#^rollLess() roll B8}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B8}}
 							{{#rollLess() roll B8}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B8}}
 						{{/rollTotal() afterRoll 8}}
@@ -3336,18 +3132,18 @@
 						{{#rollTotal() afterRoll 9}}
 							{{#^rollLess() roll B9}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B9}}
 							{{#rollLess() roll B9}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B9}}
 						{{/rollTotal() afterRoll 9}}
@@ -3355,18 +3151,18 @@
 						{{#rollTotal() afterRoll 10}}
 							{{#^rollLess() roll B10}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B10}}
 							{{#rollLess() roll B10}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B10}}
 						{{/rollTotal() afterRoll 10}}
@@ -3374,18 +3170,18 @@
 						{{#rollTotal() afterRoll 11}}
 							{{#^rollLess() roll B11}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B11}}
 							{{#rollLess() roll B11}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B11}}
 						{{/rollTotal() afterRoll 11}}
@@ -3393,27 +3189,26 @@
 						{{#rollTotal() afterRoll 12}}
 							{{#^rollLess() roll B12}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-equal">-</span>
+									<em>-</span>
 								{{/^rollTotal() isMad 1}}
 							{{/^rollLess() roll B12}}
 							{{#rollLess() roll B12}}
 								{{#rollTotal() isMad 1}}
-									<em class="sheet-add">+2</span>
+									<em>+2</span>
 								{{/rollTotal() isMad 1}}
 								{{#^rollTotal() isMad 1}}
-									<em class="sheet-add">+1</span>
+									<em>+1</span>
 								{{/^rollTotal() isMad 1}}
 							{{/rollLess() roll B12}}
 						{{/rollTotal() afterRoll 12}}
 
-
 					{{/rollGreater() roll afterFumble}}
 				{{/^rollTotal() roll 12}}
 			</div>
-		{{/rollGreater() mad_count 1}}
+		{{/rollGreater() mad_count 0}}
 
 		{{#respect_total}}
 			<div class="sheet-sub-subj" data-i18n="score">Score</div>
@@ -3476,8 +3271,5 @@
 	</div>
 </rolltemplate>
 
-
-
 </div>
 
-										
