@@ -177,8 +177,8 @@
 				<span class="icon" data-i18n="innerface">真の姿</span>
 				<span><input type="text" name="attr_innerface" spellcheck="false" title="@{innerface}" /></span>
 			</div>
-			<div class="icon-text-field sub-text has-side">
-				<span class="icon" data-i18n="effect">効果</span>
+			<div class="icon-text-field sub-text has-side effect-row">
+				<span class="icon"><button type="roll" name="roll_innerface_effect" class="effect-btn" value="&{template:Magic}{{title=@{innerface_label}}}{{desc=@{effect}}}{{comment=@{innerface}}}"></button><span data-i18n="effect">効果</span></span>
 				<span class="effect"><input type="text" name="attr_effect" spellcheck="false" title="@{effect}" /></span>
 				<span class="effect side">
 					<input type="checkbox" name="attr_effect_done_00" id="attr_effect_done_00" value="effect_check_00" />
@@ -1763,6 +1763,7 @@
 									</span>
 									<!-- Hidden checks called from the skill button on magic cards: roll2* = 2d6 (green button), roll3* = 3d6 (grey button). Correction comes from the most recently used magic. -->
 									<input type="hidden" name="attr_magic_correction" value="0" />
+									<input type="hidden" name="attr_innerface_label" value="True Form" />
 									<span style="display:none">
 										<button type="roll" name="roll_roll3gold" value=" &{template:Magic}{{ima_show=@{ima_show}}} {{name=@{character_name}}} {{skillname= @{gold}}}{{target=[[@{A2_value}]]}}{{roll=[[1d6]],[[1d6]],[[1d6]]}}{{Correction=[[@{magic_correction}+0]]}}"></button>
 										<button type="roll" name="roll_roll3field" value=" &{template:Magic}{{ima_show=@{ima_show}}} {{name=@{character_name}}} {{skillname= @{field}}}{{target=[[@{A3_value}]]}}{{roll=[[1d6]],[[1d6]],[[1d6]]}}{{Correction=[[@{magic_correction}+0]]}}"></button>
@@ -4251,7 +4252,7 @@
 			} else {
 				rollPart = rollPart.replace('{{roll=[[1d6]],[[1d6]]}}','').replace('{{roll=[[1d6]],[[1d6]],[[1d6]]}}','');
 			}
-			rollPart += "{{CharacterID=@{" + values.character_name + "|character_id}}}{{RollPrefix=" + rollPrefix + "}}" + (rollPrefix == 'roll3' ? "{{Roll3=1}}" : "");
+			rollPart += "{{CharacterID=@{" + values.character_name + "|character_id}}}{{RollPrefix=" + rollPrefix + "}}";
 	
 			startRoll(rollPart, (results) => {
 				if (results.results.Area) {
@@ -4377,6 +4378,11 @@
 			setAttrs({mp_cost: values.mp});
 			setAttrs({temp_mp_cost: values.temp_mp});
 		});
+	});
+
+	// Label used as the title of the Effect roll (button left of the Effect field)
+	on("sheet:opened", function() {
+		setAttrs({innerface_label: getTranslationByKey("innerface") || "True Form"}, {silent:true});
 	});
 
 	on("sheet:opened", function(eventInfo){
@@ -4930,7 +4936,7 @@ Event Table---------------------------------------------------------------------
 							{{#rollTotal() computed::RandomArea 0}}
 							<span class="area" data-i18n="fluid-1">가변(별)</span>
 							{{/rollTotal() computed::RandomArea 0}}
-							<span class="skill-line"><span data-i18n="gold">黄金</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+							<span class="skill-line"><span data-i18n="gold">黄金</span></span>
 						</div>
 					{{/rollTotal() RandomSkill 2}}
 					{{#rollTotal() RandomSkill 3}}
@@ -4944,7 +4950,7 @@ Event Table---------------------------------------------------------------------
 							{{#rollTotal() computed::RandomArea 0}}
 							<span class="area" data-i18n="fluid-1">가변(별)</span>
 							{{/rollTotal() computed::RandomArea 0}}
-							<span class="skill-line"><span data-i18n="field">大地</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+							<span class="skill-line"><span data-i18n="field">大地</span></span>
 						</div>
 					{{/rollTotal() RandomSkill 3}}
 					{{#rollTotal() RandomSkill 4}}
@@ -4958,7 +4964,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="woods">森</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="woods">森</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 4}}
 					{{#rollTotal() RandomSkill 5}}
@@ -4972,7 +4978,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="road">道</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="road">道</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 5}}
 					{{#rollTotal() RandomSkill 6}}
@@ -4986,7 +4992,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="sea">海</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="sea">海</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 6}}
 					{{#rollTotal() RandomSkill 7}}
@@ -5000,7 +5006,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="silent">静寂</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="silent">静寂</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 7}}
 					{{#rollTotal() RandomSkill 8}}
@@ -5014,7 +5020,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="rain">雨</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="rain">雨</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 8}}
 					{{#rollTotal() RandomSkill 9}}
@@ -5028,7 +5034,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="storm">嵐</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="storm">嵐</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 9}}
 					{{#rollTotal() RandomSkill 10}}
@@ -5042,7 +5048,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="sun">太陽</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="sun">太陽</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 10}}
 					{{#rollTotal() RandomSkill 11}}
@@ -5056,7 +5062,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="sky">天空</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="sky">天空</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 11}}
 					{{#rollTotal() RandomSkill 12}}
@@ -5070,7 +5076,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-1">가변(별)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-							<span class="skill-line"><span data-i18n="world">異界</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+							<span class="skill-line"><span data-i18n="world">異界</span></span>
 						</div>
 					{{/rollTotal() RandomSkill 12}}
 				{{/rollTotal() computed::Area 1}}
@@ -5086,7 +5092,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="meat">肉</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="meat">肉</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 2}}
 					{{#rollTotal() RandomSkill 3}}
@@ -5100,7 +5106,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="bug">蟲</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="bug">蟲</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 3}}
 					{{#rollTotal() RandomSkill 4}}
@@ -5114,7 +5120,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="flower">花</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="flower">花</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 4}}
 					{{#rollTotal() RandomSkill 5}}
@@ -5128,7 +5134,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="blood">血</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="blood">血</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 5}}
 					{{#rollTotal() RandomSkill 6}}
@@ -5142,7 +5148,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="scale">鱗</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="scale">鱗</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 6}}
 					{{#rollTotal() RandomSkill 7}}
@@ -5156,7 +5162,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="chaos">混沌</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="chaos">混沌</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 7}}
 					{{#rollTotal() RandomSkill 8}}
@@ -5170,7 +5176,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="tooth">牙</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="tooth">牙</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 8}}
 					{{#rollTotal() RandomSkill 9}}
@@ -5184,7 +5190,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="roar">叫び</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="roar">叫び</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 9}}
 					{{#rollTotal() RandomSkill 10}}
@@ -5198,7 +5204,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="fury">怒り</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="fury">怒り</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 10}}
 					{{#rollTotal() RandomSkill 11}}
@@ -5212,7 +5218,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="wing">翼</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="wing">翼</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 11}}
 					{{#rollTotal() RandomSkill 12}}
@@ -5226,7 +5232,7 @@ Event Table---------------------------------------------------------------------
 						{{#rollTotal() computed::RandomArea 0}}
 						<span class="area" data-i18n="fluid-2">가변(짐승)</span>
 						{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="eros">エロス</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="eros">エロス</span></span>
 					</div>
 					{{/rollTotal() RandomSkill 12}}
 				{{/rollTotal() computed::Area 2}}
@@ -5242,7 +5248,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="gravity">重力</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="gravity">重力</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 2}}
 				{{#rollTotal() RandomSkill 3}}
@@ -5256,7 +5262,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="wind">風</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="wind">風</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 3}}
 				{{#rollTotal() RandomSkill 4}}
@@ -5270,7 +5276,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="flow">流れ</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="flow">流れ</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 4}}
 				{{#rollTotal() RandomSkill 5}}
@@ -5284,7 +5290,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="water">水</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="water">水</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 5}}
 				{{#rollTotal() RandomSkill 6}}
@@ -5298,7 +5304,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="wave">波</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="wave">波</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 6}}
 				{{#rollTotal() RandomSkill 7}}
@@ -5312,7 +5318,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="freedom">自由</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="freedom">自由</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 7}}
 				{{#rollTotal() RandomSkill 8}}
@@ -5326,7 +5332,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="impact">衝撃</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="impact">衝撃</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 8}}
 				{{#rollTotal() RandomSkill 9}}
@@ -5340,7 +5346,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="electric">雷</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="electric">雷</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 9}}
 				{{#rollTotal() RandomSkill 10}}
@@ -5354,7 +5360,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="flame">炎</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="flame">炎</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 10}}
 				{{#rollTotal() RandomSkill 11}}
@@ -5368,7 +5374,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="light">光</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="light">光</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 11}}
 				{{#rollTotal() RandomSkill 12}}
@@ -5382,7 +5388,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-3">가변(힘)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="cycle">円環</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="cycle">円環</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 12}}
 			{{/rollTotal() computed::Area 3}}
@@ -5398,7 +5404,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="word">物語</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="word">物語</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 2}}
 				{{#rollTotal() RandomSkill 3}}
@@ -5412,7 +5418,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="melody">旋律</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="melody">旋律</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 3}}
 				{{#rollTotal() RandomSkill 4}}
@@ -5426,7 +5432,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="tear">涙</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="tear">涙</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 4}}
 				{{#rollTotal() RandomSkill 5}}
@@ -5440,7 +5446,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="farewell">別れ</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="farewell">別れ</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 5}}
 				{{#rollTotal() RandomSkill 6}}
@@ -5454,7 +5460,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="smile">微笑み</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="smile">微笑み</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 6}}
 				{{#rollTotal() RandomSkill 7}}
@@ -5468,7 +5474,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="cherish">想い</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="cherish">想い</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 7}}
 				{{#rollTotal() RandomSkill 8}}
@@ -5482,7 +5488,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="victory">勝利</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="victory">勝利</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 8}}
 				{{#rollTotal() RandomSkill 9}}
@@ -5496,7 +5502,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="love">恋</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="love">恋</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 9}}
 				{{#rollTotal() RandomSkill 10}}
@@ -5510,7 +5516,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="passion">情熱</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="passion">情熱</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 10}}
 				{{#rollTotal() RandomSkill 11}}
@@ -5524,7 +5530,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="healing">癒し</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="healing">癒し</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 11}}
 				{{#rollTotal() RandomSkill 12}}
@@ -5538,7 +5544,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-4">가변(노래)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="time">時</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="time">時</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 12}}
 			{{/rollTotal() computed::Area 4}}
@@ -5554,7 +5560,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="memory">追憶</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="memory">追憶</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 2}}
 				{{#rollTotal() RandomSkill 3}}
@@ -5568,7 +5574,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="riddle">謎</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="riddle">謎</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 3}}
 				{{#rollTotal() RandomSkill 4}}
@@ -5582,7 +5588,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="lie">嘘</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="lie">嘘</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 4}}
 				{{#rollTotal() RandomSkill 5}}
@@ -5596,7 +5602,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="anxiety">不安</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="anxiety">不安</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 5}}
 				{{#rollTotal() RandomSkill 6}}
@@ -5610,7 +5616,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="sleep">眠り</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="sleep">眠り</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 6}}
 				{{#rollTotal() RandomSkill 7}}
@@ -5624,7 +5630,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="chance">偶然</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="chance">偶然</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 7}}
 				{{#rollTotal() RandomSkill 8}}
@@ -5638,7 +5644,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="illusion">幻</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="illusion">幻</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 8}}
 				{{#rollTotal() RandomSkill 9}}
@@ -5652,7 +5658,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="madness">狂気</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="madness">狂気</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 9}}
 				{{#rollTotal() RandomSkill 10}}
@@ -5666,7 +5672,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="pray">祈り</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="pray">祈り</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 10}}
 				{{#rollTotal() RandomSkill 11}}
@@ -5680,7 +5686,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="hope">希望</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="hope">希望</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 11}}
 				{{#rollTotal() RandomSkill 12}}
@@ -5694,7 +5700,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-5">가변(꿈)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="future">未来</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="future">未来</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 12}}
 			{{/rollTotal() computed::Area 5}}
@@ -5710,7 +5716,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="abyss">深淵</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="abyss">深淵</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 2}}
 				{{#rollTotal() RandomSkill 3}}
@@ -5724,7 +5730,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="decay">腐敗</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="decay">腐敗</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 3}}
 				{{#rollTotal() RandomSkill 4}}
@@ -5738,7 +5744,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="betrayal">裏切り</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="betrayal">裏切り</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 4}}
 				{{#rollTotal() RandomSkill 5}}
@@ -5752,7 +5758,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="delusion">迷い</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="delusion">迷い</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 5}}
 				{{#rollTotal() RandomSkill 6}}
@@ -5766,7 +5772,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="indolence">怠惰</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="indolence">怠惰</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 6}}
 				{{#rollTotal() RandomSkill 7}}
@@ -5780,7 +5786,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="distortion">歪み</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="distortion">歪み</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 7}}
 				{{#rollTotal() RandomSkill 8}}
@@ -5794,7 +5800,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="misfortune">不幸</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="misfortune">不幸</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 8}}
 				{{#rollTotal() RandomSkill 9}}
@@ -5808,7 +5814,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="fool">バカ</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="fool">バカ</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 9}}
 				{{#rollTotal() RandomSkill 10}}
@@ -5822,7 +5828,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="malice">悪意</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="malice">悪意</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 10}}
 				{{#rollTotal() RandomSkill 11}}
@@ -5836,7 +5842,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="despair">絶望</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="despair">絶望</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 11}}
 				{{#rollTotal() RandomSkill 12}}
@@ -5850,7 +5856,7 @@ Event Table---------------------------------------------------------------------
 					{{#rollTotal() computed::RandomArea 0}}
 					<span class="area" data-i18n="fluid-6">가변(어둠)</span>
 					{{/rollTotal() computed::RandomArea 0}}
-						<span class="skill-line"><span data-i18n="death">死</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span data-i18n="death">死</span></span>
 					</div>
 				{{/rollTotal() RandomSkill 12}}
 			{{/rollTotal() computed::Area 6}}
@@ -5861,7 +5867,7 @@ Event Table---------------------------------------------------------------------
 				<div class="random button">
 					[ㅤ](~{{CharacterID}}|{{SkillButton}})
 					<div>
-						<span class="skill-line"><span>{{AssignedSkill}}</span>{{#Roll3}} (3D6){{/Roll3}}</span>
+						<span class="skill-line"><span>{{AssignedSkill}}</span></span>
 					</div>
 				</div>
 				{{/SkillButton}}
