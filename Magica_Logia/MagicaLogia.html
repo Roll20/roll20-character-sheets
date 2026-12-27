@@ -4236,35 +4236,7 @@
 		return match[0].startsWith('Magic_') ? match[0] : 'Magic_' + match[0] + '_';
 	}
 
-	// If the magic has a Recite text that has not been used yet, ask which recite effect to use.
-	// Asked in a separate roll that is never sent to chat ("!"), so cancelling leaves the sheet unchanged.
-	// 0 = none, 1 = +1 to the check, 2 = -1 to the resistance check, 3 = 1 point of mana
-	const RECITE_OPTIONS = ['recite-none', 'recite-check', 'recite-resist', 'recite-mana'];
-	function plainText(key) {
-		return String(getTranslationByKey(key) || key).replace(/[|,{}]/g, ' ');
-	}
-	function askRecite(event, callback) {
-		const prefix = magicPrefix(event);
-		if (!prefix) return callback(0);
-		const recite = prefix + 'Recite', used = prefix + 'target_1', types = prefix + 'Types';
-		getAttrs([recite, used, types], function(values) {
-			const done = values[used] && values[used] !== '0';
-			if (!String(values[recite] || "").trim() || done || values[types] === '@{equip}') return callback(0);
-			const options = RECITE_OPTIONS.map((key, i) => plainText(key) + ',' + i).join('|');
-			startRoll('! {{pick=[[?{' + plainText('recite-ask') + '|' + options + '}]]}}', (results) => {
-				const pick = results.results.pick.result;
-				finishRoll(results.rollId);
-				if (pick > 0) setAttrs({[used]: prefix.startsWith('repeating') ? 'magic_7' : prefix.slice(0,-1).toLowerCase().replace('_','') + '_7'});
-				callback(pick);
-			});
-		});
-	}
-
 	on('clicked:roll clicked:repeating_acitems:roll', (event) => {
-		askRecite(event, (recitePick) => rollMagic(event, recitePick));
-	});
-
-	function rollMagic(event, recitePick) {
 
 		let rollPart = event.htmlAttributes.value;
 		let assignedSkill;
@@ -4292,10 +4264,6 @@
 			}
 		}
 	
-		const reciteBonus = recitePick === 1 ? 1 : 0;
-		if (reciteBonus) rollPart = rollPart.replace('Correction}+0]]', 'Correction}+1]]');
-		if (recitePick > 1) rollPart = rollPart.replace(/({{ReciteEffect=@{[^}]*})/, '$1 (' + plainText(RECITE_OPTIONS[recitePick]) + ')');
-
 		// If the button value has no {{roll=...}} (grey button), the skill button calls the 3d6 check (roll3*)
 		const rollPrefix = rollPart.includes('{{roll=') ? 'roll2' : 'roll3';
 
@@ -4315,7 +4283,7 @@
 				}
 			}
 			// Store the Correction used by the skill buttons (roll2*/roll3*)
-			setAttrs({magic_correction: (parseInt(values[correctionAttr]) || 0) + reciteBonus}, {silent:true});
+			setAttrs({magic_correction: parseInt(values[correctionAttr]) || 0}, {silent:true});
 	
 			if (skill && skill.length > 0) {
 				if (skill.startsWith('@{fluid-')) {
@@ -4374,7 +4342,8 @@
 				}
 			});
 		});
-	}
+	});
+
 
 	// Soul skill: the same card as before. The MP cost (0 by default) is subtracted from MP
 	on('clicked:rollsoul', (event) => {
