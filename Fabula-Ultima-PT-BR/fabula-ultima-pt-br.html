@@ -1,0 +1,1817 @@
+<!--
+  FABULA ULTIMA TTJRPG - Ficha PT-BR para Roll20
+  Ficha produzida por Orla do Dragão
+
+  Regras do Roll20 seguidas neste arquivo:
+  - NUNCA escreva tags (sinal de menor + nome) dentro de comentários: o Roll20
+    procura script, fieldset etc. no texto bruto e quebra a ficha inteira.
+  - Sem tags html, head ou body: o Roll20 coloca a ficha dentro de div.charsheet.
+  - Sem atributos id / label for (o Roll20 remove ids). Toggles usam checkbox
+    irmão + seletor "~" ou input hidden com [value=...].
+  - Todo campo salvo usa name="attr_..." (minúsculo e único).
+  - Botões de ação usam name="act_xxx" SEM underscore depois do prefixo.
+  - Listas usam fieldset com class repeating_xxx (não aninhadas).
+  - JS só dentro do script type text/worker no fim do arquivo.
+-->
+<div class="sheet-fu">
+
+  <!-- Tipo de ficha: pc ou npc (botões PC / NPC no topo) -->
+  <input type="hidden" name="attr_tipo_ficha" class="sheet-modo" value="pc" />
+  <!-- Estado da aba ativa (controlado pelos botões de aba via sheet worker) -->
+  <input type="hidden" name="attr_aba" class="sheet-aba-estado" value="acoes" />
+
+  <div class="sheet-moldura">
+
+    <!-- ============================== CABEÇALHO ============================== -->
+    <div class="sheet-cabecalho">
+      <div class="sheet-modo-btns">
+        <button type="action" name="act_modopc" class="sheet-btn-modo sheet-btn-modo-pc">PC</button>
+        <button type="action" name="act_modonpc" class="sheet-btn-modo sheet-btn-modo-npc">NPC</button>
+      </div>
+      <!-- character_avatar: pseudo-atributo do Roll20 com a imagem do avatar (aba Bio e Info) -->
+      <div class="sheet-avatar" title="Defina o avatar em Bio e Info / Editar"><span>&#128247;</span><img name="attr_character_avatar" alt="" /></div>
+
+      <div class="sheet-dados-pessoais">
+        <input type="text" name="attr_nome" class="sheet-in-nome" placeholder="Nome" />
+        <div class="sheet-linha-dados">
+          <input type="text" name="attr_pronomes" class="sheet-in-pronomes" placeholder="Pronomes" />
+          <span class="sheet-ponto">&#8226;</span>
+          <span class="sheet-in-nivel" title="Soma dos níveis das classes">Nível <span name="attr_nivel">0</span></span>
+          <span class="sheet-ponto">&#8226;</span>
+          <input type="text" name="attr_identidade" class="sheet-in-identidade" placeholder="Identidade" />
+        </div>
+        <div class="sheet-linha-dados">
+          <input type="text" name="attr_tema" class="sheet-in-tema" placeholder="Tema" />
+          <span class="sheet-ponto">&#8226;</span>
+          <input type="text" name="attr_origem" class="sheet-in-origem" placeholder="Origem" />
+        </div>
+      </div>
+
+      <div class="sheet-logo">
+        <img class="sheet-logo-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Logo-Fabula-Ultima.png" alt="Fabula Ultima TTJRPG" />
+      </div>
+
+      <div class="sheet-iniciativa">
+        <div class="sheet-rotulo-cab">Iniciativa</div>
+        <button type="action" name="act_iniciativa" class="sheet-btn-iniciativa" title="Rolar iniciativa">DES+AST<span name="attr_iniciativa_txt">+0</span></button>
+      </div>
+
+      <div class="sheet-fabula">
+        <div class="sheet-rotulo-cab sheet-rotulo-peq">Pontos de Fábula</div>
+        <div class="sheet-contador">
+          <button type="action" name="act_fabulamenos" class="sheet-contador-btn">-</button>
+          <input type="number" name="attr_pontos_fabula" value="3" min="0" />
+          <button type="action" name="act_fabulamais" class="sheet-contador-btn">+</button>
+        </div>
+      </div>
+
+      <div class="sheet-xp">
+        <input type="number" name="attr_experiencia" value="0" min="0" />
+        <div class="sheet-rotulo-cab sheet-rotulo-peq">Experiência</div>
+      </div>
+    </div>
+
+    <!-- ============================== PAINEL PRINCIPAL ============================== -->
+    <div class="sheet-principal">
+
+      <!-- ---------- COLUNA 1: ATRIBUTOS + DEFESAS ---------- -->
+      <div class="sheet-coluna">
+        <div class="sheet-painel">
+          <div class="sheet-painel-titulo">ATRIBUTOS</div>
+          <div class="sheet-painel-corpo">
+
+            <!-- Par DES / AST (Enfurecido afeta os dois) -->
+            <div class="sheet-par">
+              <div class="sheet-attr">
+                <button type="action" name="act_testedes" class="sheet-attr-nome" title="Testar Destreza">DES</button>
+                <span class="sheet-attr-dado">d<span name="attr_des_atual">8</span></span>
+                <label class="sheet-cond"><input type="checkbox" name="attr_cond_lento" value="1" /><span>Lento</span></label>
+                <div class="sheet-attr-campo">
+                  <select name="attr_des_base" title="Dado base">
+                    <option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option>
+                  </select>
+                  <span class="sheet-mini">Base</span>
+                </div>
+                <div class="sheet-attr-campo">
+                  <input type="number" name="attr_des_bonus" value="0" title="Bônus em passos de dado" />
+                  <span class="sheet-mini">Bônus</span>
+                </div>
+              </div>
+              <div class="sheet-attr">
+                <button type="action" name="act_testeast" class="sheet-attr-nome" title="Testar Astúcia">AST</button>
+                <span class="sheet-attr-dado">d<span name="attr_ast_atual">8</span></span>
+                <label class="sheet-cond"><input type="checkbox" name="attr_cond_atordoado" value="1" /><span>Atordoado</span></label>
+                <div class="sheet-attr-campo">
+                  <select name="attr_ast_base" title="Dado base">
+                    <option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option>
+                  </select>
+                  <span class="sheet-mini">Base</span>
+                </div>
+                <div class="sheet-attr-campo">
+                  <input type="number" name="attr_ast_bonus" value="0" title="Bônus em passos de dado" />
+                  <span class="sheet-mini">Bônus</span>
+                </div>
+              </div>
+              <label class="sheet-cond sheet-cond-dupla"><span>Enfurecido</span><input type="checkbox" name="attr_cond_enfurecido" value="1" /></label>
+            </div>
+
+            <!-- Par VIG / VON (Envenenado afeta os dois) -->
+            <div class="sheet-par">
+              <div class="sheet-attr">
+                <button type="action" name="act_testevig" class="sheet-attr-nome" title="Testar Vigor">VIG</button>
+                <span class="sheet-attr-dado">d<span name="attr_vig_atual">8</span></span>
+                <label class="sheet-cond"><input type="checkbox" name="attr_cond_fraco" value="1" /><span>Fraco</span></label>
+                <div class="sheet-attr-campo">
+                  <select name="attr_vig_base" title="Dado base">
+                    <option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option>
+                  </select>
+                  <span class="sheet-mini">Base</span>
+                </div>
+                <div class="sheet-attr-campo">
+                  <input type="number" name="attr_vig_bonus" value="0" title="Bônus em passos de dado" />
+                  <span class="sheet-mini">Bônus</span>
+                </div>
+              </div>
+              <div class="sheet-attr">
+                <button type="action" name="act_testevon" class="sheet-attr-nome" title="Testar Vontade">VON</button>
+                <span class="sheet-attr-dado">d<span name="attr_von_atual">8</span></span>
+                <label class="sheet-cond"><input type="checkbox" name="attr_cond_abalado" value="1" /><span>Abalado</span></label>
+                <div class="sheet-attr-campo">
+                  <select name="attr_von_base" title="Dado base">
+                    <option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option>
+                  </select>
+                  <span class="sheet-mini">Base</span>
+                </div>
+                <div class="sheet-attr-campo">
+                  <input type="number" name="attr_von_bonus" value="0" title="Bônus em passos de dado" />
+                  <span class="sheet-mini">Bônus</span>
+                </div>
+              </div>
+              <label class="sheet-cond sheet-cond-dupla"><span>Envenenado</span><input type="checkbox" name="attr_cond_envenenado" value="1" /></label>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="sheet-painel sheet-painel-defesas">
+          <div class="sheet-painel-titulo">Defesas</div>
+          <div class="sheet-painel-corpo">
+            <div class="sheet-def-caixas">
+              <div class="sheet-def">
+                <div class="sheet-def-rotulo">DEF</div>
+                <span class="sheet-def-valor" name="attr_def">8</span>
+              </div>
+              <div class="sheet-def">
+                <div class="sheet-def-rotulo">DEF. M</div>
+                <span class="sheet-def-valor" name="attr_defm">8</span>
+              </div>
+            </div>
+            <!-- Afinidades: — / VU vulnerável / RE resistente / IM imune / AB absorve -->
+            <div class="sheet-afinidades">
+              <label class="sheet-afin" title="Físico"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-fisico.png" alt="" /></span><select name="attr_afin_fisico"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Ar"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-ar.png" alt="" /></span><select name="attr_afin_ar"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Raio"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-raio.png" alt="" /></span><select name="attr_afin_raio"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Gelo"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-gelo.png" alt="" /></span><select name="attr_afin_gelo"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Terra"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-terra.png" alt="" /></span><select name="attr_afin_terra"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Fogo"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-fogo.png" alt="" /></span><select name="attr_afin_fogo"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Luz"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-luz.png" alt="" /></span><select name="attr_afin_luz"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Trevas"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-trevas.png" alt="" /></span><select name="attr_afin_trevas"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+              <label class="sheet-afin" title="Veneno"><span class="sheet-afin-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-veneno.png" alt="" /></span><select name="attr_afin_veneno"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- COLUNA 2: EQUIPAMENTOS ---------- -->
+      <div class="sheet-coluna">
+        <div class="sheet-painel sheet-painel-equip">
+          <div class="sheet-painel-titulo">EQUIPAMENTOS</div>
+          <div class="sheet-painel-corpo">
+
+            <!-- Mão-Principal -->
+            <div class="sheet-equip">
+              <div class="sheet-equip-titulo">Mão-Principal</div>
+              <div class="sheet-equip-corpo">
+                <div class="sheet-equip-info">
+                  <input type="text" name="attr_arma1_nome" class="sheet-equip-nome" value="Ataque Desarmado" />
+                  <div class="sheet-equip-tags">
+                    <select name="attr_arma1_maos"><option value="Uma mão">Uma mão</option><option value="Duas mãos" selected>Duas mãos</option></select>
+                    <span class="sheet-losango">&#9670;</span>
+                    <select name="attr_arma1_alcance"><option value="Corpo-a-corpo" selected>Corpo-a-corpo</option><option value="À distância">À distância</option></select>
+                    <span class="sheet-losango">&#9670;</span>
+                    <input type="text" name="attr_arma1_desc" value="Sem características especiais." />
+                  </div>
+                  <div class="sheet-equip-rolagem">
+                    <button type="action" name="act_ataque1" class="sheet-pilula" title="Rolar ataque">&#127922;</button>
+                    <span class="sheet-pilula-teste">(
+                      <select name="attr_arma1_a1"><option value="des" selected>DES</option><option value="ast">AST</option><option value="vig">VIG</option><option value="von">VON</option></select>+
+                      <select name="attr_arma1_a2"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>)
+                      <input type="number" name="attr_arma1_prec" value="0" title="Bônus de precisão" />
+                    </span>
+                    <span class="sheet-equip-dano">(RA +<input type="number" name="attr_arma1_dano" value="0" />)</span>
+                    <select name="attr_arma1_tipo" class="sheet-equip-tipo">
+                      <option selected>Físico</option><option>Ar</option><option>Raio</option><option>Fogo</option><option>Gelo</option><option>Terra</option><option>Luz</option><option>Trevas</option><option>Veneno</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mão-Secundária -->
+            <div class="sheet-equip">
+              <div class="sheet-equip-titulo">Mão-Secundária</div>
+              <div class="sheet-equip-corpo">
+                <div class="sheet-equip-info">
+                  <input type="text" name="attr_arma2_nome" class="sheet-equip-nome" value="Ataque Desarmado" />
+                  <div class="sheet-equip-tags">
+                    <select name="attr_arma2_maos"><option value="Uma mão">Uma mão</option><option value="Duas mãos" selected>Duas mãos</option></select>
+                    <span class="sheet-losango">&#9670;</span>
+                    <select name="attr_arma2_alcance"><option value="Corpo-a-corpo" selected>Corpo-a-corpo</option><option value="À distância">À distância</option></select>
+                    <span class="sheet-losango">&#9670;</span>
+                    <input type="text" name="attr_arma2_desc" value="Sem características especiais." />
+                  </div>
+                  <div class="sheet-equip-rolagem">
+                    <button type="action" name="act_ataque2" class="sheet-pilula" title="Rolar ataque">&#127922;</button>
+                    <span class="sheet-pilula-teste">(
+                      <select name="attr_arma2_a1"><option value="des" selected>DES</option><option value="ast">AST</option><option value="vig">VIG</option><option value="von">VON</option></select>+
+                      <select name="attr_arma2_a2"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>)
+                      <input type="number" name="attr_arma2_prec" value="0" title="Bônus de precisão" />
+                    </span>
+                    <span class="sheet-equip-dano">(RA +<input type="number" name="attr_arma2_dano" value="0" />)</span>
+                    <select name="attr_arma2_tipo" class="sheet-equip-tipo">
+                      <option selected>Físico</option><option>Ar</option><option>Raio</option><option>Fogo</option><option>Gelo</option><option>Terra</option><option>Luz</option><option>Trevas</option><option>Veneno</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Escudo: os valores somam na DEF, DEF. M e Iniciativa -->
+            <div class="sheet-equip">
+              <div class="sheet-equip-titulo">Escudo</div>
+              <div class="sheet-equip-corpo">
+                <div class="sheet-equip-info">
+                  <div class="sheet-armadura-linha">
+                    <input type="text" name="attr_escudo_nome" class="sheet-equip-nome" value="Sem Escudo" />
+                    <div class="sheet-armadura-campo" title="Bônus do escudo somado à Defesa">
+                      <input type="number" name="attr_escudo_def" value="0" />
+                      <span class="sheet-mini">Defesa</span>
+                    </div>
+                    <div class="sheet-armadura-campo" title="Bônus do escudo somado à Defesa Mágica">
+                      <input type="number" name="attr_escudo_defm" value="0" />
+                      <span class="sheet-mini">Defesa M.</span>
+                    </div>
+                    <div class="sheet-armadura-campo" title="Modificador do escudo na Iniciativa">
+                      <input type="number" name="attr_escudo_ini" value="0" />
+                      <span class="sheet-mini">Iniciativa</span>
+                    </div>
+                  </div>
+                  <input type="text" name="attr_escudo_desc" class="sheet-equip-desc" value="Sem características especiais." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Armadura -->
+            <div class="sheet-equip">
+              <div class="sheet-equip-titulo">Armadura</div>
+              <div class="sheet-equip-corpo">
+                <div class="sheet-equip-info">
+                  <div class="sheet-armadura-linha">
+                    <input type="text" name="attr_armadura_nome" class="sheet-equip-nome" value="Sem Armadura" />
+                    <div class="sheet-armadura-campo sheet-armadura-dupla" title="DES + bônus, ou Fixo para armaduras com valor fixo (ex.: Fixo 11)">
+                      <div class="sheet-armadura-par">
+                        <select name="attr_armadura_def_attr"><option value="des" selected>DES</option><option value="fixo">Fixo</option></select>
+                        <input type="number" name="attr_armadura_def_mod" value="0" />
+                      </div>
+                      <span class="sheet-mini">Defesa</span>
+                    </div>
+                    <div class="sheet-armadura-campo sheet-armadura-dupla" title="AST + bônus, ou Fixo">
+                      <div class="sheet-armadura-par">
+                        <select name="attr_armadura_defm_attr"><option value="ast" selected>AST</option><option value="fixo">Fixo</option></select>
+                        <input type="number" name="attr_armadura_defm_mod" value="0" />
+                      </div>
+                      <span class="sheet-mini">Defesa M.</span>
+                    </div>
+                    <div class="sheet-armadura-campo">
+                      <input type="number" name="attr_armadura_ini" value="0" />
+                      <span class="sheet-mini">Iniciativa</span>
+                    </div>
+                  </div>
+                  <input type="text" name="attr_armadura_desc" class="sheet-equip-desc" value="Sem características especiais." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Acessório -->
+            <div class="sheet-equip">
+              <div class="sheet-equip-titulo">Acessório</div>
+              <div class="sheet-equip-corpo">
+                <div class="sheet-equip-info">
+                  <input type="text" name="attr_acessorio_nome" class="sheet-equip-nome" value="Sem Acessório" />
+                  <input type="text" name="attr_acessorio_desc" class="sheet-equip-desc" placeholder="Descrição" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- COLUNA 3: LAÇOS + RECURSOS ---------- -->
+      <div class="sheet-coluna">
+        <div class="sheet-painel">
+          <div class="sheet-painel-titulo">LAÇOS</div>
+          <div class="sheet-painel-corpo sheet-lacos">
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco1_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco1_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco1_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco1_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco1_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco2_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco2_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco2_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco2_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco2_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco3_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco3_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco3_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco3_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco3_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco4_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco4_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco4_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco4_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco4_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco5_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco5_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco5_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco5_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco5_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+            <div class="sheet-laco">
+              <input type="text" name="attr_laco6_nome" class="sheet-laco-nome" placeholder="Nome" />
+              <div class="sheet-laco-nivel"><span class="sheet-mini">Nível</span><span name="attr_laco6_nivel">0</span></div>
+              <div class="sheet-laco-emocoes">
+                <select name="attr_laco6_e1"><option value="">-</option><option>Admiração</option><option>Inferioridade</option></select>
+                <select name="attr_laco6_e2"><option value="">-</option><option>Lealdade</option><option>Desconfiança</option></select>
+                <select name="attr_laco6_e3"><option value="">-</option><option>Afeto</option><option>Ódio</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-painel">
+          <div class="sheet-painel-titulo">RECURSOS</div>
+          <div class="sheet-painel-corpo sheet-recursos">
+            <div class="sheet-rec">
+              <div class="sheet-rec-sigla">PV</div>
+              <span>Atual</span><input type="number" name="attr_pv_atual" value="40" />
+              <span>Crise</span><input type="number" name="attr_pv_crise" value="20" readonly />
+              <span>Total</span><input type="number" name="attr_pv_total" value="40" readonly />
+            </div>
+            <div class="sheet-rec sheet-rec-2">
+              <div class="sheet-rec-sigla">PM</div>
+              <span>Atual</span><input type="number" name="attr_pm_atual" value="40" />
+              <span>Total</span><input type="number" name="attr_pm_total" value="40" readonly />
+            </div>
+            <div class="sheet-rec sheet-rec-2">
+              <div class="sheet-rec-sigla">PI</div>
+              <span>Atual</span><input type="number" name="attr_pi_atual" value="6" />
+              <span>Total</span><input type="number" name="attr_pi_total" value="6" readonly />
+            </div>
+            <button type="action" name="act_descanso" class="sheet-btn-descanso" title="Recupera PV e PM e remove condições">Descanso</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== ABAS ============================== -->
+    <div class="sheet-abas">
+      <button type="action" name="act_abaacoes" class="sheet-aba sheet-aba-btn-acoes">Ações e Poderes</button>
+      <button type="action" name="act_abamagias" class="sheet-aba sheet-aba-btn-magias">Magias e Rituais</button>
+      <button type="action" name="act_abainventario" class="sheet-aba sheet-aba-btn-inventario">Inventário</button>
+      <button type="action" name="act_abadiario" class="sheet-aba sheet-aba-btn-diario">Diário</button>
+    </div>
+
+    <!-- ---------- ABA: AÇÕES E PODERES ---------- -->
+    <div class="sheet-conteudo sheet-conteudo-acoes">
+      <div class="sheet-busca">
+        <span class="sheet-busca-icone">&#128269;</span>
+        <input type="text" name="attr_busca_acoes" placeholder="procurar ação e poder" />
+      </div>
+      <div class="sheet-divisor"></div>
+
+      <div class="sheet-grade-2">
+        <div class="sheet-bloco">
+          <div class="sheet-bloco-titulo"><span>Ações</span></div>
+          <div class="sheet-acoes-cab"><span>Nome</span><span>Descrição</span></div>
+
+          <input type="hidden" name="attr_oculto_estudo" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoestudo" class="sheet-acao-nome">Estudo</button><div class="sheet-acao-desc">Faça um teste de [AST + AST] para examinar uma criatura.</div></div>
+
+          <input type="hidden" name="attr_oculto_ataque" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoataque" class="sheet-acao-nome">Ataque</button><div class="sheet-acao-desc">Ataque com sua arma corpo-a-corpo ou à distância.</div></div>
+
+          <input type="hidden" name="attr_oculto_guarda" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoguarda" class="sheet-acao-nome">Guarda</button><div class="sheet-acao-desc sheet-acao-desc-peq">Ganhe Resistência a todos os tipos de dano até o início de seu próximo turno. Você também pode proteger outra criatura; a criatura alvo não pode ser alvo de ataques corpo a corpo até o início do seu próximo turno.</div></div>
+
+          <input type="hidden" name="attr_oculto_feitico" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaofeitico" class="sheet-acao-nome">Feitiço</button><div class="sheet-acao-desc">Lance um dos feitiços que você conhece.</div></div>
+
+          <input type="hidden" name="attr_oculto_poder" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaopoder" class="sheet-acao-nome">Poder</button><div class="sheet-acao-desc">Você usa esta ação quando determinados poderes e efeitos exigem que você "use uma ação" para ativá-los.</div></div>
+
+          <input type="hidden" name="attr_oculto_inventario" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoinventario" class="sheet-acao-nome">Inventário</button><div class="sheet-acao-desc">Gaste Pontos de Inventário para criar e usar um remédio, elixir ou tônico.</div></div>
+
+          <input type="hidden" name="attr_oculto_objetivo" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoobjetivo" class="sheet-acao-nome">Objetivo</button><div class="sheet-acao-desc">Tente progredir em um objetivo da cena; isso exige testes ou um relógio.</div></div>
+
+          <input type="hidden" name="attr_oculto_impedimento" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoimpedimento" class="sheet-acao-nome">Impedimento</button><div class="sheet-acao-desc">Você força um oponente a ficar em posição desvantajosa.</div></div>
+
+          <input type="hidden" name="attr_oculto_equipamento" class="sheet-oculto" value="0" />
+          <div class="sheet-acao"><button type="action" name="act_acaoequipamento" class="sheet-acao-nome">Equipamento</button><div class="sheet-acao-desc sheet-acao-desc-peq">Você pode guardar um número qualquer de itens equipados na mochila, bem como retirar qualquer número de itens e equipá-los.</div></div>
+        </div>
+
+      <div class="sheet-coluna-classes">
+        <div class="sheet-bloco sheet-bloco-classes">
+          <div class="sheet-bloco-titulo">
+            <span>Classes</span>
+            <span class="sheet-nvmax">NV Max <input type="number" name="attr_nivel" class="sheet-nvmax-valor" value="0" min="0" title="Soma das classes; pode editar à mão" /></span>
+            <button type="action" name="act_addclasse" class="sheet-btn-mais" title="Adicionar classe">+</button>
+          </div>
+          <fieldset class="repeating_classes">
+            <input type="hidden" name="attr_oculto" class="sheet-oculto" value="0" />
+            <div class="sheet-classe">
+              <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+              <div class="sheet-classe-cab">
+                <input type="text" name="attr_nome" placeholder="Nome da classe" />
+                <select name="attr_bonus" class="sheet-classe-bonus" title="Bônus da classe (soma no PV, PM ou PI total)">
+                  <option value="" selected>Bônus da classe</option>
+                  <option value="pv">+5 PV</option>
+                  <option value="pm">+5 PM</option>
+                  <option value="pi">+2 PI</option>
+                </select>
+                <input type="text" name="attr_beneficio" placeholder="Benefício da classe" />
+                <span>NV</span>
+                <input type="number" name="attr_nivel" value="1" readonly title="Soma dos NP dos poderes desta classe" />
+                <button type="action" name="act_addpoder" class="sheet-btn-addpoder" title="Adicionar poder">+</button>
+              </div>
+              <!-- qtd = quantos poderes aparecem (0 a 10) -->
+              <input type="hidden" name="attr_qtd" class="sheet-qtd" value="1" />
+              <div class="sheet-poderes">
+                <div class="sheet-poder sheet-p1">
+                  <input type="hidden" name="attr_poder1_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder1_nome" /><span>NP</span><input type="number" name="attr_poder1_np" value="1" /><button type="action" name="act_mostrarpoder1" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder1" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder1" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder1_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p2">
+                  <input type="hidden" name="attr_poder2_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder2_nome" /><span>NP</span><input type="number" name="attr_poder2_np" value="1" /><button type="action" name="act_mostrarpoder2" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder2" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder2" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder2_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p3">
+                  <input type="hidden" name="attr_poder3_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder3_nome" /><span>NP</span><input type="number" name="attr_poder3_np" value="1" /><button type="action" name="act_mostrarpoder3" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder3" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder3" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder3_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p4">
+                  <input type="hidden" name="attr_poder4_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder4_nome" /><span>NP</span><input type="number" name="attr_poder4_np" value="1" /><button type="action" name="act_mostrarpoder4" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder4" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder4" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder4_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p5">
+                  <input type="hidden" name="attr_poder5_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder5_nome" /><span>NP</span><input type="number" name="attr_poder5_np" value="1" /><button type="action" name="act_mostrarpoder5" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder5" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder5" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder5_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p6">
+                  <input type="hidden" name="attr_poder6_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder6_nome" /><span>NP</span><input type="number" name="attr_poder6_np" value="1" /><button type="action" name="act_mostrarpoder6" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder6" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder6" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder6_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p7">
+                  <input type="hidden" name="attr_poder7_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder7_nome" /><span>NP</span><input type="number" name="attr_poder7_np" value="1" /><button type="action" name="act_mostrarpoder7" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder7" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder7" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder7_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p8">
+                  <input type="hidden" name="attr_poder8_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder8_nome" /><span>NP</span><input type="number" name="attr_poder8_np" value="1" /><button type="action" name="act_mostrarpoder8" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder8" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder8" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder8_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p9">
+                  <input type="hidden" name="attr_poder9_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder9_nome" /><span>NP</span><input type="number" name="attr_poder9_np" value="1" /><button type="action" name="act_mostrarpoder9" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder9" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder9" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder9_desc" placeholder="Descrição"></textarea>
+                </div>
+                <div class="sheet-poder sheet-p10">
+                  <input type="hidden" name="attr_poder10_fechado" class="sheet-poder-fechado" value="0" />
+                  <div class="sheet-poder-cab"><span>Nome do Poder</span><input type="text" name="attr_poder10_nome" /><span>NP</span><input type="number" name="attr_poder10_np" value="1" /><button type="action" name="act_mostrarpoder10" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button><button type="action" name="act_fecharpoder10" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button><button type="action" name="act_delpoder10" class="sheet-poder-del" title="Excluir este poder">&#10005;</button></div>
+                  <textarea name="attr_poder10_desc" placeholder="Descrição"></textarea>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <!-- Poderes Heroicos: não somam no nível; só liberados com uma classe no nível 10 -->
+        <div class="sheet-bloco sheet-bloco-heroicos">
+          <input type="hidden" name="attr_heroico_liberado" class="sheet-heroico-liberado" value="0" />
+          <div class="sheet-bloco-titulo">
+            <span>Poderes Heroicos</span>
+            <button type="action" name="act_addheroico" class="sheet-btn-mais" title="Adicionar poder heroico">+</button>
+          </div>
+          <div class="sheet-heroico-aviso">Disponível quando uma classe chegar ao nível 10. Poderes heroicos não contam no nível.</div>
+          <fieldset class="repeating_heroicos">
+            <input type="hidden" name="attr_oculto" class="sheet-oculto" value="0" />
+            <div class="sheet-heroico">
+              <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+              <input type="hidden" name="attr_fechado" class="sheet-poder-fechado" value="0" />
+              <div class="sheet-heroico-cab">
+                <input type="text" name="attr_nome" placeholder="Nome do Poder" />
+                <input type="text" name="attr_prereq" placeholder="Pré-Requisito" />
+                <button type="action" name="act_mostrar" class="sheet-btn-chat sheet-poder-chat" title="Mostrar no chat">&#128488;</button>
+                <button type="action" name="act_fechar" class="sheet-poder-seta" title="Mostrar/ocultar descrição"><span class="sheet-seta-cima">&#9650;</span><span class="sheet-seta-baixo">&#9660;</span></button>
+              </div>
+              <div class="sheet-heroico-corpo"><textarea name="attr_desc" placeholder="Descrição"></textarea></div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- ---------- ABA: MAGIAS E RITUAIS ---------- -->
+    <div class="sheet-conteudo sheet-conteudo-magias">
+      <div class="sheet-busca">
+        <span class="sheet-busca-icone">&#128269;</span>
+        <input type="text" name="attr_busca_magias" placeholder="procurar Magia" />
+      </div>
+      <div class="sheet-divisor"></div>
+
+      <div class="sheet-grade-magias">
+        <div class="sheet-coluna-magias">
+
+          <div class="sheet-bloco sheet-bloco-recolhivel">
+            <input type="checkbox" name="attr_magias_recolher" value="1" class="sheet-recolher" title="Recolher" />
+            <div class="sheet-bloco-titulo">
+              <input type="text" name="attr_magia_tipo" value="Tipo de magia" class="sheet-titulo-input" />
+              <div class="sheet-teste-magia">
+                <span><select name="attr_magia_a1"><option value="des">Des</option><option value="ast" selected>Ast</option><option value="vig">Vig</option><option value="von">Von</option></select>+<select name="attr_magia_a2"><option value="des">Des</option><option value="ast">Ast</option><option value="vig">Vig</option><option value="von" selected>Von</option></select></span>
+                <small>teste de magia</small>
+              </div>
+              <button type="action" name="act_addmagia" class="sheet-btn-mais" title="Adicionar magia">+</button>
+            </div>
+            <div class="sheet-bloco-corpo">
+              <fieldset class="repeating_magias">
+                <input type="hidden" name="attr_oculto" class="sheet-oculto" value="0" />
+                <div class="sheet-magia">
+                  <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+                  <!-- ofensivo=1: feitiço com teste (raio vermelho do livro). Mostra teste/dano e o botão vira "Ataque". -->
+                  <input type="hidden" name="attr_ofensivo" class="sheet-ofensivo-estado" value="0" />
+                  <div class="sheet-magia-l1">
+                    <span>Nome</span>
+                    <div class="sheet-nome-raio">
+                      <input type="text" name="attr_nome" />
+                      <label class="sheet-raio-rot" title="Feitiço ofensivo: precisa de teste"><input type="checkbox" name="attr_ofensivo" value="1" class="sheet-raio" /><img class="sheet-raio-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-ofensivo.png" alt="" /></label>
+                    </div>
+                    <span>PM</span><input type="text" name="attr_mp" />
+                    <span>Alvo</span><input type="text" name="attr_alvo" />
+                    <span>Duração</span><input type="text" name="attr_duracao" />
+                  </div>
+                  <div class="sheet-magia-l2">
+                    <span class="sheet-so-ataque">Dano RA +</span><input type="text" name="attr_dano" class="sheet-so-ataque" />
+                    <input type="text" name="attr_tipo_dano" placeholder="tipo de dano" class="sheet-so-ataque" />
+                    <button type="action" name="act_lancar" class="sheet-btn-rolar" title="Gasta o PM; se ofensivo, rola o teste de Magia"><span class="sheet-txt-lancar">Lançar &#10022;</span><span class="sheet-txt-ataque">Ataque &#127922;</span></button>
+                  </div>
+                  <span class="sheet-magia-rot">Descrição</span>
+                  <textarea name="attr_desc"></textarea>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="sheet-bloco sheet-bloco-recolhivel">
+            <input type="checkbox" name="attr_quim_recolher" value="1" class="sheet-recolher" title="Recolher" />
+            <div class="sheet-bloco-titulo">
+              <span>Feitiços Quiméricos</span>
+              <div class="sheet-teste-magia">
+                <span><select name="attr_quim_a1"><option value="des">Des</option><option value="ast" selected>Ast</option><option value="vig">Vig</option><option value="von">Von</option></select>+<select name="attr_quim_a2"><option value="des">Des</option><option value="ast">Ast</option><option value="vig">Vig</option><option value="von" selected>Von</option></select></span>
+                <small>teste de magia</small>
+              </div>
+              <div class="sheet-memorizados"><span><span name="attr_quim_qtd">0</span>/<input type="number" name="attr_quim_max" value="5" /></span><small>Memorizados</small></div>
+              <button type="action" name="act_addquimerico" class="sheet-btn-mais" title="Adicionar feitiço quimérico">+</button>
+            </div>
+            <div class="sheet-bloco-corpo">
+              <fieldset class="repeating_quimericos">
+                <input type="hidden" name="attr_oculto" class="sheet-oculto" value="0" />
+                <div class="sheet-magia">
+                  <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+                  <!-- ofensivo=1: feitiço com teste (raio vermelho do livro). Mostra teste/dano e o botão vira "Ataque". -->
+                  <input type="hidden" name="attr_ofensivo" class="sheet-ofensivo-estado" value="0" />
+                  <div class="sheet-magia-l1">
+                    <span>Nome</span>
+                    <div class="sheet-nome-raio">
+                      <input type="text" name="attr_nome" />
+                      <label class="sheet-raio-rot" title="Feitiço ofensivo: precisa de teste"><input type="checkbox" name="attr_ofensivo" value="1" class="sheet-raio" /><img class="sheet-raio-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-ofensivo.png" alt="" /></label>
+                    </div>
+                    <span>PM</span><input type="text" name="attr_mp" />
+                    <span>Alvo</span><input type="text" name="attr_alvo" />
+                    <span>Duração</span><input type="text" name="attr_duracao" />
+                  </div>
+                  <div class="sheet-magia-l2">
+                    <span class="sheet-so-ataque">Dano RA +</span><input type="text" name="attr_dano" class="sheet-so-ataque" />
+                    <input type="text" name="attr_tipo_dano" placeholder="tipo de dano" class="sheet-so-ataque" />
+                    <button type="action" name="act_lancar" class="sheet-btn-rolar" title="Gasta o PM; se ofensivo, rola o teste de Magia"><span class="sheet-txt-lancar">Lançar &#10022;</span><span class="sheet-txt-ataque">Ataque &#127922;</span></button>
+                  </div>
+                  <span class="sheet-magia-rot">Descrição</span>
+                  <textarea name="attr_desc"></textarea>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-bloco sheet-bloco-recolhivel sheet-bloco-rituais">
+          <input type="checkbox" name="attr_rituais_recolher" value="1" class="sheet-recolher" title="Recolher" />
+          <div class="sheet-bloco-titulo">
+            <span>Rituais</span>
+            <button type="action" name="act_ritualiniciar" class="sheet-btn-ritual" title="Preencher um novo ritual">Começar Ritual</button>
+          </div>
+          <div class="sheet-bloco-corpo">
+
+            <!-- Formulário de novo ritual: aparece quando ritual_form = 1 (botão Começar Ritual) -->
+            <input type="hidden" name="attr_ritual_form" class="sheet-ritual-form-estado" value="0" />
+            <div class="sheet-ritual-form">
+              <div class="sheet-ritual-form-titulo">
+                <span>Novo Ritual</span>
+                <button type="action" name="act_ritualfechar" class="sheet-ritual-fechar" title="Fechar">&#10005;</button>
+              </div>
+              <div class="sheet-ritual-form-corpo">
+                <label class="sheet-ritual-check"><input type="checkbox" name="attr_ritual_novo_conflito" value="1" /><span>Durante conflito <small>(cria um relógio)</small></span></label>
+                <span class="sheet-ritual-rot">Nome</span>
+                <input type="text" name="attr_ritual_novo_nome" placeholder="Ritual para..." />
+                <span class="sheet-ritual-rot">Descreva o ritual</span>
+                <textarea name="attr_ritual_novo_desc" placeholder="O que o ritual faz e qual área ou criaturas afeta"></textarea>
+                <div class="sheet-ritual-grade">
+                  <div>
+                    <span class="sheet-ritual-rot">Disciplina</span>
+                    <select name="attr_ritual_novo_disciplina">
+                      <option value="" selected>-</option>
+                      <option value="arcanismo">Arcanismo (VON + VON)</option>
+                      <option value="elementalismo">Elementalismo (AST + VON)</option>
+                      <option value="entropismo">Entropismo (AST + VON)</option>
+                      <option value="espiritualismo">Espiritualismo (AST + VON)</option>
+                      <option value="quimerismoast">Quimerismo (AST + VON)</option>
+                      <option value="quimerismovig">Quimerismo (VIG + VON)</option>
+                      <option value="ritualismo">Ritualismo (AST + VON)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span class="sheet-ritual-rot">Potência</span>
+                    <select name="attr_ritual_novo_potencia">
+                      <option value="" selected>-</option>
+                      <option value="menor">Menor (20 PM, ND 7)</option>
+                      <option value="media">Média (30 PM, ND 10)</option>
+                      <option value="maior">Maior (40 PM, ND 13)</option>
+                      <option value="extrema">Extrema (50 PM, ND 16)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span class="sheet-ritual-rot">Área</span>
+                    <select name="attr_ritual_novo_area">
+                      <option value="" selected>-</option>
+                      <option value="individual">Individual (×1)</option>
+                      <option value="pequena">Pequena (×2)</option>
+                      <option value="grande">Grande (×3)</option>
+                      <option value="enorme">Enorme (×4)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="sheet-ritual-check"><input type="checkbox" name="attr_ritual_novo_ingrediente" value="1" /><span>Ingrediente raro <small>(custo de PM pela metade)</small></span></label>
+
+                <input type="hidden" name="attr_ritual_novo_pronto" class="sheet-ritual-pronto" value="0" />
+                <input type="hidden" name="attr_ritual_novo_conflito" class="sheet-ritual-conflito-estado" value="0" />
+                <span class="sheet-ritual-resumo" name="attr_ritual_novo_resumo">Escolha disciplina, potência e área</span>
+                <div class="sheet-ritual-acoes">
+                  <button type="action" name="act_ritualcomecar" class="sheet-btn-ritual-ok" title="Gasta o PM e rola o teste de Magia contra o ND">
+                    <span class="sheet-txt-ritual-lancar">Lançar ritual <small name="attr_ritual_novo_teste"></small></span>
+                    <span class="sheet-txt-ritual-relogio">Iniciar relógio</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rituais lançados com sucesso de PM -->
+            <div class="sheet-ritual-sub">Rituais Ativos</div>
+            <input type="hidden" name="attr_rit_ativos_qtd" class="sheet-lista-qtd" value="0" />
+            <div class="sheet-ritual-vazio">Nenhum ritual ativo</div>
+            <fieldset class="repeating_ritativos">
+              <div class="sheet-ritual-item">
+                <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+                <div class="sheet-ritual-item-info">
+                  <span class="sheet-ritual-item-nome" name="attr_nome"></span>
+                  <span class="sheet-ritual-item-sub" name="attr_resumo"></span>
+                  <span class="sheet-ritual-item-desc" name="attr_desc"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Rituais durante conflitos: relógio de 4, 6 ou 8 seções -->
+            <div class="sheet-ritual-sub">Rituais em Andamento</div>
+            <input type="hidden" name="attr_rit_conflito_qtd" class="sheet-lista-qtd" value="0" />
+            <div class="sheet-ritual-vazio">Nenhum ritual em andamento</div>
+            <fieldset class="repeating_ritconflito">
+              <div class="sheet-ritual-item sheet-ritual-item-relogio">
+                <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+                <div class="sheet-ritual-item-info">
+                  <span class="sheet-ritual-item-nome" name="attr_nome"></span>
+                  <span class="sheet-ritual-item-sub" name="attr_resumo"></span>
+                </div>
+                <input type="hidden" name="attr_relogio_max" class="sheet-rel-max" value="4" />
+                <input type="hidden" name="attr_relogio" class="sheet-rel-val" value="0" />
+                <div class="sheet-relogio" title="Relógio do ritual"><span><span name="attr_relogio">0</span>/<span name="attr_relogio_max">4</span></span></div>
+                <div class="sheet-rel-btns">
+                  <button type="action" name="act_relmenos" class="sheet-rel-btn" title="Apagar uma seção">&#8722;</button>
+                  <button type="action" name="act_relmais" class="sheet-rel-btn" title="Preencher uma seção">+</button>
+                </div>
+                <button type="action" name="act_concluir" class="sheet-btn-concluir" title="Gasta o PM e rola o teste de Magia">Concluir ritual</button>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ABA: INVENTÁRIO ---------- -->
+    <div class="sheet-conteudo sheet-conteudo-inventario">
+      <div class="sheet-busca-linha">
+        <div class="sheet-busca">
+          <span class="sheet-busca-icone">&#128269;</span>
+          <input type="text" name="attr_busca_inv" placeholder="procurar inventário" />
+        </div>
+        <div class="sheet-zenite">
+          <span>Zênite</span>
+          <div class="sheet-zenite-campo"><input type="number" name="attr_zenite" value="0" /><span>z</span></div>
+        </div>
+      </div>
+      <div class="sheet-divisor"></div>
+
+      <div class="sheet-grade-2">
+        <div class="sheet-bloco">
+          <div class="sheet-bloco-titulo"><span>Consumíveis</span></div>
+          <div class="sheet-pi-ctrl">
+            <span class="sheet-pi-sigla">PI</span>
+            <button type="action" name="act_pisub" class="sheet-pi-btn">Sub</button>
+            <input type="number" name="attr_inv_qtd" value="1" min="0" />
+            <button type="action" name="act_piadi" class="sheet-pi-btn">Adi</button>
+            <span class="sheet-pi-total"><span name="attr_pi_atual">6</span>/<span name="attr_pi_total">6</span></span>
+          </div>
+          <div class="sheet-acoes-cab sheet-cons-cab"><span>Nome</span><span>Descrição</span></div>
+
+          <input type="hidden" name="attr_oculto_elixir" class="sheet-oculto" value="0" />
+          <div class="sheet-cons"><span class="sheet-cons-icone"><img class="sheet-cons-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Elixir.png" alt="" /></span><span class="sheet-cons-nome">Elixir</span><span class="sheet-cons-desc">Uma criatura recupera 50 PM.</span><button type="action" name="act_usarelixir" class="sheet-cons-custo" title="Usar (gasta PI)">3 PI</button></div>
+
+          <input type="hidden" name="attr_oculto_remedio" class="sheet-oculto" value="0" />
+          <div class="sheet-cons"><span class="sheet-cons-icone"><img class="sheet-cons-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Remedio.png" alt="" /></span><span class="sheet-cons-nome">Remédio</span><span class="sheet-cons-desc">Uma criatura recupera 50 PV.</span><button type="action" name="act_usarremedio" class="sheet-cons-custo" title="Usar (gasta PI)">3 PI</button></div>
+
+          <input type="hidden" name="attr_oculto_tonico" class="sheet-oculto" value="0" />
+          <div class="sheet-cons"><span class="sheet-cons-icone"><img class="sheet-cons-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Tonico.png" alt="" /></span><span class="sheet-cons-nome">Tônico</span><span class="sheet-cons-desc">Uma criatura se recupera de todas as condições.</span><button type="action" name="act_usartonico" class="sheet-cons-custo" title="Usar (gasta PI)">2 PI</button></div>
+
+          <input type="hidden" name="attr_oculto_fragmento" class="sheet-oculto" value="0" />
+          <div class="sheet-cons"><span class="sheet-cons-icone"><img class="sheet-cons-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Fragmento-elemental.png" alt="" /></span><span class="sheet-cons-nome">Fragmento elemental</span><span class="sheet-cons-desc">Você causa 10 pontos de dano de um tipo à sua escolha a uma criatura que você possa ver.</span><button type="action" name="act_usarfragmento" class="sheet-cons-custo" title="Usar (gasta PI)">2 PI</button></div>
+
+          <input type="hidden" name="attr_oculto_barraca" class="sheet-oculto" value="0" />
+          <div class="sheet-cons"><span class="sheet-cons-icone"><img class="sheet-cons-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Barraca-Magica.png" alt="" /></span><span class="sheet-cons-nome">Barraca mágica</span><span class="sheet-cons-desc">Permite que o grupo descanse nos ermos.</span><button type="action" name="act_usarbarraca" class="sheet-cons-custo" title="Usar (gasta PI)">4 PI</button></div>
+        </div>
+
+        <div class="sheet-bloco">
+          <div class="sheet-bloco-titulo">
+            <span>Mochila</span>
+            <button type="action" name="act_additem" class="sheet-btn-mais" title="Adicionar item">+</button>
+          </div>
+          <fieldset class="repeating_mochila">
+            <input type="hidden" name="attr_oculto" class="sheet-oculto" value="0" />
+            <div class="sheet-item">
+              <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+              <div class="sheet-item-esq">
+                <div class="sheet-item-nome"><button type="action" name="act_mostrar" class="sheet-btn-chat" title="Mostrar no chat">&#128488;</button><input type="text" name="attr_nome" placeholder="Nome" /></div>
+                <input type="text" name="attr_tipo" placeholder="tipo de item" />
+              </div>
+              <textarea name="attr_desc" placeholder="Descrição"></textarea>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ABA: DIÁRIO ---------- -->
+    <div class="sheet-conteudo sheet-conteudo-diario">
+      <div class="sheet-divisor"></div>
+      <div class="sheet-grade-diario">
+        <div class="sheet-bloco sheet-bloco-diario">
+          <div class="sheet-bloco-titulo"><span>Diário</span></div>
+          <textarea name="attr_diario" class="sheet-diario"></textarea>
+        </div>
+        <div class="sheet-bloco sheet-bloco-diario">
+          <div class="sheet-bloco-titulo"><span>Peculiaridades</span></div>
+          <textarea name="attr_peculiaridades" class="sheet-diario"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ABA: CONFIGURAÇÕES (engrenagem) ---------- -->
+    <div class="sheet-conteudo sheet-conteudo-config">
+      <div class="sheet-divisor"></div>
+      <div class="sheet-bloco">
+        <div class="sheet-bloco-titulo"><span>Configurações</span></div>
+        <div class="sheet-config">
+          <span>Bônus de PV (classes, poderes)</span><input type="number" name="attr_pv_bonus" value="0" />
+          <span>Bônus de PM (classes, poderes)</span><input type="number" name="attr_pm_bonus" value="0" />
+          <span>Bônus de PI (classes, poderes)</span><input type="number" name="attr_pi_bonus" value="0" />
+          <span>Bônus de DEF (escudo, poderes)</span><input type="number" name="attr_def_bonus" value="0" />
+          <span>Bônus de DEF. M (escudo, poderes)</span><input type="number" name="attr_defm_bonus" value="0" />
+          <span>Bônus de Iniciativa (poderes)</span><input type="number" name="attr_ini_bonus" value="0" />
+        </div>
+        <p class="sheet-config-nota">PV total = 5 &#215; VIG base + nível + bônus + 5 por classe com "+5 PV". PM total = 5 &#215; VON base + nível + bônus + 5 por classe com "+5 PM". PI total = 6 + bônus + 2 por classe com "+2 PI".
+          DEF = dado atual de DES (ou valor fixo da armadura) + bônus. DEF. M = dado atual de AST + bônus.</p>
+      </div>
+    </div>
+
+    <div class="sheet-rodape"><img class="sheet-rodape-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Logo-OrladoDragao2024.png" alt="" /> Ficha produzida por Orla do Dragão</div>
+  </div>
+
+  <!-- ============================== FICHA DE NPC ============================== -->
+  <div class="sheet-moldura-npc">
+
+    <div class="sheet-npc-topo">
+      <div class="sheet-logo">
+        <img class="sheet-logo-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Logo-Fabula-Ultima.png" alt="Fabula Ultima TTJRPG" />
+      </div>
+      <div class="sheet-npc-topo-dir">
+        <div class="sheet-modo-btns">
+          <button type="action" name="act_modopc" class="sheet-btn-modo sheet-btn-modo-pc">PC</button>
+          <button type="action" name="act_modonpc" class="sheet-btn-modo sheet-btn-modo-npc">NPC</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-npc-folha">
+
+      <!-- Perfil -->
+      <div class="sheet-npc-perfil">
+        <div class="sheet-npc-foto" title="Defina o avatar em Bio e Info / Editar"><span>&#128247;</span><img name="attr_character_avatar" alt="" /></div>
+        <div class="sheet-npc-info">
+          <div class="sheet-npc-nome-linha">
+            <input type="text" name="attr_npc_nome" class="sheet-npc-nome" placeholder="Nome da Criatura" />
+            <input type="number" name="attr_npc_nivel" class="sheet-npc-nv" placeholder="NV" />
+            <input type="text" name="attr_npc_tipo" class="sheet-npc-tipo" placeholder="Tipo" />
+            <select name="attr_npc_patamar" class="sheet-npc-patamar" title="Patamar">
+              <option value="" selected>Patamar</option>
+              <option>Soldado</option><option>Elite</option>
+              <option>Campeão (2)</option><option>Campeão (3)</option><option>Campeão (4)</option><option>Campeão (5)</option><option>Campeão (6)</option>
+            </select>
+            <input type="number" name="attr_npc_pu" class="sheet-npc-pu" placeholder="PU" min="0" title="Pontos de Ultima" />
+          </div>
+          <textarea name="attr_npc_desc" class="sheet-npc-desc" placeholder="Descrição"></textarea>
+          <textarea name="attr_npc_tracos" class="sheet-npc-tracos" placeholder="Traços Típicos"></textarea>
+        </div>
+      </div>
+
+      <!-- Atributos, PV, PM, Iniciativa -->
+      <div class="sheet-npc-stats">
+        <div class="sheet-npc-cel"><button type="action" name="act_npctestedes" class="sheet-npc-rot" title="Testar Destreza">DES</button>
+          <select name="attr_npc_des"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
+        <div class="sheet-npc-cel"><button type="action" name="act_npctesteast" class="sheet-npc-rot" title="Testar Astúcia">AST</button>
+          <select name="attr_npc_ast"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
+        <div class="sheet-npc-cel"><button type="action" name="act_npctestevig" class="sheet-npc-rot" title="Testar Vigor">VIG</button>
+          <select name="attr_npc_vig"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
+        <div class="sheet-npc-cel"><button type="action" name="act_npctestevon" class="sheet-npc-rot" title="Testar Vontade">VON</button>
+          <select name="attr_npc_von"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
+
+        <div class="sheet-npc-cel sheet-npc-sigla">PV</div>
+        <div class="sheet-npc-rec sheet-npc-pv"><span>PV Atual</span><input type="number" name="attr_npc_pv_atual" value="0" /></div>
+        <div class="sheet-npc-rec sheet-npc-pv"><span>Crise</span><input type="number" name="attr_npc_pv_crise" value="0" readonly /></div>
+        <div class="sheet-npc-rec sheet-npc-pv"><span>PV Max</span><input type="number" name="attr_npc_pv_max" value="0" /></div>
+
+        <div class="sheet-npc-cel sheet-npc-sigla">PM</div>
+        <div class="sheet-npc-rec sheet-npc-pm"><span>PM Atual</span><input type="number" name="attr_npc_pm_atual" value="0" /></div>
+        <div class="sheet-npc-rec sheet-npc-pm"><span>PM Max</span><input type="number" name="attr_npc_pm_max" value="0" /></div>
+
+        <div class="sheet-npc-cel sheet-npc-ini"><span class="sheet-npc-rot">Iniciativa</span><input type="number" name="attr_npc_iniciativa" value="0" /></div>
+      </div>
+
+      <!-- Defesas e afinidades: - / VU vulnerável / RE resistente / IM imune / AB absorve -->
+      <div class="sheet-npc-defesas">
+        <div class="sheet-npc-cel"><span class="sheet-npc-rot">DEF</span><input type="number" name="attr_npc_def" value="8" /></div>
+        <div class="sheet-npc-cel"><span class="sheet-npc-rot">DEF.M</span><input type="number" name="attr_npc_defm" value="8" /></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Físico"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-fisico.png" alt="" /></span><select name="attr_npc_afin_fisico"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Ar"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-ar.png" alt="" /></span><select name="attr_npc_afin_ar"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Raio"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-raio.png" alt="" /></span><select name="attr_npc_afin_raio"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Trevas"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-trevas.png" alt="" /></span><select name="attr_npc_afin_trevas"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Terra"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-terra.png" alt="" /></span><select name="attr_npc_afin_terra"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Fogo"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-fogo.png" alt="" /></span><select name="attr_npc_afin_fogo"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Gelo"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-gelo.png" alt="" /></span><select name="attr_npc_afin_gelo"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Luz"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-luz.png" alt="" /></span><select name="attr_npc_afin_luz"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+        <div class="sheet-npc-cel sheet-npc-afin" title="Veneno"><span class="sheet-npc-icone"><img class="sheet-icone" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-veneno.png" alt="" /></span><select name="attr_npc_afin_veneno"><option value="">-</option><option>VU</option><option>RE</option><option>IM</option><option>AB</option></select></div>
+      </div>
+
+      <!-- Condições (cada uma reduz um passo do dado nas rolagens do NPC) -->
+      <div class="sheet-npc-conds">
+        <span class="sheet-npc-conds-rot">Condições:</span>
+        <label><input type="checkbox" name="attr_npc_cond_lento" value="1" /><span>Lento</span></label>
+        <label><input type="checkbox" name="attr_npc_cond_atordoado" value="1" /><span>Atordoado</span></label>
+        <label><input type="checkbox" name="attr_npc_cond_enfurecido" value="1" /><span>Enfurecido</span></label>
+        <label><input type="checkbox" name="attr_npc_cond_fraco" value="1" /><span>Fraco</span></label>
+        <label><input type="checkbox" name="attr_npc_cond_abalado" value="1" /><span>Abalado</span></label>
+        <label><input type="checkbox" name="attr_npc_cond_envenenado" value="1" /><span>Envenenado</span></label>
+      </div>
+
+      <!-- Equipamento do NPC -->
+      <div class="sheet-npc-equip">
+        <span>Equipamento:</span>
+        <input type="text" name="attr_npc_equipamento" />
+      </div>
+
+      <!-- Ataques Básicos -->
+      <div class="sheet-npc-secao">
+        <div class="sheet-npc-secao-titulo"><span>Ataques Básicos</span>
+          <button type="action" name="act_addnpcataque" class="sheet-npc-mais" title="Adicionar ataque">+</button></div>
+        <fieldset class="repeating_npcataques">
+          <div class="sheet-npc-item">
+            <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+            <button type="action" name="act_atacar" class="sheet-npc-dado" title="Rolar ataque">&#127922;</button>
+            <div class="sheet-npc-item-corpo">
+              <div class="sheet-npc-linha">
+                <input type="text" name="attr_nome" class="sheet-npc-item-nome" placeholder="Nome do Ataque" />
+                <span class="sheet-npc-los">&#9670;</span>
+                <select name="attr_a1" class="sheet-npc-atr"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>
+                <b>+</b>
+                <select name="attr_a2" class="sheet-npc-atr"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>
+                <b>+</b>
+                <input type="number" name="attr_prec" class="sheet-npc-num" placeholder="1" />
+                <span class="sheet-npc-los">&#9670;</span>
+                <b>RA +</b>
+                <input type="number" name="attr_dano" class="sheet-npc-num" placeholder="20" />
+                <b>de dano</b>
+                <select name="attr_tipo" class="sheet-npc-tipo-dano"><option>físico</option><option>ar</option><option>raio</option><option>trevas</option><option>terra</option><option>fogo</option><option>gelo</option><option>luz</option><option>veneno</option></select>
+                <span class="sheet-npc-los">&#9670;</span>
+                <select name="attr_alcance" class="sheet-npc-alcance"><option>corpo-a-corpo</option><option>à distância</option></select>
+              </div>
+              <textarea name="attr_desc" placeholder="Descrição"></textarea>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Feitiços -->
+      <div class="sheet-npc-secao">
+        <div class="sheet-npc-secao-titulo"><span>Feitiços</span>
+          <button type="action" name="act_addnpcfeitico" class="sheet-npc-mais" title="Adicionar feitiço">+</button></div>
+        <fieldset class="repeating_npcfeiticos">
+          <div class="sheet-npc-item">
+            <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+            <!-- ofensivo=1: feitiço com teste. Sem marcar, o botão só gasta o PM. -->
+            <input type="hidden" name="attr_ofensivo" class="sheet-ofensivo-estado" value="0" />
+            <button type="action" name="act_lancar" class="sheet-npc-dado" title="Lançar (gasta PM; se ofensivo, rola o teste)"><span class="sheet-txt-lancar">&#10022;</span><span class="sheet-txt-ataque">&#127922;</span></button>
+            <div class="sheet-npc-item-corpo">
+              <div class="sheet-npc-linha">
+                <div class="sheet-nome-raio sheet-npc-item-nome">
+                  <input type="text" name="attr_nome" placeholder="Nome do Feitiço" />
+                  <label class="sheet-raio-rot" title="Feitiço ofensivo: precisa de teste"><input type="checkbox" name="attr_ofensivo" value="1" class="sheet-raio" /><img class="sheet-raio-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/fu-icone-ofensivo.png" alt="" /></label>
+                </div>
+                <span class="sheet-npc-los sheet-so-ataque">&#9670;</span>
+                <select name="attr_a1" class="sheet-npc-atr sheet-so-ataque"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>
+                <b class="sheet-so-ataque">+</b>
+                <select name="attr_a2" class="sheet-npc-atr sheet-so-ataque"><option value="des">DES</option><option value="ast">AST</option><option value="vig" selected>VIG</option><option value="von">VON</option></select>
+                <b class="sheet-so-ataque">+</b>
+                <input type="number" name="attr_prec" class="sheet-npc-num sheet-so-ataque" placeholder="1" />
+                <span class="sheet-npc-los sheet-so-ataque">&#9670;</span>
+                <b class="sheet-so-ataque">RA +</b>
+                <input type="number" name="attr_dano" class="sheet-npc-num sheet-so-ataque" placeholder="20" title="Deixe vazio se o feitiço não causa dano" />
+                <b class="sheet-so-ataque">de dano</b>
+                <select name="attr_tipo" class="sheet-npc-tipo-dano sheet-so-ataque"><option>físico</option><option>ar</option><option>raio</option><option>trevas</option><option>terra</option><option>fogo</option><option>gelo</option><option>luz</option><option>veneno</option></select>
+                <span class="sheet-npc-los">&#9670;</span>
+                <input type="text" name="attr_custo" class="sheet-npc-custo" placeholder="custo" />
+                <span class="sheet-npc-los">&#9670;</span>
+                <input type="text" name="attr_alvo" class="sheet-npc-alvo" placeholder="uma criatura" />
+                <span class="sheet-npc-los">&#9670;</span>
+                <input type="text" name="attr_duracao" class="sheet-npc-duracao" placeholder="Instantânea" />
+              </div>
+              <textarea name="attr_desc" placeholder="Descrição"></textarea>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Regras Especiais -->
+      <div class="sheet-npc-secao">
+        <div class="sheet-npc-secao-titulo"><span>Regras Especiais</span>
+          <button type="action" name="act_addnpcregra" class="sheet-npc-mais" title="Adicionar regra especial">+</button></div>
+        <fieldset class="repeating_npcregras">
+          <div class="sheet-npc-item">
+            <input type="hidden" name="attr_apagar" class="sheet-apagar-estado" value="0" /><div class="sheet-apagar"><button type="action" name="act_apagar" class="sheet-btn-apagar" title="Excluir">&#10005;</button><button type="action" name="act_apagarsim" class="sheet-btn-apagar-sim" title="Confirmar exclusão">Excluir?</button><button type="action" name="act_apagarnao" class="sheet-btn-apagar-nao" title="Cancelar">Não</button></div>
+            <button type="action" name="act_mostrar" class="sheet-npc-dado" title="Mostrar no chat">&#128488;</button>
+            <div class="sheet-npc-item-corpo">
+              <div class="sheet-npc-linha">
+                <input type="text" name="attr_nome" class="sheet-npc-item-nome" placeholder="Habilidade" />
+              </div>
+              <textarea name="attr_desc" placeholder="Descrição"></textarea>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="sheet-rodape"><img class="sheet-rodape-img" src="https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Fabula-Ultima-PT-BR/images/Logo-OrladoDragao2024.png" alt="" /> Ficha produzida por Orla do Dragão</div>
+  </div>
+</div>
+
+<!-- ============================== ROLL TEMPLATE ============================== -->
+<rolltemplate class="sheet-rolltemplate-fu">
+  <div class="sheet-rt">
+    <div class="sheet-rt-cab">
+      <span class="sheet-rt-avatar">{{#avatar}}{{avatar}}{{/avatar}}</span>
+      <span class="sheet-rt-titulo">{{name}}{{#raio}} <span class="sheet-rt-raio">{{raio}}</span>{{/raio}}</span>
+    </div>
+    <div class="sheet-rt-corpo">
+      {{#sub}}<div class="sheet-rt-sub">{{sub}}</div>{{/sub}}
+      {{#classe}}<div class="sheet-rt-linha"><span class="sheet-rt-rot">Classe</span><span class="sheet-rt-campo sheet-rt-grande">{{classe}}</span><span class="sheet-rt-rot">NP</span><span class="sheet-rt-campo sheet-rt-np">{{np}}</span></div>{{/classe}}
+      {{#tipoitem}}<div class="sheet-rt-linha"><span class="sheet-rt-rot">Tipo</span><span class="sheet-rt-campo sheet-rt-grande">{{tipoitem}}</span></div>{{/tipoitem}}
+      {{#custopi}}<div class="sheet-rt-linha"><span class="sheet-rt-rot">Custo</span><span class="sheet-rt-campo sheet-rt-grande">{{custopi}}</span></div>{{/custopi}}
+      {{#pm}}<div class="sheet-rt-linha"><span class="sheet-rt-rot">PM</span><span class="sheet-rt-campo sheet-rt-np">{{pm}}</span><span class="sheet-rt-rot">Alvo</span><span class="sheet-rt-campo sheet-rt-cheio">{{alvo}}</span></div>
+      <div class="sheet-rt-linha"><span class="sheet-rt-rot">Dura&ccedil;&atilde;o</span><span class="sheet-rt-campo sheet-rt-cheio">{{duracao}}</span></div>{{/pm}}
+      {{#disciplina}}<div class="sheet-rt-linha"><span class="sheet-rt-rot sheet-rt-rot-dir">Disciplina</span><span class="sheet-rt-campo sheet-rt-cheio">{{disciplina}}</span></div>
+      <div class="sheet-rt-linha"><span class="sheet-rt-rot sheet-rt-rot-dir">Pot&ecirc;ncia</span><span class="sheet-rt-campo sheet-rt-cheio">{{potencia}}</span></div>
+      <div class="sheet-rt-linha"><span class="sheet-rt-rot sheet-rt-rot-dir">&Aacute;rea</span><span class="sheet-rt-campo sheet-rt-cheio">{{area}}</span></div>{{/disciplina}}
+      {{#d1}}
+      <div class="sheet-rt-teste">
+        <span class="sheet-rt-rot sheet-rt-rot-teste">{{rotteste}}</span>
+        <span class="sheet-rt-dcol"><span class="sheet-rt-dbox">{{d1}}</span><span class="sheet-rt-drot">{{a1}}</span></span>
+        <span class="sheet-rt-op">+</span>
+        <span class="sheet-rt-dcol"><span class="sheet-rt-dbox">{{computed::d2}}</span><span class="sheet-rt-drot">{{a2}}{{#rollTotal() q 1}}DES{{/rollTotal() q 1}}{{#rollTotal() q 2}}AST{{/rollTotal() q 2}}{{#rollTotal() q 3}}VIG{{/rollTotal() q 3}}{{#rollTotal() q 4}}VON{{/rollTotal() q 4}}</span></span>
+        {{#bonus}}<span class="sheet-rt-op">+</span><span class="sheet-rt-dcol"><span class="sheet-rt-dbox">{{bonus}}</span><span class="sheet-rt-drot">B&Ocirc;NUS</span></span>{{/bonus}}
+        <span class="sheet-rt-op">=</span>
+        <span class="sheet-rt-dcol"><span class="sheet-rt-dbox">{{computed::total}}</span><span class="sheet-rt-drot">TOTAL</span></span>
+      </div>
+      {{/d1}}
+      {{#passou}}<div class="sheet-rt-linha"><span class="sheet-rt-rot sheet-rt-rot-dir">Sucesso?</span><span class="sheet-rt-campo sheet-rt-cheio">{{#rollTotal() computed::passou 1}}Sim (ND {{nd}}){{/rollTotal() computed::passou 1}}{{#^rollTotal() computed::passou 1}}N&atilde;o (ND {{nd}}){{/^rollTotal() computed::passou 1}}</span></div>{{/passou}}
+      {{#custorit}}<div class="sheet-rt-linha"><span class="sheet-rt-rot sheet-rt-rot-dir">Custo</span><span class="sheet-rt-campo sheet-rt-cheio">{{custorit}}</span></div>{{/custorit}}
+      {{#dano}}<div class="sheet-rt-dano"><span class="sheet-rt-rot sheet-rt-rot-teste">Dano</span><span class="sheet-rt-dbox">{{computed::dano}}</span><span class="sheet-rt-tipo">{{tipo}}</span></div>{{/dano}}
+      {{#desc}}<div class="sheet-rt-desc">{{desc}}</div>{{/desc}}
+      {{#rodape}}<div class="sheet-rt-info">{{rodape}}</div>{{/rodape}}
+      {{#pmgasto}}
+      {{#^rollTotal() computed::sempm 1}}<div class="sheet-rt-info">{{computed::pmgasto}} PM gastos{{#alvos}} ({{alvos}} alvos){{/alvos}} &#8226; restam {{computed::pmresto}}</div>{{/^rollTotal() computed::sempm 1}}
+      {{#rollTotal() computed::sempm 1}}<div class="sheet-rt-falha">PM insuficiente: precisa de {{computed::pmgasto}}, tem {{computed::pmresto}}. Nada foi gasto.</div>{{/rollTotal() computed::sempm 1}}
+      {{/pmgasto}}
+      {{#rollTotal() computed::critico 1}}<div class="sheet-rt-critico">SUCESSO CR&Iacute;TICO! Voc&ecirc; ganha uma Oportunidade.</div>{{/rollTotal() computed::critico 1}}
+      {{#rollTotal() computed::falha 1}}<div class="sheet-rt-falha">FALHA CR&Iacute;TICA! O Mestre ganha uma Oportunidade.</div>{{/rollTotal() computed::falha 1}}
+    </div>
+  </div>
+</rolltemplate>
+
+<!-- ============================== SHEET WORKERS ============================== -->
+<script type="text/worker">
+  'use strict';
+
+  const ATRS = ['des', 'ast', 'vig', 'von'];
+  const ROTULO = { des: 'DES', ast: 'AST', vig: 'VIG', von: 'VON' };
+  // Cada condição reduz o dado em um passo (d12 -> d10 -> d8 -> d6, mínimo d6).
+  const CONDS = {
+    des: ['cond_lento', 'cond_enfurecido'],
+    ast: ['cond_atordoado', 'cond_enfurecido'],
+    vig: ['cond_fraco', 'cond_envenenado'],
+    von: ['cond_abalado', 'cond_envenenado'],
+  };
+  const TODAS_CONDS = ['cond_lento', 'cond_enfurecido', 'cond_atordoado', 'cond_fraco', 'cond_envenenado', 'cond_abalado'];
+
+  const int = (v, d = 0) => { const n = parseInt(v, 10); return isNaN(n) ? d : n; };
+  const sinal = (n) => (n >= 0 ? '+' : '') + n;
+  const norm = (s) => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Evita que texto do usuário quebre a sintaxe do roll template.
+  const limpa = (s) => (s || '').toString().replace(/\}\}/g, '} }').replace(/\{\{/g, '{ {').replace(/\[\[/g, '[ [').replace(/\]\]/g, '] ]');
+  // Extrai "+n" / "-n" de textos como "DES+1".
+  const extraiMod = (s) => { const m = (s || '').match(/([+-])\s*(\d+)/); return m ? (m[1] === '-' ? -1 : 1) * int(m[2]) : 0; };
+
+  /* ---------------- Atributos, defesas, iniciativa ---------------- */
+  const CAMPOS_ARMADURA = ['armadura_def_attr', 'armadura_def_mod', 'armadura_defm_attr', 'armadura_defm_mod', 'armadura_ini',
+    'escudo_def', 'escudo_defm', 'escudo_ini'];
+
+  // Fichas antigas guardavam a defesa como texto ("DES+1", "11"). Converte uma vez.
+  on('sheet:opened', () => {
+    getAttrs(['armadura_def', 'armadura_defm'], (v) => {
+      const out = {};
+      const def = (v.armadura_def || '').trim();
+      const defm = (v.armadura_defm || '').trim();
+      if (def) {
+        if (/^\d+$/.test(def)) { out.armadura_def_attr = 'fixo'; out.armadura_def_mod = int(def); }
+        else { out.armadura_def_attr = 'des'; out.armadura_def_mod = extraiMod(def); }
+        out.armadura_def = '';
+      }
+      if (defm) {
+        if (/^\d+$/.test(defm)) { out.armadura_defm_attr = 'fixo'; out.armadura_defm_mod = int(defm); }
+        else { out.armadura_defm_attr = 'ast'; out.armadura_defm_mod = extraiMod(defm); }
+        out.armadura_defm = '';
+      }
+      if (Object.keys(out).length) setAttrs(out);
+    });
+  });
+
+  const calcAtributos = () => {
+    const campos = ATRS.flatMap((a) => [`${a}_base`, `${a}_bonus`])
+      .concat(TODAS_CONDS, CAMPOS_ARMADURA, ['def_bonus', 'defm_bonus', 'ini_bonus']);
+    getAttrs(campos, (v) => {
+      const out = {};
+      ATRS.forEach((a) => {
+        const base = int(v[`${a}_base`], 8);
+        const passos = int(v[`${a}_bonus`]) - CONDS[a].filter((c) => v[c] === '1').length;
+        out[`${a}_atual`] = Math.max(6, Math.min(12, base + 2 * passos));
+      });
+      // Armadura: "DES" soma o dado atual de DES ao número; "Fixo" usa só o número (ex.: 11).
+      const defBase = v.armadura_def_attr === 'fixo' ? int(v.armadura_def_mod) : out.des_atual + int(v.armadura_def_mod);
+      const defmBase = v.armadura_defm_attr === 'fixo' ? int(v.armadura_defm_mod) : out.ast_atual + int(v.armadura_defm_mod);
+      // Escudo soma seus bonus direto na DEF, DEF. M e Iniciativa.
+      out.def = defBase + int(v.escudo_def) + int(v.def_bonus);
+      out.defm = defmBase + int(v.escudo_defm) + int(v.defm_bonus);
+      out.iniciativa_mod = int(v.armadura_ini) + int(v.escudo_ini) + int(v.ini_bonus);
+      out.iniciativa_txt = sinal(out.iniciativa_mod);
+      setAttrs(out, { silent: true });
+    });
+  };
+  on(['sheet:opened']
+    .concat(ATRS.flatMap((a) => [`change:${a}_base`, `change:${a}_bonus`]))
+    .concat(TODAS_CONDS.map((c) => `change:${c}`))
+    .concat(CAMPOS_ARMADURA.concat(['def_bonus', 'defm_bonus', 'ini_bonus']).map((c) => `change:${c}`))
+    .join(' '), calcAtributos);
+
+  /* ---------------- PV / PM / PI ---------------- */
+  // Inclui o Bônus de cada classe: +5 PV, +5 PM ou +2 PI.
+  const calcRecursos = () => {
+    getSectionIDs('classes', (ids) => {
+      const campos = ['vig_base', 'von_base', 'nivel', 'pv_bonus', 'pm_bonus', 'pi_bonus']
+        .concat(ids.map((id) => `repeating_classes_${id}_bonus`));
+      getAttrs(campos, (v) => {
+        const conta = (tipo) => ids.filter((id) => v[`repeating_classes_${id}_bonus`] === tipo).length;
+        const nivel = int(v.nivel);
+        const pv = 5 * int(v.vig_base, 8) + nivel + int(v.pv_bonus) + 5 * conta('pv');
+        const pm = 5 * int(v.von_base, 8) + nivel + int(v.pm_bonus) + 5 * conta('pm');
+        setAttrs({
+          pv_total: pv, pv_crise: Math.floor(pv / 2),
+          pm_total: pm,
+          pi_total: 6 + int(v.pi_bonus) + 2 * conta('pi'),
+        }, { silent: true });
+      });
+    });
+  };
+  on('sheet:opened change:vig_base change:von_base change:nivel change:pv_bonus change:pm_bonus change:pi_bonus change:repeating_classes:bonus remove:repeating_classes', calcRecursos);
+
+  // Afinidade "Resistente" mudou de RS para RE: converte fichas antigas.
+  const AFINS = ['fisico', 'ar', 'raio', 'gelo', 'terra', 'fogo', 'luz', 'trevas', 'veneno']
+    .flatMap((e) => [`afin_${e}`, `npc_afin_${e}`]);
+  on('sheet:opened', () => {
+    getAttrs(AFINS, (v) => {
+      const out = {};
+      AFINS.forEach((k) => { if (v[k] === 'RS') out[k] = 'RE'; });
+      if (Object.keys(out).length) setAttrs(out, { silent: true });
+    });
+  });
+
+  /* ---------------- Níveis ----------------
+     Nível da classe = soma dos NP dos poderes que aparecem nela.
+     NV do personagem = soma dos níveis das classes. */
+  const calcNivel = () => {
+    getSectionIDs('classes', (ids) => {
+      const campos = [];
+      ids.forEach((id) => {
+        campos.push(`repeating_classes_${id}_qtd`);
+        for (let k = 1; k <= 10; k++) campos.push(`repeating_classes_${id}_poder${k}_np`);
+      });
+      getAttrs(campos, (v) => {
+        const out = {};
+        let total = 0;
+        ids.forEach((id) => {
+          const p = `repeating_classes_${id}_`;
+          const qtd = Math.min(10, int(v[`${p}qtd`], 1));
+          let nv = 0;
+          for (let k = 1; k <= qtd; k++) nv += int(v[`${p}poder${k}_np`], 1);
+          out[`${p}nivel`] = nv;
+          total += nv;
+        });
+        out.nivel = total;
+        out.heroico_liberado = ids.some((id) => int(out[`repeating_classes_${id}_nivel`]) >= 10) ? '1' : '0';
+        setAttrs(out, { silent: true }, calcRecursos);
+      });
+    });
+  };
+  // Sem sheet:opened: assim o NV editado à mão não é sobrescrito ao abrir a ficha.
+  on(['change:repeating_classes:qtd', 'remove:repeating_classes']
+    .concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => `change:repeating_classes:poder${k}_np`)).join(' '), calcNivel);
+
+  /* ---------------- Excluir linhas (✕ -> "Excluir?" -> confirma) ---------------- */
+  ['classes', 'heroicos', 'magias', 'quimericos', 'mochila', 'npcataques', 'npcfeiticos', 'npcregras', 'ritativos', 'ritconflito'].forEach((sec) => {
+    on(`clicked:repeating_${sec}:apagar`, (ev) => setAttrs({ [`${linhaDe(ev, 'apagar')}_apagar`]: '1' }));
+    on(`clicked:repeating_${sec}:apagarnao`, (ev) => setAttrs({ [`${linhaDe(ev, 'apagarnao')}_apagar`]: '0' }));
+    on(`clicked:repeating_${sec}:apagarsim`, (ev) => {
+      removeRepeatingRow(linhaDe(ev, 'apagarsim'));
+      if (sec === 'classes') calcNivel();
+      if (sec.startsWith('rit')) contaRituais();
+    });
+  });
+
+  /* ---------------- Poderes da classe (até 10 por classe) ----------------
+     Roll20 não aceita lista dentro de lista, então cada classe tem 10 espaços
+     fixos e attr_qtd diz quantos aparecem. "+" mostra mais um, "x" exclui. */
+  const MAX_PODERES = 10;
+  on('clicked:repeating_classes:addpoder', (ev) => {
+    const l = linhaDe(ev, 'addpoder');
+    getAttrs([`${l}_qtd`], (v) => {
+      setAttrs({ [`${l}_qtd`]: Math.min(MAX_PODERES, int(v[`${l}_qtd`], 1) + 1) });
+    });
+  });
+  for (let n = 1; n <= MAX_PODERES; n++) {
+    on(`clicked:repeating_classes:delpoder${n}`, (ev) => {
+      const l = linhaDe(ev, `delpoder${n}`);
+      const campos = [`${l}_qtd`];
+      for (let k = 1; k <= MAX_PODERES; k++) campos.push(`${l}_poder${k}_nome`, `${l}_poder${k}_np`, `${l}_poder${k}_desc`, `${l}_poder${k}_fechado`);
+      getAttrs(campos, (v) => {
+        const qtd = int(v[`${l}_qtd`], 1);
+        const out = {};
+        // sobe os poderes de baixo uma posição
+        for (let k = n; k < qtd; k++) {
+          ['nome', 'np', 'desc', 'fechado'].forEach((c) => { out[`${l}_poder${k}_${c}`] = v[`${l}_poder${k + 1}_${c}`] || (c === 'fechado' ? '0' : ''); });
+        }
+        const ultimo = Math.max(n, qtd);
+        out[`${l}_poder${ultimo}_nome`] = '';
+        out[`${l}_poder${ultimo}_np`] = '1';
+        out[`${l}_poder${ultimo}_desc`] = '';
+        out[`${l}_poder${ultimo}_fechado`] = '0';
+        out[`${l}_qtd`] = Math.max(0, qtd - 1);
+        setAttrs(out);
+      });
+    });
+  }
+
+  /* ---------------- Mostrar/ocultar descricao do poder (seta) ---------------- */
+  for (let n = 1; n <= MAX_PODERES; n++) {
+    on(`clicked:repeating_classes:fecharpoder${n}`, (ev) => {
+      const k = `${linhaDe(ev, `fecharpoder${n}`)}_poder${n}_fechado`;
+      getAttrs([k], (v) => setAttrs({ [k]: v[k] === '1' ? '0' : '1' }));
+    });
+  }
+
+  /* ---------------- Poderes Heroicos ----------------
+     Não somam no nível. Só podem ser adquiridos com uma classe no nível 10. */
+  const calcHeroicoLiberado = () => {
+    getSectionIDs('classes', (ids) => {
+      getAttrs(ids.map((id) => `repeating_classes_${id}_nivel`), (v) => {
+        const lib = ids.some((id) => int(v[`repeating_classes_${id}_nivel`]) >= 10) ? '1' : '0';
+        setAttrs({ heroico_liberado: lib }, { silent: true });
+      });
+    });
+  };
+  on('sheet:opened', calcHeroicoLiberado);
+  on('clicked:addheroico', () => {
+    getAttrs(['heroico_liberado'], (v) => {
+      if (v.heroico_liberado !== '1') return;
+      setAttrs({ [`repeating_heroicos_${generateRowID()}_fechado`]: '0' });
+    });
+  });
+  on('clicked:repeating_heroicos:fechar', (ev) => {
+    const k = `${linhaDe(ev, 'fechar')}_fechado`;
+    getAttrs([k], (v) => setAttrs({ [k]: v[k] === '1' ? '0' : '1' }));
+  });
+  on('clicked:repeating_heroicos:mostrar', (ev) => {
+    const l = linhaDe(ev, 'mostrar');
+    getAttrs([`${l}_nome`, `${l}_prereq`, `${l}_desc`], (v) => {
+      const pre = (v[`${l}_prereq`] || '').trim();
+      posta(v[`${l}_nome`] || 'Poder Heroico', v[`${l}_desc`], `Poder Heroico${pre ? ` • Pré-requisito: ${pre}` : ''}`);
+    });
+  });
+
+  /* ---------------- Mostrar poder no chat (Classe + NP + descricao) ---------------- */
+  for (let n = 1; n <= MAX_PODERES; n++) {
+    on(`clicked:repeating_classes:mostrarpoder${n}`, (ev) => {
+      const l = linhaDe(ev, `mostrarpoder${n}`);
+      getAttrs([`${l}_nome`, `${l}_poder${n}_nome`, `${l}_poder${n}_np`, `${l}_poder${n}_desc`], (v) => {
+        posta(v[`${l}_poder${n}_nome`] || 'Poder', v[`${l}_poder${n}_desc`], '',
+          { classe: v[`${l}_nome`] || '-', np: v[`${l}_poder${n}_np`] || '1' });
+      });
+    });
+  }
+
+  /* ---------------- Mostrar item da mochila no chat (Tipo + descricao) ---------------- */
+  on('clicked:repeating_mochila:mostrar', (ev) => {
+    const l = linhaDe(ev, 'mostrar');
+    getAttrs([`${l}_nome`, `${l}_tipo`, `${l}_desc`], (v) => {
+      posta(v[`${l}_nome`] || 'Item', v[`${l}_desc`], '', { tipoitem: v[`${l}_tipo`] || '-' });
+    });
+  });
+
+  /* ---------------- Laços: nível = nº de emoções ---------------- */
+  [1, 2, 3, 4, 5, 6].forEach((n) => {
+    const campos = [`laco${n}_e1`, `laco${n}_e2`, `laco${n}_e3`];
+    on(`sheet:opened ${campos.map((c) => `change:${c}`).join(' ')}`, () => {
+      getAttrs(campos, (v) => {
+        setAttrs({ [`laco${n}_nivel`]: campos.filter((c) => v[c]).length }, { silent: true });
+      });
+    });
+  });
+
+  /* ---------------- Abas ---------------- */
+  ['acoes', 'magias', 'inventario', 'diario', 'config'].forEach((aba) => {
+    on(`clicked:aba${aba}`, () => setAttrs({ aba }));
+  });
+
+  /* ---------------- Pontos de Fábula ---------------- */
+  on('clicked:fabulamenos', () => getAttrs(['pontos_fabula'], (v) => setAttrs({ pontos_fabula: Math.max(0, int(v.pontos_fabula) - 1) })));
+  on('clicked:fabulamais', () => getAttrs(['pontos_fabula'], (v) => setAttrs({ pontos_fabula: int(v.pontos_fabula) + 1 })));
+
+  /* ---------------- Chat / rolagens ---------------- */
+  // Icone de ataque ao lado do nome do feitico ofensivo. Coloque aqui o link da imagem
+  // no formato "[raio](https://.../imagem.png)". Vazio = sem icone.
+  const RAIO = '';
+
+  // Avatar do personagem no canto da caixa do chat. O Roll20 transforma um link
+  // [texto](endereco-de-imagem) em imagem no chat; o endereco precisa terminar em
+  // .png/.jpg, por isso tiramos o "?123" do fim e, se preciso, somamos "#.png".
+  const campoAvatar = (url) => {
+    let u = (url || '').toString().trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    u = u.split('?')[0].replace(/[()\s]/g, '');
+    if (!/\.(png|jpe?g|gif|webp)$/i.test(u)) u += '#.png';
+    return ` {{avatar=[avatar](${u})}}`;
+  };
+  // startRoll com o avatar do personagem acrescentado em toda caixa de chat.
+  const enviar = (r, cb) => {
+    getAttrs(['character_avatar'], (v) => startRoll(r + campoAvatar(v.character_avatar), cb));
+  };
+  // Monta campos de texto extras do template: { pm: '10', alvo: 'Uma criatura' } -> " {{pm=10}} {{alvo=...}}"
+  const campos = (obj) => Object.keys(obj || {})
+    .filter((k) => obj[k] !== undefined && obj[k] !== null && `${obj[k]}`.trim() !== '')
+    .map((k) => ` {{${k}=${limpa(obj[k])}}}`).join('');
+
+  const posta = (nome, desc, sub, extra) => {
+    let r = `&{template:fu} {{name=${limpa(nome)}}}`;
+    if (sub) r += ` {{sub=${limpa(sub)}}}`;
+    r += campos(extra);
+    if (desc) r += ` {{desc=${limpa(desc)}}}`;
+    enviar(r, (res) => finishRoll(res.rollId));
+  };
+
+  // Teste padrão de Fabula Ultima: [ATR1 + ATR2] + bônus. RA = maior dado.
+  // Crítico: dados iguais e >= 6. Falha crítica: dois 1.
+  // Lê o tamanho atual de cada dado. PC: valores já calculados (*_atual).
+  // NPC: dado base (npc_des...) menos um passo por condição marcada (npc_cond_*).
+  const lerDados = (npc, cb) => {
+    if (!npc) {
+      getAttrs(ATRS.map((a) => `${a}_atual`), (v) => {
+        const s = {}; ATRS.forEach((a) => { s[a] = int(v[`${a}_atual`], 6); }); cb(s);
+      });
+      return;
+    }
+    getAttrs(ATRS.map((a) => `npc_${a}`).concat(TODAS_CONDS.map((c) => `npc_${c}`)), (v) => {
+      const s = {};
+      ATRS.forEach((a) => {
+        const passos = CONDS[a].filter((c) => v[`npc_${c}`] === '1').length;
+        s[a] = Math.max(6, Math.min(12, int(v[`npc_${a}`], 8) - 2 * passos));
+      });
+      cb(s);
+    });
+  };
+
+  // Custo de feitiço: "10" (fixo) ou "10xA" / "10 × A" (por alvo). Outro texto = não gasta nada.
+  const lerCusto = (txt) => {
+    const m = (txt || '').replace(/\s/g, '').match(/^(\d+)([x×*]A)?$/i);
+    return m ? { base: int(m[1]), porAlvo: !!m[2] } : null;
+  };
+
+  // Rolagem padrão. Opções extras:
+  //   soTexto: true  -> não rola teste (feitiço não ofensivo).
+  //   custo: { base, porAlvo, campo } -> gasta PM do atributo "campo" (pergunta os alvos se porAlvo).
+  //   rotulo: texto ao lado dos dados ("Teste" ou "Ataque").
+  //   extra : campos de texto do template (pm, alvo, duracao, disciplina, custorit...).
+  //   raio  : marca o feitico como ofensivo (icone ao lado do nome; imagem a definir).
+  const rolar = ({ nome, sub = '', a1, a2, bonus = 0, dano = null, tipo = '', desc = '', nd = '', npc = false, soTexto = false, custo = null, rotulo = 'Teste', extra = null, raio = false }) => {
+    lerDados(npc, (s) => {
+      getAttrs(custo ? [custo.campo] : [], (pmv) => {
+        let r = `&{template:fu} {{name=${limpa(nome)}}}`;
+        if (sub) r += ` {{sub=${limpa(sub)}}}`;
+        if (raio) r += campos({ raio: RAIO });
+        r += campos(extra);
+        if (!soTexto) {
+          r += ` {{rotteste=${limpa(rotulo)}}} {{a1=${ROTULO[a1]}}} {{a2=${ROTULO[a2]}}} {{d1=[[1d${s[a1] || 6}]]}} {{d2=[[1d${s[a2] || 6}]]}} {{total=[[0]]}} {{critico=[[0]]}} {{falha=[[0]]}}`;
+          if (bonus) r += ` {{bonus=${sinal(bonus)}}}`;
+          if (dano !== null) r += ` {{dano=[[0]]}} {{tipo=${limpa(tipo)}}}`;
+        }
+        if (nd !== '') r += ` {{nd=${limpa(nd)}}}`;
+        if (nd !== '' && !soTexto) r += ' {{passou=[[0]]}}';
+        if (custo) {
+          if (custo.porAlvo) r += ' {{alvos=[[?{Quantos alvos?|1}]]}}';
+          r += ' {{pmgasto=[[0]]}} {{pmresto=[[0]]}} {{sempm=[[0]]}}';
+        }
+        if (desc) r += ` {{desc=${limpa(desc)}}}`;
+        enviar(r, (res) => {
+          // O template mostra {{computed::...}}; sem valor computado o Roll20 exibe o [[0]] original.
+          const comp = {};
+          if (!soTexto) {
+            const x = res.results.d1.result;
+            const y = res.results.d2.result;
+            Object.assign(comp, { d2: y, total: x + y + bonus, critico: (x === y && x >= 6) ? 1 : 0, falha: (x === 1 && y === 1) ? 1 : 0 });
+            if (dano !== null) comp.dano = Math.max(x, y) + dano;
+            // contra ND: falha crítica sempre falha, sucesso crítico sempre passa
+            if (nd !== '') comp.passou = comp.falha ? 0 : (comp.critico ? 1 : (comp.total >= int(nd) ? 1 : 0));
+          }
+          if (custo) {
+            const alvos = custo.porAlvo ? Math.max(1, res.results.alvos.result) : 1;
+            const gasto = custo.base * alvos;
+            const atual = int(pmv[custo.campo]);
+            comp.pmgasto = gasto;
+            if (atual < gasto) {
+              comp.sempm = 1;
+              comp.pmresto = atual;
+            } else {
+              comp.pmresto = atual - gasto;
+              setAttrs({ [custo.campo]: atual - gasto });
+              if (custo.ok) custo.ok();
+            }
+          }
+          finishRoll(res.rollId, comp);
+        });
+      });
+    });
+  };
+
+  // Clique no nome do atributo: pergunta o segundo atributo.
+  // Os 4 dados possíveis são rolados e o worker escolhe o certo pela resposta (q).
+  const testeAtributo = (a1, npc = false) => {
+    lerDados(npc, (s) => {
+      const r = `&{template:fu} {{name=Teste de Atributo}} {{rotteste=Teste}} {{a1=${ROTULO[a1]}}} {{d1=[[1d${s[a1]}]]}}`
+        + ` {{q=[[?{Testar ${ROTULO[a1]} com|DES,1|AST,2|VIG,3|VON,4}]]}}`
+        + ATRS.map((a) => ` {{r${a}=[[1d${s[a]}]]}}`).join('')
+        + ' {{d2=[[0]]}} {{total=[[0]]}} {{critico=[[0]]}} {{falha=[[0]]}}';
+      enviar(r, (res) => {
+        const idx = Math.min(4, Math.max(1, res.results.q.result));
+        const x = res.results.d1.result;
+        const y = res.results[`r${ATRS[idx - 1]}`].result;
+        finishRoll(res.rollId, { d2: y, total: x + y, critico: (x === y && x >= 6) ? 1 : 0, falha: (x === 1 && y === 1) ? 1 : 0 });
+      });
+    });
+  };
+  ATRS.forEach((a) => on(`clicked:teste${a}`, () => testeAtributo(a)));
+
+  /* ================= NPC ================= */
+  on('clicked:modopc', () => setAttrs({ tipo_ficha: 'pc' }));
+  on('clicked:modonpc', () => setAttrs({ tipo_ficha: 'npc' }));
+
+  ATRS.forEach((a) => on(`clicked:npcteste${a}`, () => testeAtributo(a, true)));
+
+  on('sheet:opened change:npc_pv_max', () => {
+    getAttrs(['npc_pv_max'], (v) => setAttrs({ npc_pv_crise: Math.floor(int(v.npc_pv_max) / 2) }, { silent: true }));
+  });
+  // Ameaças não rolam iniciativa: o valor de Iniciativa é fixo (é a dificuldade do teste dos heróis).
+
+  // Prefixo da linha a partir do botão clicado ("repeating_x_-ID_botao" -> "repeating_x_-ID")
+  const linhaDe = (ev, botao) => ev.sourceAttribute.replace(new RegExp(`_${botao}$`, 'i'), '');
+
+  on('clicked:repeating_npcataques:atacar', (ev) => {
+    const l = linhaDe(ev, 'atacar');
+    getAttrs(['nome', 'a1', 'a2', 'prec', 'dano', 'tipo', 'alcance', 'desc'].map((c) => `${l}_${c}`), (v) => {
+      const g = (c) => v[`${l}_${c}`] || '';
+      rolar({
+        nome: g('nome') || 'Ataque', sub: g('alcance'), rotulo: 'Ataque',
+        a1: g('a1') || 'vig', a2: g('a2') || 'vig', bonus: int(g('prec')),
+        dano: int(g('dano')), tipo: g('tipo') || 'físico', desc: g('desc'), npc: true,
+      });
+    });
+  });
+
+  on('clicked:repeating_npcfeiticos:lancar', (ev) => {
+    const l = linhaDe(ev, 'lancar');
+    getAttrs(['nome', 'ofensivo', 'a1', 'a2', 'prec', 'dano', 'tipo', 'custo', 'alvo', 'duracao', 'desc'].map((c) => `${l}_${c}`), (v) => {
+      const g = (c) => v[`${l}_${c}`] || '';
+      const custoTxt = g('custo').trim();
+      const custo = lerCusto(custoTxt);
+      const ofensivo = g('ofensivo') === '1';
+      rolar({
+        nome: g('nome') || 'Feitiço', rotulo: 'Ataque', raio: ofensivo,
+        extra: { pm: custoTxt || '-', alvo: g('alvo'), duracao: g('duracao') },
+        soTexto: !ofensivo,
+        a1: g('a1') || 'vig', a2: g('a2') || 'vig', bonus: int(g('prec')),
+        dano: g('dano').trim() === '' ? null : int(g('dano')), tipo: g('tipo'), desc: g('desc'), npc: true,
+        custo: custo && { ...custo, campo: 'npc_pm_atual' },
+      });
+    });
+  });
+
+  on('clicked:repeating_npcregras:mostrar', (ev) => {
+    const l = linhaDe(ev, 'mostrar');
+    getAttrs([`${l}_nome`, `${l}_desc`], (v) => posta(v[`${l}_nome`] || 'Regra Especial', v[`${l}_desc`], 'Regra Especial'));
+  });
+
+  on('clicked:addnpcataque', () => setAttrs({ [`repeating_npcataques_${generateRowID()}_a1`]: 'vig' }));
+  on('clicked:addnpcfeitico', () => setAttrs({ [`repeating_npcfeiticos_${generateRowID()}_a1`]: 'vig' }));
+  on('clicked:addnpcregra', () => setAttrs({ [`repeating_npcregras_${generateRowID()}_nome`]: '' }));
+
+  on('clicked:iniciativa', () => {
+    getAttrs(['iniciativa_mod'], (v) => rolar({ nome: 'Iniciativa', a1: 'des', a2: 'ast', bonus: int(v.iniciativa_mod) }));
+  });
+
+  [1, 2].forEach((n) => {
+    on(`clicked:ataque${n}`, () => {
+      const p = `arma${n}_`;
+      getAttrs(['nome', 'maos', 'alcance', 'desc', 'a1', 'a2', 'prec', 'dano', 'tipo'].map((c) => p + c), (v) => {
+        rolar({
+          nome: v[`${p}nome`] || 'Ataque',
+          sub: [v[`${p}maos`], v[`${p}alcance`]].filter(Boolean).join(' • '), rotulo: 'Ataque',
+          a1: v[`${p}a1`] || 'des', a2: v[`${p}a2`] || 'vig',
+          bonus: int(v[`${p}prec`]), dano: int(v[`${p}dano`]), tipo: v[`${p}tipo`] || 'Físico',
+          desc: v[`${p}desc`],
+        });
+      });
+    });
+  });
+
+  // Feitiços (normais e quiméricos)
+  [['magias', 'magia_a1', 'magia_a2'], ['quimericos', 'quim_a1', 'quim_a2']].forEach(([sec, ca1, ca2]) => {
+    on(`clicked:repeating_${sec}:lancar`, (ev) => {
+      // sourceAttribute = "repeating_magias_-IDDALINHA_lancar" (IDs podem conter "_")
+      const linha = ev.sourceAttribute.replace(/_lancar$/i, '');
+      const campos = ['nome', 'ofensivo', 'mp', 'alvo', 'duracao', 'dano', 'tipo_dano', 'desc'].map((c) => `${linha}_${c}`);
+      getAttrs(campos.concat([ca1, ca2]), (v) => {
+        const g = (c) => v[`${linha}_${c}`] || '';
+        const custo = lerCusto(g('mp'));
+        rolar({
+          nome: g('nome') || 'Feitiço', rotulo: 'Ataque', raio: g('ofensivo') === '1',
+          extra: { pm: g('mp') || '-', alvo: g('alvo'), duracao: g('duracao') },
+          soTexto: g('ofensivo') !== '1',
+          a1: v[ca1] || 'ast', a2: v[ca2] || 'von',
+          dano: g('dano').trim() === '' ? null : int(g('dano')), tipo: g('tipo_dano'),
+          desc: g('desc'),
+          custo: custo && { ...custo, campo: 'pm_atual' },
+        });
+      });
+    });
+  });
+
+  /* ---------------- Rituais (livro pp. 118-121) ----------------
+     Fora de conflito: gasta PM e rola o teste de Magia contra o ND -> vai para "Rituais Ativos".
+     Durante conflito: cria um relógio (4/6/6/8 seções). Cheio, "Concluir" gasta PM e rola. */
+  const POTENCIA = {
+    menor: { nome: 'Menor', mp: 20, nd: 7, relogio: 4 },
+    media: { nome: 'Média', mp: 30, nd: 10, relogio: 6 },
+    maior: { nome: 'Maior', mp: 40, nd: 13, relogio: 6 },
+    extrema: { nome: 'Extrema', mp: 50, nd: 16, relogio: 8 },
+  };
+  const AREA = {
+    individual: { nome: 'Individual', mult: 1 }, pequena: { nome: 'Pequena', mult: 2 },
+    grande: { nome: 'Grande', mult: 3 }, enorme: { nome: 'Enorme', mult: 4 },
+  };
+  const DISCIPLINA = {
+    arcanismo: { nome: 'Arcanismo', a1: 'von', a2: 'von' },
+    elementalismo: { nome: 'Elementalismo', a1: 'ast', a2: 'von' },
+    entropismo: { nome: 'Entropismo', a1: 'ast', a2: 'von' },
+    espiritualismo: { nome: 'Espiritualismo', a1: 'ast', a2: 'von' },
+    quimerismoast: { nome: 'Quimerismo', a1: 'ast', a2: 'von' },
+    quimerismovig: { nome: 'Quimerismo', a1: 'vig', a2: 'von' },
+    ritualismo: { nome: 'Ritualismo', a1: 'ast', a2: 'von' },
+  };
+  const calcRitual = (disciplina, potencia, area, ingrediente) => {
+    const d = DISCIPLINA[disciplina]; const p = POTENCIA[potencia]; const a = AREA[area];
+    if (!d || !p || !a) return null;
+    const base = p.mp * a.mult;
+    const total = ingrediente === '1' ? Math.ceil(base / 2) : base;
+    return {
+      d, p, a, base, total, nd: p.nd, relogio: p.relogio,
+      curto: `${d.nome} • ${p.nome} • ${a.nome}`,
+      conta: `${p.mp} PM × ${a.mult}${ingrediente === '1' ? ' ÷ 2' : ''} = ${total} PM • ND ${p.nd}`,
+    };
+  };
+
+  const CAMPOS_NOVO = ['conflito', 'nome', 'desc', 'disciplina', 'potencia', 'area', 'ingrediente'].map((c) => `ritual_novo_${c}`);
+  const atualizaFormRitual = () => {
+    getAttrs(CAMPOS_NOVO, (v) => {
+      const r = calcRitual(v.ritual_novo_disciplina, v.ritual_novo_potencia, v.ritual_novo_area, v.ritual_novo_ingrediente);
+      if (!r) {
+        setAttrs({ ritual_novo_pronto: '0', ritual_novo_resumo: 'Escolha disciplina, potência e área', ritual_novo_teste: '' }, { silent: true });
+        return;
+      }
+      setAttrs({
+        ritual_novo_pronto: '1',
+        ritual_novo_resumo: r.conta + (v.ritual_novo_conflito === '1' ? ` • Relógio de ${r.relogio}` : ''),
+        ritual_novo_teste: `【${ROTULO[r.d.a1]} + ${ROTULO[r.d.a2]}】 • −${r.total} PM`,
+      }, { silent: true });
+    });
+  };
+  on(`sheet:opened ${CAMPOS_NOVO.map((c) => `change:${c}`).join(' ')}`, atualizaFormRitual);
+
+  const contaRituais = () => {
+    getSectionIDs('ritativos', (a) => getSectionIDs('ritconflito', (c) => {
+      setAttrs({ rit_ativos_qtd: a.length, rit_conflito_qtd: c.length }, { silent: true });
+    }));
+  };
+  on('sheet:opened remove:repeating_ritativos remove:repeating_ritconflito', contaRituais);
+
+  const limpaFormRitual = {
+    ritual_form: '0', ritual_novo_conflito: '0', ritual_novo_nome: '', ritual_novo_desc: '',
+    ritual_novo_disciplina: '', ritual_novo_potencia: '', ritual_novo_area: '', ritual_novo_ingrediente: '0',
+  };
+  const addRitualAtivo = (nome, r, desc, extra = {}) => {
+    const p = `repeating_ritativos_${generateRowID()}_`;
+    setAttrs({ [`${p}nome`]: nome, [`${p}resumo`]: `${r.curto} • ${r.total} PM`, [`${p}desc`]: desc, ...extra }, {}, contaRituais);
+  };
+  // Rola o teste do ritual; só gasta o PM (e chama ok) se houver PM suficiente.
+  const camposRitual = (r) => ({ disciplina: r.d.nome, potencia: r.p.nome, area: r.a.nome });
+  const lancarRitual = (nome, r, desc, sub, ok) => {
+    rolar({
+      nome, sub, desc, a1: r.d.a1, a2: r.d.a2, nd: String(r.nd),
+      extra: { ...camposRitual(r), custorit: `${r.total} PM` },
+      custo: { base: r.total, porAlvo: false, campo: 'pm_atual', ok },
+    });
+  };
+
+  on('clicked:ritualiniciar', () => setAttrs({ ritual_form: '1', rituais_recolher: '0' }));
+  on('clicked:ritualfechar', () => setAttrs({ ritual_form: '0' }));
+
+  on('clicked:ritualcomecar', () => {
+    getAttrs(CAMPOS_NOVO, (v) => {
+      const r = calcRitual(v.ritual_novo_disciplina, v.ritual_novo_potencia, v.ritual_novo_area, v.ritual_novo_ingrediente);
+      if (!r) return;
+      const nome = v.ritual_novo_nome || 'Ritual';
+      const desc = v.ritual_novo_desc || '';
+      if (v.ritual_novo_conflito === '1') {
+        const p = `repeating_ritconflito_${generateRowID()}_`;
+        setAttrs({
+          [`${p}nome`]: nome, [`${p}desc`]: desc,
+          [`${p}disciplina`]: v.ritual_novo_disciplina, [`${p}potencia`]: v.ritual_novo_potencia,
+          [`${p}area`]: v.ritual_novo_area, [`${p}ingrediente`]: v.ritual_novo_ingrediente,
+          [`${p}resumo`]: `${r.curto} • ${r.total} PM • ND ${r.nd}`,
+          [`${p}relogio`]: 0, [`${p}relogio_max`]: r.relogio,
+          ...limpaFormRitual,
+        }, {}, contaRituais);
+        posta(nome, desc, `Ritual em conflito • Relógio de ${r.relogio} seções`,
+          { ...camposRitual(r), custorit: `${r.total} PM (ao concluir)` });
+        return;
+      }
+      lancarRitual(nome, r, desc, '', () => {
+        addRitualAtivo(nome, r, desc);
+        setAttrs(limpaFormRitual);
+      });
+    });
+  });
+
+  on('clicked:repeating_ritconflito:relmais clicked:repeating_ritconflito:relmenos', (ev) => {
+    const mais = ev.triggerName.endsWith('relmais');
+    const l = linhaDe(ev, mais ? 'relmais' : 'relmenos');
+    getAttrs([`${l}_relogio`, `${l}_relogio_max`], (v) => {
+      const max = int(v[`${l}_relogio_max`], 4);
+      setAttrs({ [`${l}_relogio`]: Math.max(0, Math.min(max, int(v[`${l}_relogio`]) + (mais ? 1 : -1))) });
+    });
+  });
+
+  on('clicked:repeating_ritconflito:concluir', (ev) => {
+    const l = linhaDe(ev, 'concluir');
+    getAttrs(['nome', 'desc', 'disciplina', 'potencia', 'area', 'ingrediente', 'relogio', 'relogio_max'].map((c) => `${l}_${c}`), (v) => {
+      const g = (c) => v[`${l}_${c}`] || '';
+      const r = calcRitual(g('disciplina'), g('potencia'), g('area'), g('ingrediente'));
+      if (!r || int(g('relogio')) < int(g('relogio_max'), 4)) return;
+      lancarRitual(g('nome') || 'Ritual', r, g('desc'), 'Ritual concluído', () => {
+        addRitualAtivo(g('nome') || 'Ritual', r, g('desc'));
+        removeRepeatingRow(l);
+        contaRituais();
+      });
+    });
+  });
+
+  /* ---------------- Descanso ---------------- */
+  on('clicked:descanso', () => {
+    getAttrs(['pv_total', 'pm_total'], (v) => {
+      const out = { pv_atual: int(v.pv_total), pm_atual: int(v.pm_total) };
+      TODAS_CONDS.forEach((c) => { out[c] = '0'; });
+      setAttrs(out);
+      posta('Descanso', 'PV e PM recuperados ao máximo. Todas as condições foram removidas.');
+    });
+  });
+
+  /* ---------------- Ações (texto no chat) ---------------- */
+  const ACOES = {
+    estudo: ['Estudo', 'Faça um teste de [AST + AST] para examinar uma criatura.'],
+    ataque: ['Ataque', 'Ataque com sua arma corpo-a-corpo ou à distância.'],
+    guarda: ['Guarda', 'Ganhe Resistência a todos os tipos de dano até o início de seu próximo turno. Você também pode proteger outra criatura; a criatura alvo não pode ser alvo de ataques corpo a corpo até o início do seu próximo turno.'],
+    feitico: ['Feitiço', 'Lance um dos feitiços que você conhece.'],
+    poder: ['Poder', 'Você usa esta ação quando determinados poderes e efeitos exigem que você "use uma ação" para ativá-los.'],
+    inventario: ['Inventário', 'Gaste Pontos de Inventário para criar e usar um remédio, elixir ou tônico.'],
+    objetivo: ['Objetivo', 'Tente progredir em um objetivo da cena; isso exige testes ou um relógio.'],
+    impedimento: ['Impedimento', 'Você força um oponente a ficar em posição desvantajosa.'],
+    equipamento: ['Equipamento', 'Você pode guardar um número qualquer de itens equipados na mochila, bem como retirar qualquer número de itens e equipá-los.'],
+  };
+  Object.keys(ACOES).forEach((k) => {
+    on(`clicked:acao${k}`, () => {
+      if (k === 'estudo') rolar({ nome: 'Estudo', a1: 'ast', a2: 'ast', desc: ACOES.estudo[1] });
+      else posta(ACOES[k][0], ACOES[k][1]);
+    });
+  });
+
+  /* ---------------- Pontos de Inventário / consumíveis ---------------- */
+  const CONSUMIVEIS = {
+    elixir: ['Elixir', 3, 'Uma criatura recupera 50 PM.'],
+    remedio: ['Remédio', 3, 'Uma criatura recupera 50 PV.'],
+    tonico: ['Tônico', 2, 'Uma criatura se recupera de todas as condições.'],
+    fragmento: ['Fragmento elemental', 2, 'Você causa 10 pontos de dano de um tipo à sua escolha a uma criatura que você possa ver.'],
+    barraca: ['Barraca mágica', 4, 'Permite que o grupo descanse nos ermos.'],
+  };
+  Object.keys(CONSUMIVEIS).forEach((k) => {
+    const [nome, custo, desc] = CONSUMIVEIS[k];
+    on(`clicked:usar${k}`, () => {
+      getAttrs(['pi_atual'], (v) => {
+        const pi = int(v.pi_atual);
+        if (pi < custo) { posta(nome, desc, '', { custopi: `${custo} PI`, rodape: `PI insuficientes (tem ${pi}). Nada foi gasto.` }); return; }
+        setAttrs({ pi_atual: pi - custo });
+        posta(nome, desc, '', { custopi: `${custo} PI`, rodape: `${custo} PI gastos • restam ${pi - custo}` });
+      });
+    });
+  });
+  on('clicked:pisub clicked:piadi', (ev) => {
+    getAttrs(['pi_atual', 'pi_total', 'inv_qtd'], (v) => {
+      const q = int(v.inv_qtd, 1) * (ev.triggerName === 'clicked:pisub' ? -1 : 1);
+      setAttrs({ pi_atual: Math.max(0, Math.min(int(v.pi_total, 6), int(v.pi_atual) + q)) });
+    });
+  });
+
+  /* ---------------- Adicionar linhas (botões "+") ---------------- */
+  on('clicked:addclasse', () => {
+    const id = generateRowID();
+    // recalcula na hora: a classe nova já conta 1 nível (o poder inicial vale NP 1)
+    setAttrs({ [`repeating_classes_${id}_nivel`]: 1, [`repeating_classes_${id}_qtd`]: 1 }, {}, calcNivel);
+  });
+  on('clicked:addmagia', () => setAttrs({ [`repeating_magias_${generateRowID()}_oculto`]: '0' }));
+  on('clicked:addquimerico', () => setAttrs({ [`repeating_quimericos_${generateRowID()}_oculto`]: '0' }));
+  on('clicked:additem', () => setAttrs({ [`repeating_mochila_${generateRowID()}_oculto`]: '0' }));
+
+  /* ---------------- Contador de quiméricos ---------------- */
+  on('sheet:opened change:repeating_quimericos remove:repeating_quimericos', () => {
+    getSectionIDs('quimericos', (ids) => setAttrs({ quim_qtd: ids.length }, { silent: true }));
+  });
+
+  /* ---------------- Busca ----------------
+     Sheet workers não acessam o DOM: a busca grava oculto=1/0 e o CSS esconde. */
+  const filtrar = ({ busca, fixos = {}, secoes = [] }) => {
+    const campos = [busca];
+    const pend = secoes.slice();
+    const ids = {};
+    const proximo = () => {
+      if (pend.length) {
+        const s = pend.shift();
+        getSectionIDs(s.nome, (lista) => {
+          ids[s.nome] = lista;
+          lista.forEach((id) => s.campos.forEach((c) => campos.push(`repeating_${s.nome}_${id}_${c}`)));
+          proximo();
+        });
+        return;
+      }
+      getAttrs(campos, (v) => {
+        const termo = norm(v[busca]).trim();
+        const casa = (txt) => !termo || norm(txt).includes(termo);
+        const out = {};
+        Object.keys(fixos).forEach((k) => { out[`oculto_${k}`] = casa(fixos[k]) ? '0' : '1'; });
+        secoes.forEach((s) => {
+          ids[s.nome].forEach((id) => {
+            const txt = s.campos.map((c) => v[`repeating_${s.nome}_${id}_${c}`] || '').join(' ');
+            out[`repeating_${s.nome}_${id}_oculto`] = casa(txt) ? '0' : '1';
+          });
+        });
+        setAttrs(out, { silent: true });
+      });
+    };
+    proximo();
+  };
+
+  const camposPoderes = ['nome', 'beneficio'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [`poder${n}_nome`, `poder${n}_desc`]));
+  const fixosAcoes = {}; Object.keys(ACOES).forEach((k) => { fixosAcoes[k] = ACOES[k].join(' '); });
+  on('sheet:opened change:busca_acoes', () => filtrar({ busca: 'busca_acoes', fixos: fixosAcoes, secoes: [{ nome: 'classes', campos: camposPoderes }, { nome: 'heroicos', campos: ['nome', 'prereq', 'desc'] }] }));
+
+  const camposMagia = ['nome', 'alvo', 'duracao', 'tipo_dano', 'desc'];
+  on('sheet:opened change:busca_magias', () => filtrar({ busca: 'busca_magias', secoes: [{ nome: 'magias', campos: camposMagia }, { nome: 'quimericos', campos: camposMagia }] }));
+
+  const fixosInv = {}; Object.keys(CONSUMIVEIS).forEach((k) => { fixosInv[k] = `${CONSUMIVEIS[k][0]} ${CONSUMIVEIS[k][2]}`; });
+  on('sheet:opened change:busca_inv', () => filtrar({ busca: 'busca_inv', fixos: fixosInv, secoes: [{ nome: 'mochila', campos: ['nome', 'tipo', 'desc'] }] }));
+</script>
