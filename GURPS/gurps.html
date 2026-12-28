@@ -4426,6 +4426,7 @@
 
 				<div>
 					<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table. Corrected issue with the "Apply Encumbrance" checkbox not functioning properly.<br />
+					<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table, expanded notes section. If the link is set to Dodge it already includes Combat Reflexes, updated the code to uncheck and disable Combat Reflexes checkbox. If the link is set to Current Dodge, it already includes Combat Reflexes AND Encumbrance, the related checkboxes will also be unchecked and disabled.<br />
 				</div>
 
 				<div style="margin: 10px 0 10px 0;">
@@ -12765,6 +12766,7 @@ visualize what it will look like in chat.
 							<fieldset class="repeating_defense">
 								<input class="toggle-highlight" type="checkbox" title="Check to highlight row" name="attr_highlight" />
 								<input class="toggle toggle-notes" type="checkbox" title="Click to show/hide more information." name="attr_defense_toggle_notes" />
+								<input type="text" name="attr_newrow" value="" title="New row identifier" style="display:none;" />
 								<span class="checkbox"></span>
 								<div class="row row-stats">
 									<div class="cell col0">
@@ -28679,7 +28681,8 @@ For more information, see B409.
 			<h4>Version: <span name="attr_announcement_version"></span></h4>
 			<p>Pull Request: <span name="attr_latest_changes"></span></p>
 			<div>
-				<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table. Corrected issue with the "Apply Encumbrance" checkbox not functioning properly.<br /><br />
+				<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table. Corrected issue with the "Apply Encumbrance" checkbox not functioning properly.<br />
+				<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table, expanded notes section. If the Link is set to Dodge, disable Combat Reflexes checkbox. If the link is set to Current Dodge, it already includes Combat Reflexes AND Encumbrance, the related checkboxes will also be unchecked and disabled.<br />
 			</div>
 			
 			
@@ -41964,6 +41967,33 @@ See notes for the weapon.
 		});
 	
 	}
+
+	on("change:repeating_defense:defense_toggle_notes", async (event) => {
+
+		const rowId = getRowIdFromEventInfo(event, "repeating_defense");
+
+		// should trigger on new row added to the repeating defense section
+		// get the current encumbrance value and updat the encumbrance level for this row
+		const fieldsToGet = [
+			"encumbrance_level", 
+			`repeating_defense_${rowId}_newrow`
+		];
+		
+		const values = await getAttrsAsync(fieldsToGet);
+		const encumbrance = values.encumbrance_level;
+		const isNewRow = values[`repeating_defense_${rowId}_newrow`] === "" ? true : false;
+
+		if (!isNewRow) {
+			return;
+		}
+
+		// now update the encumbrance level for the new row
+		const updateFields = {};
+		updateFields[`repeating_defense_${rowId}_encumbrance_level`] = encumbrance;
+		updateFields[`repeating_defense_${rowId}_newrow`] = "added";
+		await setAttrsAsync(updateFields);
+
+	});
 	
 	on("change:repeating_defense:info", function (event) {
 	
