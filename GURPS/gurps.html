@@ -4426,8 +4426,12 @@
 
 				<div>
 					<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table. Corrected issue with the "Apply Encumbrance" checkbox not functioning properly.<br />
-					<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table, expanded notes section. If the link is set to Dodge it already includes Combat Reflexes, updated the code to uncheck and disable Combat Reflexes checkbox. If the link is set to Current Dodge, it already includes Combat Reflexes AND Encumbrance, the related checkboxes will also be unchecked and disabled.<br />
-				</div>
+					<b>REVISIONS:</b> Combat Tab > Defense > Active Defenses Table<br />
+						<ul>
+							<li>Added logic to automatically uncheck and disable Combat Reflexes checkbox when Dodge is linked.</li>
+							<li>Added logic to automatically uncheck and disable Combat Reflexes and Encumbrance checkboxes when Current Dodge is linked.</li>
+						</ul>
+					</div>
 
 				<div style="margin: 10px 0 10px 0;">
 					<hr />
@@ -12849,6 +12853,7 @@ visualize what it will look like in chat.
 												<span data-i18n="formula-current-dodge-description">Current Dodge affected by current conditions. Combat Reflexes checkbox to the right is not used.</span>
 											</div>
 										</div>
+										<input type="hidden" value="false" name="attr_combat_reflexes_disabled" />
 										<div class="cell formula-combat-reflexes">
 											<b><span data-i18n="combat-reflexes-label">Combat Reflexes:</span></b>
 											<input type="checkbox" value="1" name="attr_defense_combat_reflexes" />
@@ -12961,6 +12966,7 @@ visualize what it will look like in chat.
 										</div>
 									</div>
 
+									<input type="hidden" value="false" name="attr_apply_encumbrance_penalty_disabled" />								
 									<div class="row apply-encumbrance-penalty">
 										<div class="cell label">
 											<div class="popup">
@@ -12978,7 +12984,7 @@ visualize what it will look like in chat.
 													<span data-i18n="abbreviation-encumbrance-label">Enc</span> <span name="attr_encumbrance_level">0</span>
 												</div>
 												<span class="tooltip">
-													<span data-i18n="defense-encumbrance-notes">Dodge was reduced due to encumbrance.</span>
+													<span data-i18n="active-defense-encumbrance-notes">If checked, indicates the amount active defense is reduced due to encumbrance.</span>
 												</span>
 											</span>
 										</div>
@@ -28682,9 +28688,12 @@ For more information, see B409.
 			<p>Pull Request: <span name="attr_latest_changes"></span></p>
 			<div>
 				<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table. Corrected issue with the "Apply Encumbrance" checkbox not functioning properly.<br />
-				<b>BUGFIX:</b> Combat Tab > Defense > Active Defenses Table, expanded notes section. If the Link is set to Dodge, disable Combat Reflexes checkbox. If the link is set to Current Dodge, it already includes Combat Reflexes AND Encumbrance, the related checkboxes will also be unchecked and disabled.<br />
+				<b>REVISIONS:</b> Combat Tab > Defense > Active Defenses Table<br />
+				<ul>
+					<li>Added logic to automatically uncheck and disable Combat Reflexes checkbox when Dodge is linked.</li>
+					<li>Added logic to automatically uncheck and disable Combat Reflexes and Encumbrance checkboxes when Current Dodge is linked.</li>
+				</ul>
 			</div>
-			
 			
 			<h4>Version: 2.32.0</h4>
 			<p>Pull Request: 12/20/2026</p>
@@ -45044,11 +45053,12 @@ See notes for the weapon.
 
 	// check if an repeating active defense type changed
 	// update raw success/fail notes based on selected defense Type
-	on("change:repeating_defense:type", (event) => {
+	on("change:repeating_defense:type change:repeating_defense:info change:repeating_defense:defense_row_type", (event) => {
 	
 		const fields = [
 			"repeating_defense_type",
-			"repeating_defense_info"
+			"repeating_defense_info",
+			"repeating_defense_defense_row_type",
 		]
 	
 		getAttrs(fields, (values) => {
@@ -45056,6 +45066,8 @@ See notes for the weapon.
 			let defenseType = values.repeating_defense_type;
 
 			let defenseInfo = values.repeating_defense_info;
+
+			let defenseRowType = values.repeating_defense_defense_row_type;
 
 			// make sure defenseInfo is a string
 			defenseInfo = defenseInfo ?? "";
@@ -45073,10 +45085,23 @@ See notes for the weapon.
 			let applyEncumbrance = 0;
 
 			// check if active defense should use encrumbrance
-			if ((defenseType === "Dodge") || 
+			// If Dodge and the defense row type is not "CURRENT_DODGE", apply encumbrance
+			if ((defenseType === "Dodge" && defenseRowType !== "CURRENT_DODGE") || 
 				(defenseType === "Parry" && defenseInfo.toLowerCase() === "f")) {
 				// Active defense uses encumbrance
 				applyEncumbrance = 1;
+			}
+
+			let combatReflexesDisabled = "false";
+
+			if (defenseRowType === "DODGE" || defenseRowType === "CURRENT_DODGE") {
+				combatReflexesDisabled = "true";
+			}
+
+			let applyEncumbranceDisabled = "false";
+
+			if (defenseRowType === "CURRENT_DODGE") {
+				applyEncumbranceDisabled = "true";
 			}
 	
 			const updateFields = {
@@ -45084,7 +45109,9 @@ See notes for the weapon.
 				repeating_defense_raw_critical_success_note: rawNotes.successCritical,
 				repeating_defense_raw_fail_note: rawNotes.fail,
 				repeating_defense_raw_critical_fail_note: rawNotes.failCritical,
-				repeating_defense_apply_encumbrance_penalty: applyEncumbrance
+				repeating_defense_apply_encumbrance_penalty: applyEncumbrance,
+				repeating_defense_combat_reflexes_disabled: combatReflexesDisabled,
+				repeating_defense_apply_encumbrance_penalty_disabled: applyEncumbranceDisabled
 			};
 	
 			setAttrs(updateFields);
@@ -60921,16 +60948,23 @@ Characters with Skill: ${knowsSkill}`;
 
 				ids.forEach(id => {
 
-					getAttrs([`repeating_defense_${id}_type`, `repeating_defense_${id}_info`], values => {
+					const fields = [
+						`repeating_defense_${id}_type`,
+						`repeating_defense_${id}_info`,
+						`repeating_defense_${id}_defense_row_type`,
+					];
+
+					getAttrs(fields, values => {
 
 						let keyValues = {};
 
-						let type = values[`repeating_defense_${id}_type`];
-						let info = values[`repeating_defense_${id}_info`] ?? "";
+						const type = values[`repeating_defense_${id}_type`];
+						const defenseRowType = values[`repeating_defense_${id}_defense_row_type`];
+						const info = values[`repeating_defense_${id}_info`] ?? "";
 
 						let encumbranceLevelModifier = "0";
 
-						if (type === "Dodge" || (type === "Parry" && info.toUpperCase() === "F")) {
+						if ( (type === "Dodge" && defenseRowType !== "CURRENT_DODGE") || (type === "Parry" && info.toUpperCase() === "F")) {
 							let key = `repeating_defense_${id}_apply_encumbrance`;
 							keyValues[key] = "1";
 							encumbranceLevelModifier = encumbranceLevel;
@@ -60939,6 +60973,25 @@ Characters with Skill: ${knowsSkill}`;
 						keyValues[`repeating_defense_${id}_encumbrance_level`] = encumbranceLevel;
 						keyValues[`repeating_defense_${id}_encumbrance_level_mod`] = encumbranceLevelModifier;
 
+						// check if combat reflexes are disabled for this row
+						let combatReflexesDisabled = "false";
+
+						if (defenseRowType === "DODGE" || defenseRowType === "CURRENT_DODGE") {
+							combatReflexesDisabled = "true";
+						}
+
+						keyValues[`repeating_defense_${id}_combat_reflexes_disabled`] = combatReflexesDisabled;
+
+						// check if encumbrance should be disabled
+						let applyEncumbranceDisabled = "false";
+
+						// Current Dodge rows should have encumbrance penalty disabled since they automatically include the encumbrance effect
+						if (defenseRowType === "CURRENT_DODGE") {
+							applyEncumbranceDisabled = "true";
+						}
+
+						keyValues[`repeating_defense_${id}_apply_encumbrance_penalty_disabled`] = applyEncumbranceDisabled;
+						
 						setAttrs(keyValues);
 					});
 
