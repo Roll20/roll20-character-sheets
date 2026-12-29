@@ -360,6 +360,8 @@
     <label for="ashdom-tab-5">Settings</label>
   </nav>
   <div class="sheet-tab-br"></div>
+  <input type="hidden" class="sheet-attack-state" name="attr_ashdom_attack_warning" value="">
+  <span class="sheet-attack-warning" role="status" name="attr_ashdom_attack_warning"></span>
   <div class="sheet-tab-content sheet-tab1">
     <div class="sheet-2colrow">
       <div class="sheet-col">
@@ -11231,12 +11233,9 @@ function ashdomQuery(fields, callback) {
   });
 }
 
+// A rejected attack belongs on the sheet. Roll20 treats self as a literal chat recipient.
 function ashdomAttackError(message) {
-  ashdomPost(
-    "/w self &{template:custom} {{title=Attack not completed}} {{desc=" +
-      ashdomText(message) +
-      "}}",
-  );
+  setAttrs({ashdom_attack_warning: "Attack not completed. " + message}, {silent: true});
 }
 
 // WEAPON ATTACKS -------------------------------------------------------------
@@ -11302,6 +11301,7 @@ function ashdomWeaponSkill(prefix, values, callback) {
 
 function ashdomWeaponAttack(id, mode) {
   if (!ashdomAttackModes.includes(mode)) return;
+  setAttrs({ashdom_attack_warning: ""}, {silent: true});
   const prefix = "repeating_weapons_" + id + "_",
     target = mode.startsWith("attack_") ? mode.slice(7) : "",
     burst = mode.includes("burst_");
