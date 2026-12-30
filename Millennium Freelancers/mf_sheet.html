@@ -2,6 +2,162 @@
 var skillNames = ["bridge_tech", "mounted_weaponry", "piloting", "vehicle_engineering", "driving", "knowledge_corporate", "knowledge_urban", "trade", "aim", "athletics", "endurance", "reaction", "melee", "throw", "notice", "lock_hacking", "search", "sleight_of_hand", "stealth", "astronomy", "computer_science", "medicine", "natural_sciences", "robotics", "weapons_engineering", "xenobiology", "argumentation", "deception", "empathy", "intimidation", "leadership"];
 var attributeNames = {"str": "Strength", "sta": "Stamina", "agi": "Agility", "per": "Perception", "int": "Intelligence", "cha": "Charisma", "wil": "Willpower"};
 
+$20("button.heal").on("click", heal);
+
+async function heal(info)
+    {
+    healOther = info.ctrlKey;
+    var action = "heals themselves for ";
+    if (healOther)
+        {
+        action = "heals another for ";
+        }
+        
+    var rollString = "&{template:heal} {{name=@{character_name}}} {{title= " + action + " }} {{roll1=[[";
+    healType = info.htmlAttributes.value;
+    
+    switch (healType)
+        {
+        case "0":
+            if (info.altKey)
+                {
+                rollString += "3d6]]}}"
+                }
+                else
+                {
+                rollString += "2d6]]}}"
+                }
+        break;
+        
+        case "1":
+            if (info.altKey)
+                {
+                rollString += "4d6]]}}"
+                }
+                else
+                {
+                rollString += "3d6]]}}"
+                }
+        break;
+        
+        case "2":
+            if (info.altKey)
+                {
+                rollString += "6d6]]}}"
+                }
+                else
+                {
+                rollString += "5d6]]}}"
+                }
+        break;
+        }
+        
+		
+	rerollString = rollString;
+	startRoll(rollString, healCallback);
+    }
+    
+var healOther;
+var healType;
+
+async function healCallback(result)
+    {
+    console.log(result);
+    if (!healOther)
+        {
+        var damages = await getAttrsAsync(["a_dmg", "o_dmg", "b_dmg", "i_dmg", "t_dmg", "e_dmg", "nl_dmg"]);
+        var values = await getAttrsAsync(["pain_modifier"]);
+        var dTypes;
+        var amount = result.results.roll1.result;
+        
+        console.log(damages);
+        
+        switch (healType)
+            {
+            case "0":
+                dTypes = ["b_dmg", "i_dmg", "t_dmg", "e_dmg"];
+                await setAttrsAsync({"pain_modifier": "" + (Number(values.pain_modifier) + 2)});
+            break;
+            
+            case "1":
+                dTypes = ["o_dmg", "b_dmg", "i_dmg", "t_dmg", "e_dmg"];
+                var id = generateRowID();
+                
+                await setAttrsAsync({["repeating_modifiers_" + id + "_modifier_value"]: "-1",
+                                    ["repeating_modifiers_" + id + "_modifier_attribute"]: "sta_mod",
+                                    ["repeating_modifiers_" + id + "_modifier_source"]: "8 hour penalty for taking RegenR."});
+            break;
+            
+            case "2":
+                dTypes = ["a_dmg", "o_dmg", "b_dmg", "i_dmg", "t_dmg", "e_dmg"];
+            break;
+            }
+            
+        var nl = Number(damages.nl_dmg);
+	    
+	    var sets = {"nl_dmg": "" + (Math.max(0, nl - amount))};
+	    var count = 0;
+	       
+	    while (amount > 0 && count < dTypes.length)
+	        {
+	        var delta = Math.min(amount, Number(damages[dTypes[count]]));
+	        amount -= delta;
+	        sets[dTypes[count]] = "" + (Number(damages[dTypes[count]]) - delta);
+	            
+	        count++;
+	        }
+	        
+	    healButton = true;
+	    await setAttrsAsync(sets);
+        }
+        
+    finishRoll(result.rollId);
+    }
+
+var healButton = false;
+
+on("change:b_dmg change:i_dmg change:o_dmg change:t_dmg change:e_dmg change:a_dmg change:nl_dmg", updateDamage);
+
+async function updateDamage(info)
+    {
+    console.log(info);
+    if (info.sourceType != "player" && !healButton)
+        {
+        return;
+        }
+        
+    healButton = false;
+        
+    var values = await getAttrsAsync(["b_dmg", "i_dmg", "o_dmg", "t_dmg", "e_dmg", "a_dmg", "nl_dmg", "max_hp"]);
+    
+    var total = 0;
+    
+    for (key in values)
+        {
+        if (Object.hasOwn(values, key) && key != "max_hp" && key != "nl_dmg")
+            {
+            total += Number(values[key]);
+            }
+        }
+        
+    var sets = {"hp": "" + (Number(values.max_hp) - total)};
+    
+    if (Number(values.nl_dmg) > total)
+        {
+        sets.nl_dmg = "" + total;
+        }
+        
+    await setAttrsAsync(sets);
+    }
+
+on("clicked:health_details", openHealthPrompt);
+
+async function openHealthPrompt(info)
+    {
+    await setAttrsAsync({"prompt": "hp-details"});
+    }
+    
+
 on("change:repeating_melees:melee_damage change:repeating_ammo:ammo_damage", checkDamage);
 
 async function checkDamage(info)
@@ -711,7 +867,7 @@ var properties = ["skill_difficulty_offset", "attribute_cost", "max_attribute_po
 "argumentation_training_time", "argumentation_difficulty", "deception_talent", "deception_XP", "deception_bonus", "deception_training_time", "deception_difficulty", "empathy_talent", "empathy_XP", "empathy_bonus", "empathy_training_time", "empathy_difficulty", "intimidation_talent", "intimidation_XP", "intimidation_bonus", "intimidation_training_time", "intimidation_difficulty", "leadership_talent", "leadership_XP", "leadership_bonus", "leadership_training_time", "leadership_difficulty", "art1_talent", "art1_XP", "art1_bonus", "art1_training_time", "art1_difficulty", "art2_talent", "art2_XP", "art2_bonus", "art2_training_time", "art2_difficulty", "hobby1_XP", "hobby1_bonus", "hobby1_training_time", "hobby1_difficulty", "hobby2_XP", "hobby2_bonus", "hobby2_training_time", "hobby2_difficulty", "language1_XP", "language1_bonus", "language1_training_time", "language1_difficulty", "language2_XP", "language2_bonus", "language2_training_time", "language2_difficulty", "language3_XP", "language3_bonus", "language3_training_time", "language3_difficulty", "language4_XP", "language4_bonus", "language4_training_time", "language4_difficulty", "profession1_XP", "profession1_bonus", "profession1_training_time", "profession1_difficulty", "profession2_XP", "profession2_bonus", "profession2_training_time", "profession2_difficulty", "prompt", "last_log", "confirm_undo", "undo_action", "undo_id", "undo_confirm_hider", "talent0", "talent1", "talent3", "talent4", "talent2", "cc_points", "str", "sta", "agi", "per", "int", "cha", "wil", "xp",
 "cc_bridge_tech_diff", "bridge_tech", "cc_mounted_weaponry_diff", "mounted_weaponry", "cc_piloting_diff", "piloting", "cc_vehicle_engineering_diff", "vehicle_engineering", "cc_driving_diff", "driving", "cc_knowledge_corporate_diff", "knowledge_corporate", "cc_knowledge_urban_diff", "knowledge_urban", "cc_trade_diff", "trade", "cc_aim_diff", "aim", "cc_athletics_diff", "athletics", "cc_endurance_diff", "endurance", "cc_reaction_diff", "reaction", "cc_melee_diff", "melee", "cc_throw_diff", "throw", "cc_lock_hacking_diff", "lock_hacking", "cc_notice_diff", "notice", "cc_search_diff", "search", "cc_sleight_of_hand_diff", "sleight_of_hand", "cc_stealth_diff", "stealth", "science", "cc_astronomy_diff", "astronomy", "cc_computer_science_diff", "computer_science", "cc_medicine_diff", "medicine", "cc_natural_sciences_diff", "natural_sciences", "cc_robotics_diff", "robotics", "cc_weapons_engineering_diff", "weapons_engineering", "cc_xenobiology_diff", "xenobiology", "cc_argumentation_diff", "argumentation", "cc_deception_diff", "deception", "cc_empathy_diff", "empathy", "cc_intimidation_diff", "intimidation", "cc_leadership_diff", "leadership", "art1_name", "art1", "art2_name", "art2", "hobby1_name", "hobby1", "hobby2_name", "hobby2", "language3_name", "language3", "language4_name", "language4", "profession1_name", "profession1", "profession2_name", "profession2", "cc_complete_hider", "territory_select", "planet_select", "social_class_select", "profession_select", "role_select", "scientist_options_hider", "science1", "science2", "engineer_options_hider", "main_engineering",
 "custom_options_hider", "custom_prof_name", "custom_attr1", "custom_attr2", "custom_skill1", "custom_skill2", "custom_skill3", "custom_skill4", "custom_skill5", "gavadai_options_hider", "gavadai_genetic_origin", "gt_options_hider", "gt_choice", "saturnada_options_hider", "saturnada_creature", "zaidong_options_hider", "zaidong_augmentation", "character_info", "prompt_data", "attribute_prompt_message", "increase_attribute_hider", "skill_to_change", "skill_prompt_title", "skill_training_time_hider", "skill_training_time", "skill_talent", "skill_xp", "skill_level_up_text", "hide_level_skill", "intensity", "roll_title", "skill_roll_hider", "untrained_message", "skill_roll_modifier", "attribute_roll_title", "attribute_roll_modifier", "firing_text", "firing_mode", "shoot_hider", "hp_raise_status", "buy_hp_hider", "hide_modifiers_header", "page", "character_name", "gf", "max_gf", "description", "resource_xp", "hide_resources_header", "hide_enhancements_header", "advantage_xp", "hide_advantages_header", "hide_disadvantages_header", "territory", "planet", "social_class", "profession", "crew_role", "crew_name", "gender", "background", "background_xp", "total_xp", "str_territory", "str_planet", "str_social", "str_profession", "str_xp", "str_cc", "str_mod", "str_sign", "sta_territory", "sta_planet", "sta_social", "sta_profession", "sta_xp", "sta_cc", "sta_mod", "sta_sign", "agi_territory", "agi_planet", "agi_social", "agi_profession", "agi_xp", "agi_cc", "agi_mod", "agi_sign", "per_territory", "per_planet", "per_social", "per_profession", "per_xp", "per_cc", "per_mod",
-"per_sign", "int_territory", "int_planet", "int_social", "int_profession", "int_xp", "int_cc", "int_mod", "int_sign", "cha_territory", "cha_planet", "cha_social", "cha_profession", "cha_xp", "cha_cc", "cha_mod", "cha_sign", "wil_territory", "wil_planet", "wil_social", "wil_profession", "wil_xp", "wil_cc", "wil_mod", "wil_sign", "art_talent", "hobby_talent", "hobby1_name_disabler", "language_talent", "language1_name_disabler", "language1_name", "language1", "language2_name_disabler", "language2_name", "language2", "profession_talent", "hp", "max_hp", "equipped_armor_bonus_hp", "equipped_armor_max_bonus_hp", "shield", "max_shield", "shield_type", "pain_from_damage", "pain_modifier", "pain", "equipped_armor_name", "equipped_armor_da", "equipped_armor_cmr", "equipped_armor_slow", "equipped_armor_hp", "equipped_armor_max_hp", "passive_defense_mod", "passive_defense", "ap_per_turn_base", "ap_per_turn_mod", "ap_per_turn", "ap", "init_mod", "equipped_weapon1_id", "equipped_weapon1_melee", "equipped_weapon1_name", "equipped_weapon1_ab", "equipped_weapon1_damage", "equipped_weapon2_id", "equipped_weapon2_melee", "equipped_weapon2_name", "equipped_weapon2_ab", "equipped_weapon2_damage", "equipped_weapon3_id", "equipped_weapon3_melee", "equipped_weapon3_name", "equipped_weapon3_ab", "equipped_weapon3_damage", "money", "petty_cash", "quick_slots", "carried_gear", "jornual", "companions", "misc"];
+"per_sign", "int_territory", "int_planet", "int_social", "int_profession", "int_xp", "int_cc", "int_mod", "int_sign", "cha_territory", "cha_planet", "cha_social", "cha_profession", "cha_xp", "cha_cc", "cha_mod", "cha_sign", "wil_territory", "wil_planet", "wil_social", "wil_profession", "wil_xp", "wil_cc", "wil_mod", "wil_sign", "art_talent", "hobby_talent", "hobby1_name_disabler", "language_talent", "language1_name_disabler", "language1_name", "language1", "language2_name_disabler", "language2_name", "language2", "profession_talent", "hp", "max_hp", "equipped_armor_bonus_hp", "equipped_armor_max_bonus_hp", "shield", "max_shield", "shield_type", "pain_from_damage", "pain_modifier", "pain", "equipped_armor_name", "equipped_armor_da", "equipped_armor_cmr", "equipped_armor_slow", "equipped_armor_hp", "equipped_armor_max_hp", "passive_defense_mod", "passive_defense", "ap_per_turn_base", "ap_per_turn_mod", "ap_per_turn", "ap", "init_mod", "equipped_weapon1_id", "equipped_weapon1_melee", "equipped_weapon1_name", "equipped_weapon1_ab", "equipped_weapon1_damage", "equipped_weapon2_id", "equipped_weapon2_melee", "equipped_weapon2_name", "equipped_weapon2_ab", "equipped_weapon2_damage", "equipped_weapon3_id", "equipped_weapon3_melee", "equipped_weapon3_name", "equipped_weapon3_ab", "equipped_weapon3_damage", "money", "petty_cash", "quick_slots", "carried_gear", "jornual", "companions", "misc", "str_pmod", "sta_pmod", "agi_pmod", "per_pmod", "int_pmod", "cha_pmod", "wil_pmod", "heartfolk_bonus", "init_custom_mod", "b_dmg", "i_dmg", "o_dmg", "t_dmg", "e_dmg", "a_dmg", "nl_dmg"];
 
 var lock = false;
 
@@ -920,7 +1076,7 @@ async function rollInitiative(info)
     //console.log("rolling initiative");
     var values = await getAttrsAsync(["agi", "per"]);
     var init = Math.max(Number(values.agi), Number(values.per));
-    var rollString = "&{template:initiative} {{name=@{character_name}}} {{title=: Initiative (@{init_mod}): }} {{roll1=[[1d12 + " + init + " * 1.01 + @{init_mod} &{tracker}]]}}";
+    var rollString = "&{template:initiative} {{name=@{character_name}}} {{title=: Initiative (@{init_mod}): }} {{roll1=[[1d12 + " + init + " * 1.01 + @{init_mod} + @{init_custom_mod} &{tracker}]]}}";
     startRoll(rollString, initiativeCallback);
     var values = await getAttrsAsync(["ap_per_turn", "ap", "init_mod"]);
     await setAttrsAsync({"ap": "" + (Number(values.ap_per_turn) + Math.min(3, Number(values.ap)) - Number(values.init_mod)/2)});
@@ -1229,11 +1385,19 @@ async function startCC(info)
         break;
         }
     }
-
-on("clicked:repeating_quickactions:roll", rollQuickAction);
+    
+$20("button.quickroll").on("click", rollQuickAction);
 
 async function rollQuickAction(info)
     {
+    for (key in quickActionInfo)
+        {
+        if (Object.hasOwn(quickActionInfo, key) && !Object.hasOwn(info, key))
+            {
+            info[key] = quickActionInfo[key];
+            }
+        }
+        
     var id = info.sourceAttribute.split('_')[2];
     var type = info.htmlAttributes.value;
     
@@ -1249,6 +1413,17 @@ async function rollQuickAction(info)
     var skillName = await skillToName(skill);
     
     var rollString = "&{template:";
+    
+    if (info.altKey)
+	    {
+	    rollString = "/s &{template:";
+	        
+	    if (info.ctrlKey)
+	        {
+	        rollString = "/ss &{template:";
+	        }
+	    }
+    
 	if (type=="high")
 		{
 		rollString += "hi-roll} {{name=@{character_name}}} {{title=: High intensity " + attributeName + " + " + skillName + " check: }} {{roll1=[[1d12" + " + " + values2[attribute] + " + " + values2[skill] + " - @{pain}]]}} {{followUp=[[1d12]]}} {{total=[[0]]}} {{quality=[[0]]}}";
@@ -1264,6 +1439,15 @@ async function rollQuickAction(info)
 	startRoll(rollString, skillCheckCallback);
 	
     console.log(info);
+    }
+    
+var quickActionInfo;
+    
+on("clicked:repeating_quickactions:roll", getQuickActionInfo);
+
+async function getQuickActionInfo(info)
+    {
+    quickActionInfo = info;
     }
 
 on ("clicked:repeating_weapons:reload", reload);
@@ -1322,17 +1506,25 @@ async function reload(info)
             }
         }
     }
+    
+$20("button.rolldamage").on("click", damageModifierKeys);
 
-on ("clicked:repeating_melees:rolldamage clicked:repeating_ammo:rolldamage clicked:roll_damage", rollDamage);
-
-async function rollDamage(info)
+async function damageModifierKeys(info)
     {
+    for (key in dmgInfo)
+        {
+        if (Object.hasOwn(dmgInfo, key) && !Object.hasOwn(info, key))
+            {
+            info[key] = dmgInfo[key];
+            }
+        }
+    
     var values;
     var id;
     var damage;
     var target = "b";
     
-    console.log(info.htmlAttributes.value);
+    console.log(info);
     
     if (info.htmlAttributes.value == "ammo")
         {
@@ -1458,13 +1650,36 @@ async function rollDamage(info)
 	        console.log(damageTypes[type]);
 	        }
 	    }
+	    
+	var critDice = "";
+	
+	if (info.altKey)
+	    {
+	    if (info.ctrlKey)
+	        {
+	        critDice = "[[2d8]]";
+	        }
+	        else
+	        {
+	        critDice = "[[1d8]]";
+	        }
+	    }
     
-    var rollString = "&{template:damage} {{roll1=" + damageTypes["b"] + "}} {{roll2=" + damageTypes["i"] + "}} {{roll3=" + damageTypes["o"] + "}} {{roll4=" + damageTypes["t"] + "}} {{roll5=" + damageTypes["e"] + "}} {{roll6=" + damageTypes["a"] + "}} {{roll7=" + damageTypes["m"] + "}}";
+    var rollString = "&{template:damage} {{roll1=" + damageTypes["b"] + "}} {{roll2=" + damageTypes["i"] + "}} {{roll3=" + damageTypes["o"] + "}} {{roll4=" + damageTypes["t"] + "}} {{roll5=" + damageTypes["e"] + "}} {{roll6=" + damageTypes["a"] + "}} {{roll7=" + damageTypes["m"] + "}} {{roll8=" + critDice + "}}";
     	
     console.log(rollString);
     	
     rerollString = rollString;
     startRoll(rollString, damageCallback);
+    }
+
+var dmgInfo;
+
+on ("clicked:repeating_melees:rolldamage clicked:repeating_ammo:rolldamage clicked:roll_damage", rollDamage);
+
+async function rollDamage(info)
+    {
+    dmgInfo = info;
     }
     
 async function damageCallback(resultData)
@@ -1509,6 +1724,11 @@ async function damageCallback(resultData)
                 break;
                 }
             }
+            
+        if (resultData.results["roll8"] != null)
+            {
+            computed["roll8"] = resultData.results["roll8"].result;
+            }
         }
         
     finishRoll(resultData.rollId, computed);
@@ -1524,7 +1744,7 @@ async function sanitizeAllowNegative(info)
         }
     }
 
-on ("change:repeating_disadvantages:disadvantage_cost change:shield change:max_shield change:ap_per_turn_base change:repeating_melees:melee_modifier change:repeating_armor:armor_cmr change:repeating_armor:armor_slow change:repeating_armor:armor_da change:repeating_armor:armor_hp change:repeating_armor:armor_max_hp change:repeating_armor:armor_bonus_hp change:repeating_armor:armor_max_bonus_hp change:repeating_armor:armor_energy change:repeating_armor:armor_max_energy change:repeating_weapons:weapon_spread change:repeating_weapons:weapon_burst change:repeating_weapons:weapon_volley change:repeating_weapons:weapon_clip_ammo change:repeating_weapons:weapon_clip_capacity change:repeating_resources:resource_level change:shield change:ap change:ap_per_turn change:gf change:max_gf change:background_xp", sanitize);
+on ("change:repeating_disadvantages:disadvantage_cost change:shield change:max_shield change:ap_per_turn_base change:repeating_melees:melee_modifier change:repeating_armor:armor_cmr change:repeating_armor:armor_slow change:repeating_armor:armor_da change:repeating_armor:armor_hp change:repeating_armor:armor_max_hp change:repeating_armor:armor_bonus_hp change:repeating_armor:armor_max_bonus_hp change:repeating_armor:armor_energy change:repeating_armor:armor_max_energy change:repeating_weapons:weapon_spread change:repeating_weapons:weapon_burst change:repeating_weapons:weapon_volley change:repeating_weapons:weapon_clip_ammo change:repeating_weapons:weapon_clip_capacity change:repeating_resources:resource_level change:shield change:ap change:ap_per_turn change:gf change:max_gf change:background_xp change:b_dmg change:i_dmg change:o_dmg change:t_dmg change:e_dmg change:a_dmg change:nl_dmg", sanitize);
 
 async function sanitize(info)
     {
@@ -2878,9 +3098,9 @@ on ("clicked:roll_condition", rollCondition);
 
 async function rollCondition(info)
     {
-    var values = await getAttrsAsync(["hp", "max_hp", "health_levels"]);
-    var hpLevel = Number(values.max_hp)/Number(values.health_levels);
-    var modLevel = Math.ceil((Number(values.max_hp) - Number(values.hp))/hpLevel) - (Number(values.health_levels) - 5);
+    var values = await getAttrsAsync(["hp", "max_hp", "nl_dmg"]);
+    var hpLevel = Number(values.max_hp)/5;
+    var modLevel = Math.ceil((Number(values.max_hp) - Number(values.hp) - Number(values.nl_dmg))/hpLevel);
     
     var rollString = "";
     
@@ -4670,7 +4890,7 @@ on ("change:hp", setPainFromDamage);
 
 async function setPainFromDamage(info)
 	{
-	if ((info != null && info.sourceType == "player" && await sanitizeNumberInput(info, false)) || lock)
+	if ((info != null && info.sourceType == "player" && await sanitizeNumberInput(info, true)) || lock)
         {
         return;
         }
@@ -4690,9 +4910,37 @@ async function setPainFromDamage(info)
 			
 	var modGroup = Math.ceil((maxHp - hp)/parseFloat(maxHp/levels));
 	
+	var sets = {"pain_from_damage": "" + (2 * modGroup)};
+	
 	console.log("modGroup: " + modGroup);
 	
-	await setAttrsAsync({"pain_from_damage": "" + (2 * modGroup)});
+	if (info.sourceType == "player")
+	    {
+	    var delta = Number(info.newValue) - Number(info.previousValue);
+	    var damages = await getAttrsAsync(["b_dmg", "i_dmg", "o_dmg", "t_dmg", "e_dmg", "a_dmg", "nl_dmg"]);
+	    
+	    if (delta < 0)
+	        {
+	        sets["b_dmg"] = "" + (Number(damages.b_dmg) - delta);
+	        }
+	        else if (delta > 0)
+	        {
+	        sets["nl_dmg"] = "" + (Math.max(0, Number(damages.nl_dmg) - delta));
+	        var dTypes = ["b_dmg", "i_dmg", "t_dmg", "e_dmg", "o_dmg", "a_dmg"];
+	        var count = 0;
+	        
+	        while (delta > 0 && count < dTypes.length)
+	            {
+	            var delta2 = Math.min(delta, Number(damages[dTypes[count]]));
+	            delta -= delta2;
+	            sets[dTypes[count]] = "" + (Number(damages[dTypes[count]]) - delta2);
+	            
+	            count++;
+	            }
+	        }
+	    }
+	
+	await setAttrsAsync(sets);
 	}
 
 on ("sheet:opened", init);
@@ -5274,6 +5522,14 @@ function getSectionIDsAsync(sectionName){
 }
 </script>
 
+<rolltemplate class="sheet-rolltemplate-heal">
+<div class="sheet-template-container">
+		<span class="sheet-rolltemplate-li-roll-bold">{{name}} </span>
+		<span class="sheet-rolltemplate-li-roll-label">{{title}} </span>
+		<span class="sheet-rolltemplate-heal-roll">{{roll1}}</span>
+	</div>
+</rolltemplate>
+
 <rolltemplate class="sheet-rolltemplate-li-roll">
 <div class="sheet-template-container">
 		<span class="sheet-rolltemplate-li-roll-bold">{{name}}</span>
@@ -5354,6 +5610,7 @@ function getSectionIDsAsync(sectionName){
 		<span class="sheet-rolltemplate-electric-damage">{{computed::roll5}}</span>
 		<span class="sheet-rolltemplate-absolute-damage">{{computed::roll6}}</span>
 		<span class="sheet-rolltemplate-emp-damage">{{computed::roll7}}</span>
+		<span class="sheet-rolltemplate-crit-damage">{{computed::roll8}}</span>
 	</div>
 </rolltemplate>
 
@@ -6332,7 +6589,7 @@ function getSectionIDsAsync(sectionName){
 				<div>
 					<select class="prompt-textbox cc1-select" name="attr_territory_select">
 						<option value="gavadai" selected>Gavadai</option>
-						<option value="gt">GT</option>
+						<option value="gt">Galactic Technologies</option>
 						<option value="omkinara">Omkinara</option>
 						<option value="saturnada">Saturnada</option>
 						<option value="syndeel">Syndeel</option>
@@ -6981,6 +7238,55 @@ function getSectionIDsAsync(sectionName){
 			<input type="checkbox" name="attr_empty_clip_reminder_off">
 		</div>
 	</div>
+</div>
+
+<div class="hp-details prompt">
+	<div class="prompt-header">
+		<span style="position: absolute; left: 10px; top: -1px;">Damage Taken</span>
+		<button type="action" name="act_cancel_prompt" class="small cancel button" style="position: absolute; right: 5px; top: 2px;"></button>
+	</div>
+	<br>
+	<div align="center" style="width: 162px;">
+    	<div class="damage-table" style="width: 110px">
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_b_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Ballistic</span>
+        	</div>
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_i_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Impact</span>
+        	</div>
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_t_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Thermal</span>
+        	</div>
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_e_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Electric</span>
+        	</div>
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_o_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Biohazard</span>
+        	</div>
+        	<div style="position: relative; grid-column: 1; height: 26px;">
+        		<input type="text" class="number" name="attr_a_dmg" style="width: 50px !important;" value="0">
+        		<span class="label">Absolute</span>
+        	</div>
+        	
+        	<div style="height: 180px; align-content: center; grid-row: 1 / span 6; grid-column: 2;" value="0">
+        	    <div style="position: relative; height: 35px;">
+    		        <input type="text" class="number" name="attr_nl_dmg" style="width: 50px !important; height: 25px !important;" value="0">
+    		        <span class="label">Nonlethal</span>
+    	        </div>
+    	    </div>
+    	</div>
+    </div>
+    <br>
+    <div class="heal-buttons">
+        <button class="heal prompt-button" value="0" style="width: 50px important!;">SEAL</button>
+        <button class="heal prompt-button" value="1" style="width: 50px important!; padding-left: 2px;">RegenR</button>
+        <button class="heal prompt-button" value="2" style="width: 50px important!;">RISE</button>
+    </div>
 </div>
 
 <input type="hidden" name="attr_page" class="page" value="6">
@@ -7962,8 +8268,8 @@ function getSectionIDsAsync(sectionName){
         				<option value="intimidation">Intimidation</option>
         				<option value="leadership">Leadership</option>
     				</select>
-    				<button type="action" name="act_roll" value="low" class="medium liRoll button" style="width:18px; height:18px; background-size: contain; position: relative; top: 5px;"></button>
-    				<button type="action" name="act_roll" value="high" class="medium hiRoll button" style="width:18px; height:18px; background-size: contain;"></button>
+    				<button type="action" name="act_roll" value="low" class="medium liRoll button quickroll" style="width:18px; height:18px; background-size: contain; position: relative; top: 5px;"></button>
+    				<button type="action" name="act_roll" value="high" class="medium hiRoll button quickroll" style="width:18px; height:18px; background-size: contain;"></button>
     			</fieldset>
     			</div>
     			<br>
@@ -8754,7 +9060,9 @@ function getSectionIDsAsync(sectionName){
     	<div class="combat-page">
     		<div class="rep-section-container" style="width: 560px; height: 130px; background-color: #F1E6E7; justify-items: center; left: 50%; transform: translate(-50%);">
     			<span class="top-lefter title" style="top: 0px;">Health</span>
-    			<div style="background-color: #8C7E7E; height: 20px;"></div><br>
+    			<div style="background-color: #8C7E7E; height: 20px;"></div>
+    			<button type="action" name="act_health_details" class="small details button top-righter"></button>
+    			<br>
     			<div style="position: absolute; left: 50%; transform: translate(-50%, 0);">
     				<div class="health" style="height: 25px;">
     					<div style="position: relative; width: fit-content; height: 30px;">
@@ -8912,13 +9220,19 @@ function getSectionIDsAsync(sectionName){
     							<option value="4">+4 initiative, -2 AP</option>
     						</select>
     					</div>
+    					<div style="grid-column: 4; grid-row: 1 / span 3;">
+    					    <div style="position: relative; height: 20px;">
+        					    <input type="text" class="number" name="attr_init_custom_mod" value="0" style="width: 30px !important; height: 14px !important; font-size: 10px;">
+            				    <span class="label" style="left: 50%; bottom: 0px; transform: translate(-50%, 80%);">Mod</span>
+    				        </div>
+    				    </div>
     					<div style="grid-column: 3; grid-row: 2 / span 2; position: relative;">
     						<div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 129px;">
     							Roll&nbsp;initiative:&nbsp;<button type="action" name="act_roll_initiative" class="medium hiRoll button" style="position: relative; top: -3px;"></button>
     						</div>
     					</div>
     				</div>
-    				<button type="action" name="act_resend_initiative" class="small reroll button" style="position: absolute; bottom: 2px; right: 2px;" title="Resend last initiative"></button>
+    				<button type="action" name="act_resend_initiative" class="small reroll button" style="position: absolute; bottom: 2px; right: 40px;" title="Resend last initiative"></button>
     			</div>
     		</div>
     		<br>
@@ -8945,7 +9259,7 @@ function getSectionIDsAsync(sectionName){
     						<button type="action" name="act_open_shoot" value="1" class="small attack button" style="position: relative; top: 3px;"></button>
     					</div>
     					<div class="input_container" style="position: relative; width: fit-content;">
-    						<button type="action" name="act_roll_damage" value="equipped1" class="small damage button" style="position: relative; top: 3px;"></button>
+    						<button type="action" name="act_roll_damage" value="equipped1" class="small damage button rolldamage" style="position: relative; top: 3px;"></button>
     					</div>
     
     					<div class="input_container" style="position: relative; width: fit-content;">
@@ -8966,7 +9280,7 @@ function getSectionIDsAsync(sectionName){
     						<button type="action" name="act_open_shoot" value="2" class="small attack button" style="position: relative; top: 3px;"></button>
     					</div>
     					<div class="input_container" style="position: relative; width: fit-content;">
-    						<button type="action" name="act_roll_damage" value="equipped2" class="small damage button" style="position: relative; top: 3px;"></button>
+    						<button type="action" name="act_roll_damage" value="equipped2" class="small damage button rolldamage" style="position: relative; top: 3px;"></button>
     					</div>
     
     					<div class="input_container" style="position: relative; width: fit-content;">
@@ -8987,7 +9301,7 @@ function getSectionIDsAsync(sectionName){
     						<button type="action" name="act_open_shoot" value="3" class="small attack button" style="position: relative; top: 3px;"></button>
     					</div>
     					<div class="input_container" style="position: relative; width: fit-content;">
-    						<button type="action" name="act_roll_damage" value="equipped3" class="small damage button" style="position: relative; top: 3px;"></button>
+    						<button type="action" name="act_roll_damage" value="equipped3" class="small damage button rolldamage" style="position: relative; top: 3px;"></button>
     					</div>
     				</div>
     			</div>
@@ -9153,7 +9467,7 @@ function getSectionIDsAsync(sectionName){
         							<button type="action" name="act_openshoot" class="small attack button" style="position: relative; top: 3px;"></button>
         						</div>
         						<div class="input_container" style="position: relative; width: fit-content;">
-        							<button type="action" name="act_rolldamage" value="melee" class="small damage button" style="position: relative; top: 3px;"></button>
+        							<button type="action" name="act_rolldamage" value="melee" class="small damage button rolldamage" style="position: relative; top: 3px;"></button>
         						</div>
         						<div class="input_container" style="position: relative; width: fit-content;">
         							<input type="checkbox" name="attr_melee_equipped" class="small" style="position: relative; top: 4px;">
@@ -9197,7 +9511,7 @@ function getSectionIDsAsync(sectionName){
         							<span class="label" style="left: 50%; bottom: 0px; transform: translate(-50%, 40%);">Quantity</span>
         						</div>
         						<div class="input_container" style="position: relative; width: fit-content;">
-        							<button type="action" name="act_rolldamage" value="ammo" class="small damage button" style="position: relative; top: 3px;"></button>
+        							<button type="action" name="act_rolldamage" value="ammo" class="small damage button rolldamage" style="position: relative; top: 3px;"></button>
         						</div>
         						<div class="input_container" style="position: relative; width: fit-content;">
         							<input type="text" name="attr_ammo_description" style="width: 332px; font-family: ebgm; font-size: 14px; grid-column: 1 / span 6">
@@ -9241,6 +9555,6 @@ function getSectionIDsAsync(sectionName){
     		</div>
     	</div>
     	
-    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.3 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
+    	<div style="font-family: ebgm; font-size: 9px;" align="center"><br><br>Millenium Freelancers© Character Sheet v4.4 by Zoltán Király.<br>Join our community on Discord: https://discord.gg/XV9MX8Yeme</div>
     </div>
 </div>
