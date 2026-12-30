@@ -325,7 +325,18 @@
 										</div>
 										<div>
 											<input type="number" step="1" value="0" min="0" name="attr_ranged_effective_range" readonly="readonly" title="Macro: @{NAME|ranged_effective_range}" />
-											<input type="hidden" name="attr_ranged_range_speed_modifier" />
+										</div>
+									</div>
+									
+									<div class="item">
+										<div class="tooltip">
+											<span data-i18n="abbreviation-modifier-label">Mod</span>
+											<span class="tooltiptext">
+												<span data-i18n="effective-speed-range-modifier-tooltip">The total modifier based on range, speed, and elevation.</span>
+											</span>
+										</div>
+										<div>
+											<input type="number" step="1" value="0" min="0" name="attr_ranged_range_speed_modifier" readonly="readonly" title="Macro: @{NAME|ranged_range_speed_modifier}" />
 										</div>
 									</div>
 									
@@ -350,7 +361,8 @@
 										</div>
 										<div>
 											<select name="attr_ranged_aiming_bonus" title="Macro: @{NAME|ranged_aiming_bonus}">
-												<option value="0" selected="selected">+0</option>
+												<option value="" selected="selected">No Aim: +0</option>
+												<option value="0">1 turn: +0</option>
 												<option value="1">2 turns: +1</option>
 												<option value="2">3+ turns: +2</option>
 											</select>
@@ -381,6 +393,18 @@
 										</div>
 										<div>
 											<input type="checkbox" name="attr_ranged_braced" value="1" title="Macro: @{NAME|ranged_braced}">
+										</div>
+									</div>
+
+									<div class="item">
+										<div class="tooltip">
+											<span data-i18n="laser-label">Laser</span>
+											<span class="tooltiptext move-left">
+												<span data-i18n="laser-sight-tooltip">Laser sight gives +1 to hit.<br><b>NOTE:</b> If target can see aiming dot, they got +1 dodge! See B412</span>
+											</span>
+										</div>
+										<div>
+											<input type="checkbox" name="attr_ranged_laser_sight" value="1" title="Macro: @{NAME|ranged_laser_sight}" />
 										</div>
 									</div>
 
@@ -417,18 +441,6 @@
 										</div>
 										<div>
 											<input type="number" name="attr_ranged_vehicle_targeting_bonus" value="0" min="0" step="1" title="Macro: @{NAME|ranged_vehicle_targeting_bonus}" />
-										</div>
-									</div>
-
-									<div class="item">
-										<div class="tooltip">
-											<span data-i18n="laser-label">Laser</span>
-											<span class="tooltiptext move-left">
-												<span data-i18n="laser-sight-tooltip">Laser sight gives +1 to hit.<b>NOTE:</b> If target can see aiming dot, they got +1 dodge! See B412</span>
-											</span>
-										</div>
-										<div>
-											<input type="checkbox" name="attr_ranged_laser_sight" value="1" title="Macro: @{NAME|ranged_laser_sight}" />
 										</div>
 									</div>
 
@@ -1788,6 +1800,22 @@
 												<span data-i18n="braced-label">Braced: +1</span>
 												<span class="tooltiptext">
 													<span data-i18n="braced-tooltip">If you haven't moved and aimed a turn, you may get the braced bonus.<br />Firearm/crossbow must rest on a sandbag, low wall, car, etc.<br />One-handed firearm is braced if using two hands.<br />Two-handed is braced if you're prone and using a bipod. See B364.</span>
+												</span>
+											</div>
+										</div>
+									</label>
+								</div>
+
+								<div class="block">
+									<label>
+										<div>
+											<input type="checkbox" name="attr_ranged_laser_sight" value="1" title="Macro: @{NAME|ranged_laser_sight}" />
+										</div>
+										<div>
+											<div class="tooltip">
+												<span data-i18n="laser-sight-label">Laser Sight: +1</span>
+												<span class="tooltiptext">
+													<span data-i18n="laser-sight-tooltip">Laser sight gives +1 to hit.<br><b>NOTE:</b> If target can see aiming dot, they got +1 dodge! See B412</span>
 												</span>
 											</div>
 										</div>
@@ -4387,7 +4415,7 @@
 					<input type="text" name="attr_announcement_version" readonly="readonly" value="0" title="GURPS Character Sheet Version" />
 				</h4>
 
-				<!-- current version notes: 2.31.1 -->
+				<!-- current version notes: 2.32.0 -->
 				<div>
 					Dated: <span name="attr_latest_changes"></span>
 				</div>
@@ -4397,14 +4425,41 @@
 				</h4>
 
 				<div>
-					<b>FIX:</b> Vehicle Sheet > Corrected the widths for a couple of tables.<br />
-					<b>FIX: </b> Update wound modifier notes.<br />
-					<b>ACTIONS:</b> To update the wound modifier notes, Go to Settings > Rules Tab > Editable Wound Modifier Notes section and click the <b>Reset</b> button.<br />
-					<b>ENHANCEMENT:</b> Added fail and critical failure notes for the dodge retreat roll.<br />
-					<b>FIX:</b> Fixed bug where Rules as Written were not correctly applied to melee and ranged attacks.<br />
+					<b>REVISION:</b> Updated Burning Wound Modifier Notes.<br />
+					<b>ACTION:</b> Reset the Wound Modifier Notes. Settings Gear Icon > Rules Tab > Wound Modifier Notes > Click Reset button.<br />
+					<b>BUGFIX:</b> Ranged Modifier Tool. Corrected issue with laser sight modifier counting toward Targeting System bonus, instead it simply updates the effective skill. See Kromm notes below. Reported by kaputbomb.<br />
+					<b>NEW:</b> Combat > Defense > Active Defenses Table. Expand an entry to see a new checkbox option "Apply Encumbrance".<br />
+					<ul>
+						<li>
+						If checked, the encumbrance level will be applied to the final defense level automatically.
+						</li>
+						<li>
+							If you set an active defense Type to Dodge, the checkbox will be checked.
+						</li>
+						<li>
+							If you set an active defense Type to Parry AND Info = "F", the checkbox will be checked.
+						</li>
+					</ul>
+
+					<div style="margin: 10px 0 10px 0; border-left: 1px solid #000; padding-left: 10px;">
+						<h4>KROMM Ruling</h4>
+						<p>
+							Skill bonuses are not Accuracy bonuses, despite the fact that Accuracy ultimately acts like a bonus to skill.
+						</p>
+						<p>
+							The basic idea is that everything that adds Acc, specifically – like scopes, rangefinders, and match-grade ammo – cannot add more Acc than that of the weapon. You can raise weapon Acc a little bit by buying a fine weapon, say, and thereby also raise the additional Acc you can benefit from, but this usually has its own limits based on both Acc before the modification and the maximum quality bonus.
+						</p>
+						<p>
+							Everything that adds to skill, specifically, does exactly that: It adds to skill. These are "cheats" that replace hours of learning how to point (not necessarily aim) well, estimate the effects of shooting conditions, compensate for ammo and wear, and so forth. These bonuses don't really have a cap . . . any more than skill does. If I can have skill 20 in a campaign, then I can have skill 10 and stuff that gives me +10 to skill, if that even exists.
+						</p>
+						<button type="roll" class="no-decoration announcement-block-link" name="roll_blank" value="https://forums.sjgames.com/showthread.php?t=207265&highlight=targeting" title="Show link in chat. NOTE: Right-click to open in new window">
+							<span>Kromm Ruling Thread - SJ Games Forums - Targeting Lasers, Reflex Sights, Software and Accuracy</span>
+						</button>
+					</div>
 				</div>
 
 				<div style="margin: 10px 0 10px 0;">
+					<hr />
 					<span data-i18n="keep-me-posted-text">
 						To be kept posted on things happening with this character sheet please contact me via the Roll20 forums.
 						<b>Mike.</b>
@@ -12770,9 +12825,10 @@ visualize what it will look like in chat.
 									</div>
 									<div class="cell col2">
 										<input type="number" step="1" value="0" name="attr_skill_mod" title="Macro: @{NAME|repeating_defense_$[row #]_skill_mod}" />
+										<input type="hidden" name="attr_encumbrance_level" value="0" />
 									</div>
 									<div class="cell col3">
-										<input type="text" name="attr_skill_final" value="@{skill} + @{skill_mod} + @{defense_combat_reflexes_bonus}" disabled="disabled" title="Macro: @{NAME|repeating_defense_$[row #]_skill_final}" />
+										<input type="text" name="attr_skill_final" value="@{skill} + @{skill_mod} - @{encumbrance_level} + @{defense_combat_reflexes_bonus}" disabled="disabled" title="Macro: @{NAME|repeating_defense_$[row #]_skill_final}" />
 									</div>
 									<div class="cell col4">
 										<button type="action" name="act_skillroll" class="button-roll-template btn ui-draggable" value="@{roll}&{template:skillRoll} {{sheetStyle=@{chatstyle}}} {{activeDefense=[[0]]}} {{isSkillRoll=[[1]]}} {{showSuccessLabel=[[1]]}} {{characterName=@{character_name}}} {{rollResult=[[3d6cs<1cf>6]]}} {{useModTool=[[1]]}} {{useCriticalPlusTen=[[@{use_critical_plus_10}]]}} {{displayRollModifierSummary=[[@{display_roll_modifier_summary}]]}} {{showRawDefenseNotes=[[@{show_raw_defensive_notes}]]}} {{popupModifier=@{popup_modifier}}} {{showDBNotes=[[@{show_db_notes}]]}} {{DBNotes=@{defense_bonus_notes}}} {{rollModifier=[[@{defense_roll_modifier}]]}} {{rollModifierSummary=@{defense_roll_modifier_summary}}}" />
@@ -12930,6 +12986,28 @@ visualize what it will look like in chat.
 										</div>
 										<div class="cell col-input-wide">
 											<input type="text" name="attr_defense_mod_reason" title="Macro: @{NAME|repeating_defense_$[row #]_defense_mod_reason}" />
+										</div>
+									</div>
+
+									<div class="row apply-encumbrance-penalty">
+										<div class="cell label">
+											<div class="popup">
+												<span data-i18n="apply-encumbrance-penalty-label">Apply Encumbrance Penalty</span>:
+											</div>
+											<span class="tooltip">
+												<span data-i18n="apply-encumbrance-penalty-tooltip">Check this box if the encumbrance penalty should be applied to the defense.</span>
+											</span> 
+										</div>
+										<div class="cell show-checkbox">
+											<input type="checkbox" value="1" name="attr_apply_encumbrance_penalty" title="Macro: @{NAME|repeating_defense_$[row #]_apply_encumbrance_penalty}" />
+											<span class="defense-encumbrance-notes">
+												<div class="popup">
+													<span data-i18n="abbreviation-encumbrance-label">Enc</span> <span name="attr_encumbrance_level">0</span>
+												</div>
+												<span class="tooltip">
+													<span data-i18n="defense-encumbrance-notes">Dodge was reduced due to encumbrance.</span>
+												</span>
+											</span>
 										</div>
 									</div>
 
@@ -28626,9 +28704,45 @@ For more information, see B409.
 				<p>If there are others that are working on or wish to work on this sheet, lets coordinate using the Roll20 forum for now - perhaps later we can use GitHub.</p>
 			</ul>
 			
-			<!-- current version notes: 2.31.1 -->
+			<!-- current version notes: 2.32.0 -->
 			<h4>Version: <span name="attr_announcement_version"></span></h4>
 			<p>Pull Request: <span name="attr_latest_changes"></span></p>
+			<div>
+				<b>REVISION:</b> Updated Burning Wound Modifier Notes.<br />
+				<b>ACTION:</b>Reset the Wound Modifier Notes. Settings Gear Icon > Rules Tab > Wound Modifier Notes > Click Reset button.<br />
+				<b>BUGFIX:</b> Ranged Modifier Tool. Corrected issue with laser sight modifier counting toward Targeting System bonus, instead it simply updates the effective skill. See Kromm notes below. Reported by kaputbomb.<br />
+				<b>NEW:</b> Combat > Defense > Active Defenses Table. Expand an entry to see a new checkbox option "Apply Encumbrance". <br />
+				<ul>
+					<li>
+						If checked, the encumbrance level will be applied to the final defense level automatically.
+					</li>
+					<li>
+						If you set an active defense Type to Dodge, the checkbox will be checked.
+					</li>
+					<li>
+						If you set an active defense Type to Parry AND Info = "F", the checkbox will be checked.
+					</li>
+				</ul>
+
+				<div style="margin: 10px 0 10px 0; border-left: 1px solid #000; padding-left: 10px;">
+					<h4>KROMM Ruling</h4>
+					<p>
+						Skill bonuses are not Accuracy bonuses, despite the fact that Accuracy ultimately acts like a bonus to skill.
+					</p>
+					<p>
+						The basic idea is that everything that adds Acc, specifically – like scopes, rangefinders, and match-grade ammo – cannot add more Acc than that of the weapon. You can raise weapon Acc a little bit by buying a fine weapon, say, and thereby also raise the additional Acc you can benefit from, but this usually has its own limits based on both Acc before the modification and the maximum quality bonus.
+					</p>
+					<p>
+						Everything that adds to skill, specifically, does exactly that: It adds to skill. These are "cheats" that replace hours of learning how to point (not necessarily aim) well, estimate the effects of shooting conditions, compensate for ammo and wear, and so forth. These bonuses don't really have a cap . . . any more than skill does. If I can have skill 20 in a campaign, then I can have skill 10 and stuff that gives me +10 to skill, if that even exists.
+					</p>
+					<button type="roll" class="no-decoration announcement-block-link" name="roll_blank" value="https://forums.sjgames.com/showthread.php?t=207265&highlight=targeting" title="Show link in chat. NOTE: Right-click to open in new window">
+						<span>Kromm Ruling Thread - SJ Games Forums - Targeting Lasers, Reflex Sights, Software and Accuracy</span>
+					</button>
+				</div>
+			</div>
+
+			<h4>Version: 2.31.1</h4>
+			<p>Pull Request: 10/29/2026</p>
 			<div>
 				<b>FIX:</b> Vehicle Sheet > Corrected the widths for a couple of tables.<br />
 				<b>FIX: </b> Update wound modifier notes.<br />
@@ -31857,13 +31971,13 @@ Special damage and affects based on affliction description
 								<td>
 									<textarea name="attr_damage_type_note_burn">***BURN***
 **&#128165;Base Damage:** x1
-**&#128165;Face:** If major wound, Knockdown & Stunning is at -5.
-**&#128165;Skull:** x4, If major wound, Knockdown & Stunning is at -10.
+**&#128165;Skull:** x4
 **&#128165;Unliving:** Hit location has its usual effect
 **&#128165;Homogenous:** x1
 **&#128165;Diffuse:** Max 2HP (Exception: Area-effect, cone, and explosion attacks cause normal injury.)
 (Additional Ref: B380)
-**&#128165;Knockdown & Stunning:** Roll if Major Wound (B420). For Skull, Face, Eye, or Vitals hits: Roll if enough to cause a Shock Penalty (B419). Modifiers: If Major Wound to Face/Vitals/Groin: -5 penalty, and Skull/Eye: -10 penalty. +3 High Pain Threshold, -4 Low Pain Threshold.
+**&#128165;Knockdown & Stunning:** Roll if Major Wound (B420). For Skull, Face, Eye, or Vitals hits: Roll if enough to cause a Shock Penalty (B419).
+**Modifiers:** If Major Wound to Face/Vitals/Groin: -5 penalty, and Skull/Eye: -10 penalty. +3 High Pain Threshold, -4 Low Pain Threshold.
 ***Round down in all cases.***</textarea>
 								</td>
 							</tr>
@@ -34318,6 +34432,19 @@ See notes for the weapon.
                     </tr>
                     {{/notes}}
                 {{/rollTotal() showNotes 1}}
+
+				{{#rollNotes}}
+				<tr>
+					<td colspan="2" class="tool-modifier-title">
+						<span>{{notesTitlePrefix}}</span> <span data-i18n="roll-notes-label">Roll Notes</span>
+					</td>
+				</tr>
+				<tr class="notes">
+					<td colspan="2">
+						{{rollNotes}}
+					</td>
+				</tr>
+				{{/rollNotes}}
 				
 				{{#rollTotal() useDamageTypeNotes 1}}
                     {{#damageTypeNote}}
@@ -34633,9 +34760,9 @@ See notes for the weapon.
 	
 	const noop = function () { }; // do nothing callback function.
 	
-	const version = "2.31.1";
+	const version = "2.32.0";
 	
-	const latestChangesDate = "10/29/2026";
+	const latestChangesDate = "12/20/2026";
 	
 	let modCascade = true;
 	
@@ -34847,6 +34974,7 @@ See notes for the weapon.
 		["ranged_opportunity_fire_watched", { modifier: 0, description: "Opportunity fire, Watched area", affectsVisibility: false, isDropDown: true, isMax9: false, isTrait: false, checkPain: false }],
 		["ranged_opportunity_fire_target", { modifier: -2, description: "Opportunity fire, check target first", affectsVisibility: false, isDropDown: false, isMax9: false, isTrait: false, checkPain: false }],
 		["ranged_braced", { modifier: 1, description: "Braced weapon", affectsVisibility: false, isDropDown: false, isMax9: false, isTrait: false, checkPain: false }],
+		["ranged_laser_sight", { modifier: 1, description: "Laser sight", affectsVisibility: false, isDropDown: false, isMax9: false, isTrait: false, checkPain: false }],
 		["ranged_popup", { modifier: -2, description: "Pop-up attack", affectsVisibility: false, isDropDown: false, isMax9: false, isTrait: false, checkPain: false }],
 		["ranged_vehicle_conditions", { modifier: 0, description: "Function gets description", affectsVisibility: false, isDropDown: true, isMax9: false, isTrait: false, checkPain: false }],
 		["ranged_controll_roll", { modifier: 0, description: "Failed control roll", affectsVisibility: false, isDropDown: true, isMax9: false, isTrait: false, checkPain: false }],
@@ -35128,6 +35256,7 @@ See notes for the weapon.
 		"ranged_opportunity_fire_watched",
 		"ranged_opportunity_fire_target",
 		"ranged_braced",
+		"ranged_laser_sight",
 		"ranged_popup",
 		"ranged_vehicle_conditions",
 		"ranged_controll_roll",
@@ -36144,6 +36273,8 @@ See notes for the weapon.
 		updateAllRangedShotsFiredMacro();
 
 		setDefaultChatStyle();
+
+		syncApplyEncumbranceToActiveDefenses();
 	
 	}
 	
@@ -37783,6 +37914,11 @@ See notes for the weapon.
 	
 	// Get Encumbrance Level:
 	on('change:total_weight change:weight change:basic_lift change:gravity change:use_metric change:total_crew_weight', function (e) {
+
+		// BUG: weight is getting triggered for an unknown reason. 
+		// if triggerName is "weight" and previous value or new value are undefined, we might want to ignore it.
+		if (e.sourceAttribute === "weight" && (e.previous === undefined || e.newValue === undefined)) return;
+
 		updateEncLevel();
 	});
 	
@@ -40862,6 +40998,7 @@ See notes for the weapon.
 			"firing_aiming_bonus",
 			"firing_rof",
 			"firing_braced",
+			"firing_laser_sight",
 			"size"
 		];
 	
@@ -40885,6 +41022,8 @@ See notes for the weapon.
 			let aiming = Number(values.firing_aiming_bonus) || 0;
 
 			let braced = Number(values.firing_braced) || 0;
+
+			let laserSight = Number(values.firing_laser_sight) || 0;
 	
 			let rof = Number(values.firing_rof) || 1;
 	
@@ -40937,7 +41076,7 @@ See notes for the weapon.
 			}
 
 			// add in size modifier
-			let hitModifier = rangeModifier + sizeMod + acc + aiming + rofModifier + braced;
+			let hitModifier = rangeModifier + sizeMod + acc + aiming + rofModifier + braced + laserSight;
 	
 			let updates;
 	
@@ -40953,6 +41092,9 @@ See notes for the weapon.
 	
 				if (braced) {
 					rangedRollModSummary += `+${braced} Braced\n`;
+				}
+				if (laserSight) {
+					rangedRollModSummary += `+${laserSight} Laser Sight\n`;
 				}
 	
 				if (rofModifier) {
@@ -40983,6 +41125,7 @@ See notes for the weapon.
 					ranged_accuracy_bonus: acc,
 					ranged_aiming_bonus: aiming,
 					ranged_braced: braced,
+					ranged_laser_sight: laserSight,
 					ranged_rof: rof,
 					ranged_elevation: elevation,
 					ranged_range_speed: linearDistance + speed,
@@ -41855,19 +41998,28 @@ See notes for the weapon.
 	 */
 	function updateDefenseNote() {
 	
-		getAttrs(['repeating_defense_info'], function (values) {
+		getAttrs(['repeating_defense_info', 'repeating_defense_type'], function (values) {
 	
 			let defenseInfo = "";
-	
+
+			let defenseType = values.repeating_defense_type;
+
 			if (values) {
 				defenseInfo = values.repeating_defense_info;
 			}
 	
 			let note = getDefenseNote(defenseInfo);
+
+			// check if we should apply encumbrance penalty
+			let applyEncumbrance = 0;
+			if (defenseType === "Parry" && defenseInfo.toLowerCase() === "f") {
+				applyEncumbrance = 1;
+			}
 	
 			// update the note
 			setAttrs({
-				repeating_defense_info_description: note
+				repeating_defense_info_description: note,
+				repeating_defense_apply_encumbrance_penalty: applyEncumbrance
 			});
 	
 		});
@@ -44834,17 +44986,71 @@ See notes for the weapon.
 
 	});
 
+	// check if an active defense should apply encumbrance penalty	
+	// if true, get the characters encumbrance level and apply it to the defense skill calculation
+	on("change:repeating_defense_apply_encumbrance_penalty", (event) => {
+
+		let applyEncumbrance = +event.newValue;
+
+		if (applyEncumbrance) {
+			getAttrs(["encumbrance_level"], (values) => {
+				let encumbranceLevel = +values.encumbrance_level || 0;
+				setAttrs({
+					repeating_defense_encumbrance_level: encumbranceLevel
+				});
+			});
+		} else {
+			setAttrs({
+				repeating_defense_encumbrance_level: 0
+			});
+		}
+
+	});
+
+	// if the encumbrance level changes, update the active defenses that use encumbrance
+	on("change:encumbrance_level", (event) => {
+
+		// bug, something is triggering this change event unexpectedly, possibly due to silent attribute updates.
+		// if newValue is defined OR previousValue IS defined continue, otherwise return
+		if (event.newValue === undefined && event.previousValue === undefined) return;
+
+		let encumbranceLevel = +event.newValue || 0;
+
+		updateRepeatingDefenseEncumbrance(encumbranceLevel);
+
+	});
+
+	const updateRepeatingDefenseEncumbrance = (encumbranceLevel) => {
+		getSectionIDs("repeating_defense", (ids) => {
+
+			let fields = {};
+
+			for (let i = 0; i < ids.length; i++) {
+				fields[`repeating_defense_${ids[i]}_encumbrance_level`] = encumbranceLevel;
+			}
+
+			setAttrs(fields, { silent: true });
+
+		});
+	};
+
 	// check if an repeating active defense type changed
 	// update raw success/fail notes based on selected defense Type
 	on("change:repeating_defense:type", (event) => {
 	
 		const fields = [
-			"repeating_defense_type"
+			"repeating_defense_type",
+			"repeating_defense_info"
 		]
 	
 		getAttrs(fields, (values) => {
 	
 			let defenseType = values.repeating_defense_type;
+
+			let defenseInfo = values.repeating_defense_info;
+
+			// make sure defenseInfo is a string
+			defenseInfo = defenseInfo ?? "";
 	
 			let successNote;
 	
@@ -44855,12 +45061,22 @@ See notes for the weapon.
 			let failCriticalNote;
 	
 			let rawNotes = getRawDefenseNotesByType(defenseType);
+
+			let applyEncumbrance = 0;
+
+			// check if active defense should use encrumbrance
+			if ((defenseType === "Dodge") || 
+				(defenseType === "Parry" && defenseInfo.toLowerCase() === "f")) {
+				// Active defense uses encumbrance
+				applyEncumbrance = 1;
+			}
 	
 			const updateFields = {
 				repeating_defense_raw_success_note: rawNotes.success,
 				repeating_defense_raw_critical_success_note: rawNotes.successCritical,
 				repeating_defense_raw_fail_note: rawNotes.fail,
-				repeating_defense_raw_critical_fail_note: rawNotes.failCritical
+				repeating_defense_raw_critical_fail_note: rawNotes.failCritical,
+				repeating_defense_apply_encumbrance_penalty: applyEncumbrance
 			};
 	
 			setAttrs(updateFields);
@@ -45184,15 +45400,14 @@ Special damage and affects based on affliction description
 **&#128165;Knockdown & Stunning:** Roll if Major Wound (B420). For Skull, Face, Eye, or Vitals hits: Roll if enough to cause a Shock Penalty (B419). Modifiers: If Major Wound to Face/Vitals/Groin: -5 penalty, and Skull/Eye: -10 penalty. +3 High Pain Threshold, -4 Low Pain Threshold.
 ***Round down in all cases.***`;
 
-		const woundNotesBurn = `***BURN***
-**&#128165;Base Damage:** x1
-**&#128165;Face:** If major wound, Knockdown & Stunning is at -5.
-**&#128165;Skull:** x4, If major wound, Knockdown & Stunning is at -10.
+		const woundNotesBurn = `**&#128165;Base Damage:** x1
+**&#128165;Skull:** x4
 **&#128165;Unliving:** Hit location has its usual effect
 **&#128165;Homogenous:** x1
 **&#128165;Diffuse:** Max 2HP (Exception: Area-effect, cone, and explosion attacks cause normal injury.)
 (Additional Ref: B380)
-**&#128165;Knockdown & Stunning:** Roll if Major Wound (B420). For Skull, Face, Eye, or Vitals hits: Roll if enough to cause a Shock Penalty (B419). Modifiers: If Major Wound to Face/Vitals/Groin: -5 penalty, and Skull/Eye: -10 penalty. +3 High Pain Threshold, -4 Low Pain Threshold.
+**&#128165;Knockdown & Stunning:** Roll if Major Wound (B420). For Skull, Face, Eye, or Vitals hits: Roll if enough to cause a Shock Penalty (B419).
+**Modifiers:** If Major Wound to Face/Vitals/Groin: -5 penalty, and Skull/Eye: -10 penalty. +3 High Pain Threshold, -4 Low Pain Threshold.
 ***Round down in all cases.***`;
 
 		const woundNotesCorrosion = `***CORROSION***
@@ -45950,6 +46165,7 @@ For each hit, roll hit location randomly. If that location is behind cover, the 
 				ranged_rof: 1,
 				ranged_rof_modifier: 0,
 				ranged_braced: 0,
+				ranged_laser_sight: 0,
 				ranged_scope_bonus: 0,
 				ranged_vehicle_targeting_bonus: 0,
 				ranged_laser_sight: 0,
@@ -46132,6 +46348,7 @@ For each hit, roll hit location randomly. If that location is behind cover, the 
 		"change:ranged_opportunity_fire_watched",
 		"change:ranged_opportunity_fire_target",
 		"change:ranged_braced",
+		"change:ranged_laser_sight",
 		"change:ranged_popup",
 		"change:ranged_vehicle_conditions",
 		"change:ranged_controll_roll",
@@ -48132,21 +48349,18 @@ For each hit, roll hit location randomly. If that location is behind cover, the 
 		const fields = [
 			"ranged_scope_bonus",
 			"ranged_vehicle_targeting_bonus",
-			"ranged_laser_sight",
 			"ranged_accuracy_bonus",
 			"vehicle_stability_rating",
 			"vehicle_weapon_unstabilized",
 		];
 	
 		getAttrs(fields, values => {
-	
+
 			let modifier = 0;
 	
 			let scope = Number(values.ranged_scope_bonus);
 	
 			let targeting = Number(values.ranged_vehicle_targeting_bonus);
-	
-			let laser = Number(values.ranged_laser_sight);
 	
 			let stability = Number(values.vehicle_stability_rating);
 	
@@ -48154,7 +48368,7 @@ For each hit, roll hit location randomly. If that location is behind cover, the 
 	
 			let accuracy = Number(values.ranged_accuracy_bonus);
 	
-			modifier = scope + targeting + laser;
+			modifier = scope + targeting;
 	
 			// check for unstabilized vehicle weapon
 			if (unstabilized && modifier > stability) {
@@ -57886,6 +58100,7 @@ Characters with Skill: ${knowsSkill}`;
 		"name",
 		"skill",
 		"skill_mod",
+		"encumbrance_level",
 		"level",
 		"show_notes",
 		"info_description",
@@ -57932,10 +58147,12 @@ Characters with Skill: ${knowsSkill}`;
 		let baseSkillLevel = Number(values[`${sectionName}_skill`]) ?? 10;
 
 		let skillLevelMod = Number(values[`${sectionName}_skill_mod`]) ?? 0;
+
+		let encumbranceLevel = Number(values[`${sectionName}_encumbrance_level`]) ?? 0;
 		
 		let combatReflexes = Number(values[`${sectionName}_defense_combat_reflexes_bonus`]) ?? 0;
 
-		let level = baseSkillLevel + skillLevelMod + combatReflexes;
+		let level = baseSkillLevel + skillLevelMod - encumbranceLevel + combatReflexes;
 
 		let defenseRollMaxNine = globalValues[`defense_roll_max_nine`] ?? "0";
 
@@ -57948,11 +58165,18 @@ Characters with Skill: ${knowsSkill}`;
 		let notes = values[`${sectionName}_notes`] ?? "";
 		notes = notes.replace(/\n/g, '\\n');
 
+		let encumbranceNotes = "";
+
+		if (encumbranceLevel > 0) {
+			encumbranceNotes = `-${encumbranceLevel} Encumbrance Penalty`;
+		}
+
 		let infoDescription = values[`${sectionName}_info_description`] ?? "";
 		infoDescription = infoDescription.replace(/\n/g, '\\n');
 
 		let finalNotesArray = [];
 
+		// user entered notes for this defense roll
 		if (notes) {
 			finalNotesArray.push(notes);
 		}  
@@ -57960,8 +58184,16 @@ Characters with Skill: ${knowsSkill}`;
 		if (infoDescription) {
 			finalNotesArray.push(infoDescription);
 		}
-
+		
 		let finalNotes = finalNotesArray.join("\\n");
+
+		let rollNotesArray = [];
+
+		if (encumbranceNotes) {
+			rollNotesArray.push(encumbranceNotes);
+		}
+
+		let finalRollNotes = rollNotesArray.join("\\n");
 
 		let rawSuccessNote = values[`${sectionName}_raw_success_note`] ?? "";
 		
@@ -58048,6 +58280,10 @@ Characters with Skill: ${knowsSkill}`;
 
 		if (finalNotes) {
 			rollDataArray.push(`{{notes=${finalNotes}}}`);
+		}
+
+		if (finalRollNotes) {
+			rollDataArray.push(`{{rollNotes=${finalRollNotes}}}`);
 		}
 
 		if (defenseSuccessNote) {
@@ -60657,6 +60893,46 @@ Characters with Skill: ${knowsSkill}`;
 
 			});
 
+		});
+
+	}
+
+	/**
+	 * Sync the "Apply Encumbrance" setting to all active defenses
+	 * if type = "Dodge" or if type = "Parry" and info = "F", apply encumbrance to that active defense.
+	 * set the encumbrance level for the active defense if applicable.
+	 */
+	const syncApplyEncumbranceToActiveDefenses = () => {
+
+		// get the encrumbrance level first
+		getAttrs([`encumbrance_level`], values => {
+
+			let encumbranceLevel = values[`encumbrance_level`] ?? "0";
+
+			getSectionIDs("repeating_defense", ids => {
+
+				ids.forEach(id => {
+
+					getAttrs([`repeating_defense_${id}_type`, `repeating_defense_${id}_info`], values => {
+
+						let keyValues = {};
+
+						let type = values[`repeating_defense_${id}_type`];
+						let info = values[`repeating_defense_${id}_info`] ?? "";
+
+						if (type === "Dodge" || (type === "Parry" && info.toUpperCase() === "F")) {
+							let key = `repeating_defense_${id}_apply_encumbrance`;
+							keyValues[key] = "1";
+						}
+
+						keyValues[`repeating_defense_${id}_encumbrance_level`] = encumbranceLevel;
+
+						setAttrs(keyValues);
+					});
+
+				});
+
+			});
 		});
 
 	}

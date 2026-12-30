@@ -1,4 +1,29 @@
-# 2026-12-16
+# 2026-12-22
+
+- Remove the bulk of the old and incorrect RMUPRofessions.
+- Fix a display bug for skills not showing where 0 came from.
+- List of levelup skills is now viewable.
+- Training packages link to the TP in the compendium.
+- Talents link to the talent in the compendium.
+- Fix the Cancel button when adding a talent.
+- Spells:
+  - Spell list SCR and spell casting use the Realm Stat directly.
+    Casting was missing the Realm Stat.
+  - Base SCR on the spells tab now shows only the SCR modifiers.
+  - Sheet version 25: remove old 'Realm Stat' entries from SCR modifiers.
+    Use SCR modifiers only for other bonuses.
+- Charactermancer:
+  - Pick base lists based on BaseList selection, not name.
+  - Allow override of 6 lists for professions.
+  - Fix moving between base list page with profession changes.
+  - BaseLists can set how many lists to pick (eg "Chaotic(2),Aspect(1)" for the
+    Wilder).  Aspect is one Arcane Aspect list, picked from a dropdown.
+- Compendium (Separate upload):
+  - Fix professions to be compatible with Arcane,
+  - Fix Delusionary and the formatting for a few talents.
+  - Fix fighting style ability display.
+
+# 2026-12-17
 
 - Skills:
   - Specialisations with their own stat (eg Unarmed: Strikes) now include it,

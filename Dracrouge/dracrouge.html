@@ -133,10 +133,12 @@ const DMAX = 12, GMAX = 6, TMAX = DMAX + GMAX;   // build.py 와 같게
 const COUNTS = { ep: [1, 5, 1], bond: [1, 8, 4], a1: [1, 6, 3], a2: [1, 6, 3] };   // [최소, 최대, 처음]
 
 // ── 새 시트
-on('sheet:opened', () => getAttrs(['sheet_version', 'thirst', 'road', 'sheet_type'], v => {
-  const out = { thirst_hi: (num(v.thirst) || 0) >= 3 ? 1 : 0, road_i: roadIndex(v) };
+const thirstHi = t => ((num(t) || 0) >= 3 ? 1 : 0);   // 갈증 3 이상이면 칸을 칠함 (타락표, 226쪽)
+on('sheet:opened', () => getAttrs(['sheet_version', 'thirst', 'road', 'sheet_type', 'thirst_hi', 'road_i'], v => {
+  const out = { thirst_hi: thirstHi(v.thirst), road_i: roadIndex(v) };
+  Object.keys(out).forEach(k => { if (String(v[k]) === String(out[k])) delete out[k]; });   // 다시 열 때 같은 값을 또 쓰지 않는다
   if ((num(v.sheet_version) || 0) < 1) Object.assign(out, { sheet_version: 1, sheet_type: v.sheet_type || 'k', ep_n: 1, bond_n: 4, a1_n: 3, a2_n: 3, thirst: num(v.thirst) || 0 });
-  setAttrs(out, { silent: true });
+  if (Object.keys(out).length) setAttrs(out, { silent: true });
 }));
 
 // ── 줄 수 − + (공식 시트 칸 수가 최대). − 는 줄을 숨기기만 하고 값은 남긴다
@@ -154,8 +156,7 @@ function roadIndex(v) {
 }
 on('change:road change:sheet_type', () => getAttrs(['road', 'sheet_type'], v => setAttrs({ road_i: roadIndex(v) }, { silent: true })));
 
-// ── 갈증 3 이상이면 칸을 칠함 (타락표, 226쪽)
-on('change:thirst', () => getAttrs(['thirst'], v => setAttrs({ thirst_hi: (num(v.thirst) || 0) >= 3 ? 1 : 0 }, { silent: true })));
+on('change:thirst', () => getAttrs(['thirst'], v => setAttrs({ thirst_hi: thirstHi(v.thirst) }, { silent: true })));
 
 // ── 유대 (224 · 225쪽): 칸 하나 = 1점. 한쪽 다섯 칸이 차면 「가득」 단추 → 누아르는 【갈증】 +1, 루주는 【해갈】 +1, 그 유대는 사라짐.
 //    지워지지 않는 유대(옆 칸을 칠함)는 사라지지 않고 1점으로 → 첫 칸만 남긴다
@@ -168,7 +169,8 @@ range(8).forEach(i => {
     if (!keys.every(k => v[k])) return;
     const keep = on1(v[`b${i}_i${s}`]), out = { [`b${i}_${s}f`]: 0, [gain]: (num(v[gain]) || 0) + 1 };
     keys.forEach((k, j) => { out[k] = keep && j === 0 ? v[k] : ''; });
-    setAttrs(out);
+    if (gain === 'thirst') out.thirst_hi = thirstHi(out.thirst);
+    setAttrs(out, { silent: true });
   })));
 });
 
@@ -207,7 +209,7 @@ function actRoll(v, reroll) {
       Object.assign(out, { [`t${i}`]: d ? mod[i - 1] : g ? 10 : '', [`t${i}_k`]: t ? 't' : g ? 'g' : '', [`t${i}_a`]: t ? `+${th}` : '', [`t${i}_u`]: 0, [`t${i}_s`]: 0 });
     });
     DONE.forEach(k => { out[k] = 0; });
-    setAttrs(out);
+    setAttrs(out, { silent: true });   // 합(tsum)도 같이 쓰므로 칸마다 다시 셈할 것이 없다
   });
 }
 const RK = ['sheet_type', 'cheer', 'thirst', 'roll_vis', 'last_n'];
@@ -221,7 +223,7 @@ on('clicked:tclr', () => {
   const out = { tray_n: 0, tsum: 0 };
   range(TMAX).forEach(i => Object.assign(out, { [`t${i}`]: '', [`t${i}_k`]: '', [`t${i}_a`]: '', [`t${i}_u`]: 0, [`t${i}_s`]: 0 }));
   DONE.forEach(k => { out[k] = 0; });
-  setAttrs(out);
+  setAttrs(out, { silent: true });
 });
 
 // 행위 ▶ (235 · 236쪽): 고른 눈의 합 = 판정치 ≥ 목표치 → 발동. 한 눈은 한 행위에만(쓴 눈은 흐리게), 같은 행위는 한 판정에 한 번
@@ -238,7 +240,7 @@ on('clicked:tclr', () => {
       if (goal != null) s += `${field('ug', v[`${r}_goal`])} {{${sum >= goal ? 'aok' : 'ang'}=1}}`;
       const out = { tsum: 0, [`${r}_done`]: 1 };
       pk.forEach(k => { out[`t${k}_u`] = 1; out[`t${k}_s`] = 0; });
-      setAttrs(out);
+      setAttrs(out, { silent: true });
     }
     s += field('range', v[`${r}_range`]) + field('target', v[`${r}_target`]);
     s += field('note', again ? '같은 행위는 한 판정에 한 번만' : pk.length ? '' : '고른 눈 없음 — 눈을 누른 뒤 ▶');

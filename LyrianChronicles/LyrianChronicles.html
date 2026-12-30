@@ -27566,7 +27566,7 @@
       "39d29941-6dd8-42d7-8d42-4b9330a34d26": "heavy_attack_weapon",
       "3a1ba5e6-2df1-4b6f-aad6-00c4edcf5927": "missing_macro",
       "3a24922c-64f3-4424-a7d1-04fcff9e175e":
-        "\u0026{template:default} {{name=@{name} ❖ Parry}} {{Damage Parried:= [[4d6+[[@{focus}+@{main_weapon_focus}+@{attack_extra_focus_bonus}]]*2]]}}",
+        "\u0026{template:default} {{name=@{name} ❖ Parry [@{main_weapon_name}]}} {{?{Type of Parry|Light,Light Parry=[[2d4+|Heavy/Precise,Heavy Parry=[[4d6+2*|Overcharge,Overcharge Parry=[[4d6+2*}(@{focus}+@{main_weapon_focus}+@{attack_extra_focus_bonus})]]}}",
       "3a37cc5d-a6fd-4ebe-86fc-a1f5de0eb965": "no_macro_needed",
       "3a63d3a0-30c8-4715-88d3-59deb494118a": "heavy_attack_weapon",
       "3a975339-64b1-4f21-b41e-fa62be7107b9": "no_macro_needed",
@@ -28279,7 +28279,6 @@
       "ffb19a3b-8fb3-4b70-9596-adec521d3822": "heavy_attack_weapon",
       "ffe4834a-766e-4824-80d8-90ed65753e78": "\u0026{template:default} {{name=@{name} ❖ Cut Away}} {{ Precise Attack= [[1d20+2*@{focus}]]}}",
     };
-
     const craftingAbilityList = {
       "01a4dde6-bfed-4af6-829f-060c91f0d20a-0": {
         ParentIndexID: "01a4dde6-bfed-4af6-829f-060c91f0d20a",
@@ -31601,8 +31600,12 @@
           let totalDArmory = 0;
           let totalAlchemy = 0;
           ids.forEach((id) => {
-            let amount = parseInt(values[`repeating_miscs_${id}_misc_amount`]) || 1;
-            if (amount < 1) amount = 0;
+            let amount = 0;
+
+            if (values[`repeating_miscs_${id}_misc_amount`] !== "") {
+              amount = parseInt(values[`repeating_miscs_${id}_misc_amount`]);
+            }
+
             if (values[`repeating_miscs_${id}_misc_status`] === "backpack") {
               totalBurden += amount * parseFloat(values[`repeating_miscs_${id}_misc_burden`]) || 0;
             } else if (values[`repeating_miscs_${id}_misc_status`] === "armory") {
@@ -31612,11 +31615,12 @@
             }
             return;
           });
-          setAttrs({
+          let newObj = {
             inventory_burden: totalBurden,
             inventory_armory: totalDArmory,
             inventory_alchemy: totalAlchemy,
-          });
+          };
+          setAttrs(newObj);
         });
       });
     });
@@ -31629,7 +31633,7 @@
           ["armors_burden", "armors_armory", "weapons_burden", "weapons_armory", "inventory_burden", "inventory_armory", "inventory_alchemy"],
           function (values) {
             let totalBurden = (parseFloat(values.armors_burden) || 0) + (parseFloat(values.weapons_burden) || 0) + (parseFloat(values.inventory_burden) || 0);
-            let totalDArmory = (parseFloat(values.armors_armory) || 0) + (parseFloat(values.weapons_armory) || 0);
+            let totalDArmory = (parseFloat(values.armors_armory) || 0) + (parseFloat(values.weapons_armory) || 0) + (parseFloat(values.inventory_armory) || 0);
             let totalAlchemy = parseFloat(values.inventory_alchemy) || 0;
 
             let newObj = {
