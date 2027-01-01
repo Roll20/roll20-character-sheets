@@ -70,12 +70,13 @@ Updates:
 06. Fix: The column titles now line up with their inputs in the Combat weapon table and the Progression tab's Mission Log. The Mission Name and Award Date fields are wide enough to read.
 07. Fix: Combat Rolls and Health: the dice are no longer clipped, and the Shock and Wounds modifier labels now read "Mod".
 08. Fix: Closed an unclosed bold tag in the NPC header that made the following text bold.
-09. Cosmetic: Every roll button now has the same look, a coloured die on a white button, all the same size. This includes Recover Shock and Melta. The die colour shows the kind of roll: dark teal for a roll with a Wrath Die, black for no Wrath Die, red for damage, gold for Glory.
-10. Cosmetic: A new background tile and a "Wrath & Glory" banner replace the old background. All images are now hosted in the Roll20 repository instead of Imgur.
-11. Cosmetic: The sheet layout and roll templates use divs and CSS grid instead of tables. "Resist Corruption" is spelled out on the Attributes tab.
-12. Cosmetic: Mod Script roll labels no longer include the unused `++` markers.
-13. Maintenance: Code brought in line with Roll20's standards: `spellcheck="false"` on text fields, no inline styles or `!important`, HTML errors and duplicate attributes removed, and the stylelint and ESLint findings in the CSS and sheet worker fixed.
-14. Docs: "API scripts" is now "Mod Scripts", and the listing text and this readme are refreshed.
+09. Change: The Combat tab's Rolls section on the character and adversary layout has a row each for Determination and Combat Init, with columns for Trait, Rating, Mod and Roll. Each roll has its own Mod, which is included in its Rating, so a bonus to Determination (for example from a Background or Goal) no longer also goes on Combat Initiative. The Determination rating and its modifier have moved from Health to the Determination row, and existing values carry over. The shared Bonus Dice and Die Mod fields, and the Recover Shock and Melta rolls, are gone from this layout.
+10. Cosmetic: Every roll button now has the same look, a coloured die on a white button, all the same size. The die colour shows the kind of roll: dark teal for a roll with a Wrath Die, black for no Wrath Die, red for damage, gold for Glory.
+11. Cosmetic: A new background tile and a "Wrath & Glory" banner replace the old background. All images are now hosted in the Roll20 repository instead of Imgur.
+12. Cosmetic: The sheet layout and roll templates use divs and CSS grid instead of tables. "Resist Corruption" is spelled out on the Attributes tab.
+13. Cosmetic: Mod Script roll labels no longer include the unused `++` markers.
+14. Maintenance: Code brought in line with Roll20's standards: `spellcheck="false"` on text fields, no inline styles or `!important`, HTML errors and duplicate attributes removed, and the stylelint and ESLint findings in the CSS and sheet worker fixed.
+15. Docs: "API scripts" is now "Mod Scripts", and the listing text and this readme are refreshed.
 
 ### Changelog
 
