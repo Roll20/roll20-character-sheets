@@ -2248,9 +2248,11 @@
 	const prepareComboModify = function(templateStr, callback) {
 		const attack_match = /\{\{attack=(@\{([^}]+)\})\}\}/.exec(templateStr);
 		const attack_attr = attack_match ? attack_match[2] : "";
-		const names = attack_attr ? ["combo_mod_count", attack_attr] : ["combo_mod_count"];
+		const effect_match = /\{\{effect=@\{([^}]+)\}\}\}/.exec(templateStr);
+		const effect_attr = effect_match ? effect_match[1] : "";
+		const names = ["combo_mod_count"].concat([attack_attr, effect_attr].filter(Boolean));
 		COMBO_MOD_LINES.forEach(function(line) {
-			["on", "dice", "cri", "fix", "attack"].forEach(function(key) {
+			["on", "name", "dice", "cri", "fix", "attack"].forEach(function(key) {
 				names.push("combo_mod_" + line + "_" + key);
 			});
 		});
@@ -2277,6 +2279,17 @@
 				const attack = applyAttackModify(base, mods);
 				templateStr = templateStr.replace(attack_match[0], function() { return "{{attack=" + attack + "}}"; });
 			}
+
+			// 적용 중인 수정치 이름을 설명 다음 줄에 표기한다. 이름이 비어 있으면 "수정치"로 적는다.
+			const default_name = getTranslationByKey("i_modify") || "수정치";
+			const mod_names = lines.map(function(line) {
+				const name = String(values["combo_mod_" + line + "_name"] || "");
+				// 롤 명령어로 해석될 수 있는 기호는 뺀다.
+				return name.replace(/[{}]/g, "").replace(/\[{2,}/g, "[").replace(/\]{2,}/g, "]").trim() || default_name;
+			}).filter(function(name, idx, arr) { return arr.indexOf(name) === idx; });
+			const has_effect = String(values[effect_attr] || "").trim() !== "";
+			templateStr += "{{" + (has_effect ? "modifier" : "modifier_only") + "=" + mod_names.join(", ") + "}}";
+
 			callback(templateStr, mod);
 		});
 	};
@@ -2634,7 +2647,8 @@
 			{{#f_lim}}<p><strong data-i18n="i_limit">제한</strong><span>{{f_lim}}</span></p>{{/f_lim}}
 
 		</div>
-		{{#effect}}<div class="sheet-descript">{{effect}}</div>{{/effect}}
+		{{#effect}}<div class="sheet-descript">{{effect}}{{#modifier}}<br>{{modifier}}{{/modifier}}</div>{{/effect}}
+		{{#modifier_only}}<div class="sheet-descript">{{modifier_only}}</div>{{/modifier_only}}
 		{{#desc}}<div class="sheet-descript">{{desc}}</div>{{/desc}}
 
 	</div>
