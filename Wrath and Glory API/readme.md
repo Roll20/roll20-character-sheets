@@ -61,6 +61,8 @@ v3.2. Maintenance, Images, and Built-in Dice Roller (October to December 2026)
 
 No attributes or repeating sections were renamed or removed, so existing characters keep all their data.
 
+Upgrading from v3.1: If you used the Combat tab's Bonus Dice field for Determination, move that value to the new Determination Mod. Otherwise it only applies to Combat Init. Macros that call the character or adversary layout's Recover Shock or Melta buttons no longer work.
+
 Updates:
 01. New: Built-in dice roller, off by default (see "The built-in dice roller" above). It covers every test, attack and damage button on all four layouts, with a roll card modelled on the Mod Script's and a Reroll link that follows the core rules (p.164).
 02. New: Roll card images for the built-in roller (Icon, Exalted Icon, Ruin and the card background). See "Image Credits".
