@@ -45,6 +45,7 @@
         <div class="free">
           <span>난이도</span><input type="number" name="attr_difficulty" title="난이도">
           <span>주사위 +</span><input type="number" name="attr_dice_add" title="더 굴리는 주사위">
+          <span>펌블치 +</span><input type="number" name="attr_fumble_add" title="오르는 펌블치">
           <select name="attr_free_a" title="능력 A"><option value="1" selected>기술</option><option value="2">감각</option><option value="3">교양</option><option value="4">신체</option></select><span>·</span><select name="attr_free_b" title="능력 B"><option value="1">기술</option><option value="2">감각</option><option value="3">교양</option><option value="4" selected>신체</option></select>
           <button type="action" name="act_free" title="고른 두 능력으로 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>판정</button>
         </div>
@@ -412,7 +413,8 @@ function post(o, rolls, computed) {
 // ── 행동 판정: 큰 눈 둘의 합 ≥ 난이도 (비우면 7). 6 이 둘 이상 = 스페셜, 모든 눈 ≤ 펌블치 = 펌블 (스페셜이 먼저)
 //   특화한 능력마다 주사위 +1, 취약한 능력마다 펌블치 1 → +1 (2026-12-27 사용자 확인). 식은 BCDice SkynautsBouken 의 nSNt#f 와 같다
 const AB = ['', '기술', '감각', '교양', '신체'];
-const fumbleOf = (v, a, b) => 1 + (on1(v[`bad${a}`]) ? 1 : 0) + (a !== b && on1(v[`bad${b}`]) ? 1 : 0);
+// 난전 · 근거리처럼 펌블치가 오르는 때는 「펌블치 +」 칸에 손으로 적는다. 1 ~ 6
+const fumbleOf = (v, a, b) => clamp(1 + (on1(v[`bad${a}`]) ? 1 : 0) + (a !== b && on1(v[`bad${b}`]) ? 1 : 0) + (num(v.fumble_add) || 0), 1, 6);
 function check(v, title, a, b) {
   const n = diceOf(v, a, b), fb = fumbleOf(v, a, b), df = num(v.difficulty), t = df === null ? 7 : df, ab = a === b ? AB[a] : `${AB[a]} · ${AB[b]}`;
   const rolls = ` {{ok=[[0]]}} {{total=[[0]]}}${seq(n).map(i => ` {{g${i}=[[0]]}}`).join('')}${seq(n).map(i => ` {{d${i}=[[1d6]]}}`).join('')}`;
@@ -423,7 +425,7 @@ function check(v, title, a, b) {
     return out;
   });
 }
-const CHECK_KEYS = [...ABK, 'dice_add', 'difficulty', 'character_name'];
+const CHECK_KEYS = [...ABK, 'dice_add', 'fumble_add', 'difficulty', 'character_name'];
 CHECKS.forEach(([name, a, b], i) => on(`clicked:ro${i + 1}`, () => getAttrs(CHECK_KEYS, v => check(v, name, a, b))));
 on('clicked:free', () => getAttrs([...CHECK_KEYS, 'free_a', 'free_b'], v => check(v, '', num(v.free_a) || 1, num(v.free_b) || 4)));
 
