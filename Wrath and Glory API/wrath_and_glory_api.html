@@ -25,6 +25,19 @@
     <input type="hidden" name="attr_sendapistring" value="!wag"/>
     <input type="hidden" name="attr_sendinlinestring" value="&"/>
     <input type="hidden" name="attr_privateorpublic" value="@{private}"/>
+    <!-- Sheet-only dice roller (no Mod script). Latent: set the attribute wg_native_roller to 1 on a character to use it. -->
+    <input type="hidden" name="attr_wg_native_roller" class="sheet-wg-native" value="0"/>
+    <input type="hidden" name="attr_wg_lastroll" value=""/>
+    <button type="action" name="act_wgreroll0" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll1" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll2" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll3" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll4" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll5" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll6" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll7" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll8" class="sheet-wg-hidden"></button>
+    <button type="action" name="act_wgreroll9" class="sheet-wg-hidden"></button>
 
     &nbsp;&nbsp;<input type="radio" name="attr_selectSheet" class="sheet-view sheet-isPC"     value="0" checked="checked" title="Select for PC and full-stated Adversaries."> <span><b>PC\Adversary</b></span>
     <input type="radio" name="attr_selectSheet" class="sheet-view sheet-isNPC"         value="1" title="Select if the character is an adversary not worthy of full stats, an Elite, Troop (solo or mob), or Monstrous Creature."><span><b>&nbsp;&nbsp;NPC</b></span>
@@ -116,7 +129,7 @@
                                 <div class="sheet-td sheet-width-W25"><span class="sheet-background sheet-pad-text">Faith:</span></div>
                                 <div class="sheet-td sheet-width-W25 sheet-left"><input class="sheet-bigspin-button" type="number" name="attr_faith" title="Character's Faith Score."/></div>
                                 <div class="sheet-td sheet-width-W25"><span class="sheet-background sheet-pad-text">Wrath:</span></div>
-                                <div class="sheet-td sheet-width-W25 sheet-left"><input class="sheet-bigspin-button" type="number" name="attr_wrath" title="Personal Ruin Pool of an adversary."/></div>
+                                <div class="sheet-td sheet-width-W25 sheet-left"><input class="sheet-bigspin-button" type="number" name="attr_wrath" title="Wrath points; spend one to reroll failures."/></div>
                             </div>
                         </div>
                 </div>
@@ -170,6 +183,9 @@
                                         title="Click to make a Strength roll; bonus dice are added, modifiers are not applied."
                                         value="@{sendinlinestring}{template:roll_dicepool} {{name=@{character_name} Tests Strength}} {{dice=[[@{STRAdj} + @{STRBonusRoll}]]}} {{roll=[[[[@{strnewbase}]]d6>4cs>6cf<0]]}} {{wrath=[[@{strwrath}D6>4cs>6cf<1]]}}"
                                         name="roll_dice4strength">F</button>
+                                    <button class="sheet-diebutton-native" type="action"
+                                        title="Click to make a Strength test."
+                                        name="act_wgroll_strength">F</button>
 
                                 </div>
                             </div>
@@ -3560,6 +3576,43 @@
             <div class="sheet-rt-row"><span style="text-align:center"><b>Melta Damage:</b> ({{dice}}d6): {{roll}} Dmg</span></div>
         </div>
     </rolltemplate>
+    <!-- Sheet-only dice roller card (generated: each die face group is drawn from its count) -->
+    <rolltemplate class="sheet-rolltemplate-wgroll">
+        <div class="sheet-wg-card">
+        {{#error}}<div class="sheet-wg-error"><span class="sheet-wg-errlabel">{{errlabel}}</span>{{error}}</div>{{/error}}
+        {{^error}}
+        <div class="sheet-wg-summary">
+            <div class="sheet-wg-count sheet-wg-total"><span class="sheet-wg-small">Total</span>&nbsp;&nbsp;&nbsp;{{computed::total}}</div>
+            <div class="sheet-wg-count"><span class="sheet-wg-ico sheet-wg-ico-icon"></span>&nbsp;&nbsp;&nbsp;{{computed::icons}}</div>
+            <div class="sheet-wg-count"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span>&nbsp;&nbsp;&nbsp;{{computed::exalted}}</div>
+            <div class="sheet-wg-count sheet-wg-ruin"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span>&nbsp;&nbsp;&nbsp;{{computed::ruin}}</div>
+            {{#rollGreater() computed::canreroll 0}}<div class="sheet-wg-reroll">[Reroll &#127922;](~{{charid}}|wgreroll{{computed::slot}})</div>{{/rollGreater() computed::canreroll 0}}
+        </div>
+        {{#l1}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l1}}</span>{{^d1}}{{t1}}{{/d1}}{{#d1}}{{computed::dmg}}&nbsp;({{t1}}+{{computed::total}}){{/d1}}</div>{{/l1}}
+        {{#l2}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l2}}</span>{{^d2}}{{t2}}{{/d2}}{{#d2}}{{computed::dmg}}&nbsp;({{t2}}+{{computed::total}}){{/d2}}</div>{{/l2}}
+        {{#l3}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l3}}</span>{{^d3}}{{t3}}{{/d3}}{{#d3}}{{computed::dmg}}&nbsp;({{t3}}+{{computed::total}}){{/d3}}</div>{{/l3}}
+        {{#l4}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l4}}</span>{{^d4}}{{t4}}{{/d4}}{{#d4}}{{computed::dmg}}&nbsp;({{t4}}+{{computed::total}}){{/d4}}</div>{{/l4}}
+        {{#l5}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l5}}</span>{{^d5}}{{t5}}{{/d5}}{{#d5}}{{computed::dmg}}&nbsp;({{t5}}+{{computed::total}}){{/d5}}</div>{{/l5}}
+        {{#l6}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l6}}</span>{{^d6}}{{t6}}{{/d6}}{{#d6}}{{computed::dmg}}&nbsp;({{t6}}+{{computed::total}}){{/d6}}</div>{{/l6}}
+        {{#l7}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l7}}</span>{{^d7}}{{t7}}{{/d7}}{{#d7}}{{computed::dmg}}&nbsp;({{t7}}+{{computed::total}}){{/d7}}</div>{{/l7}}
+        {{#l8}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l8}}</span>{{^d8}}{{t8}}{{/d8}}{{#d8}}{{computed::dmg}}&nbsp;({{t8}}+{{computed::total}}){{/d8}}</div>{{/l8}}
+        {{#l9}}<div class="sheet-wg-label"><span class="sheet-wg-tab">{{l9}}</span>{{^d9}}{{t9}}{{/d9}}{{#d9}}{{computed::dmg}}&nbsp;({{t9}}+{{computed::total}}){{/d9}}</div>{{/l9}}
+        {{#wrathrow}}<div class="sheet-wg-label"><span class="sheet-wg-tab">Wrath Die</span>{{#rollGreater() computed::w1 0}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-ruin"></span>{{/rollGreater() computed::w1 0}}{{#rollGreater() computed::w1 1}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-ruin"></span>{{/rollGreater() computed::w1 1}}{{#rollGreater() computed::w1 2}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-ruin"></span>{{/rollGreater() computed::w1 2}}{{#rollGreater() computed::w1 3}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-ruin"></span>{{/rollGreater() computed::w1 3}}{{#rollGreater() computed::w1 4}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-ruin"></span>{{/rollGreater() computed::w1 4}}{{#rollGreater() computed::w45 0}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-icon"></span>{{/rollGreater() computed::w45 0}}{{#rollGreater() computed::w45 1}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-icon"></span>{{/rollGreater() computed::w45 1}}{{#rollGreater() computed::w45 2}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-icon"></span>{{/rollGreater() computed::w45 2}}{{#rollGreater() computed::w45 3}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-icon"></span>{{/rollGreater() computed::w45 3}}{{#rollGreater() computed::w45 4}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-icon"></span>{{/rollGreater() computed::w45 4}}{{#rollGreater() computed::w6 0}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-exalted"></span>{{#glory}}(Glory){{/glory}}{{#combat}}<span class="sheet-wg-ico sheet-wg-ico-critical"></span>{{/combat}}{{/rollGreater() computed::w6 0}}{{#rollGreater() computed::w6 1}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-exalted"></span>{{#glory}}(Glory){{/glory}}{{#combat}}<span class="sheet-wg-ico sheet-wg-ico-critical"></span>{{/combat}}{{/rollGreater() computed::w6 1}}{{#rollGreater() computed::w6 2}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-exalted"></span>{{#glory}}(Glory){{/glory}}{{#combat}}<span class="sheet-wg-ico sheet-wg-ico-critical"></span>{{/combat}}{{/rollGreater() computed::w6 2}}{{#rollGreater() computed::w6 3}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-exalted"></span>{{#glory}}(Glory){{/glory}}{{#combat}}<span class="sheet-wg-ico sheet-wg-ico-critical"></span>{{/combat}}{{/rollGreater() computed::w6 3}}{{#rollGreater() computed::w6 4}}<span class="sheet-wg-ico sheet-wg-bico sheet-wg-ico-exalted"></span>{{#glory}}(Glory){{/glory}}{{#combat}}<span class="sheet-wg-ico sheet-wg-ico-critical"></span>{{/combat}}{{/rollGreater() computed::w6 4}}</div>{{/wrathrow}}
+        <div class="sheet-wg-dice">
+            {{#rollGreater() computed::b6 0}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 0}}{{#rollGreater() computed::b6 1}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 1}}{{#rollGreater() computed::b6 2}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 2}}{{#rollGreater() computed::b6 3}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 3}}{{#rollGreater() computed::b6 4}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 4}}{{#rollGreater() computed::b6 5}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 5}}{{#rollGreater() computed::b6 6}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 6}}{{#rollGreater() computed::b6 7}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 7}}{{#rollGreater() computed::b6 8}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 8}}{{#rollGreater() computed::b6 9}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 9}}{{#rollGreater() computed::b6 10}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 10}}{{#rollGreater() computed::b6 11}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 11}}{{#rollGreater() computed::b6 12}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 12}}{{#rollGreater() computed::b6 13}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 13}}{{#rollGreater() computed::b6 14}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 14}}{{#rollGreater() computed::b6 15}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 15}}{{#rollGreater() computed::b6 16}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 16}}{{#rollGreater() computed::b6 17}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 17}}{{#rollGreater() computed::b6 18}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 18}}{{#rollGreater() computed::b6 19}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 19}}{{#rollGreater() computed::b6 20}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 20}}{{#rollGreater() computed::b6 21}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 21}}{{#rollGreater() computed::b6 22}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 22}}{{#rollGreater() computed::b6 23}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 23}}{{#rollGreater() computed::b6 24}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 24}}{{#rollGreater() computed::b6 25}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 25}}{{#rollGreater() computed::b6 26}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 26}}{{#rollGreater() computed::b6 27}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 27}}{{#rollGreater() computed::b6 28}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 28}}{{#rollGreater() computed::b6 29}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::b6 29}}
+            {{#rollGreater() computed::b45 0}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 0}}{{#rollGreater() computed::b45 1}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 1}}{{#rollGreater() computed::b45 2}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 2}}{{#rollGreater() computed::b45 3}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 3}}{{#rollGreater() computed::b45 4}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 4}}{{#rollGreater() computed::b45 5}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 5}}{{#rollGreater() computed::b45 6}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 6}}{{#rollGreater() computed::b45 7}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 7}}{{#rollGreater() computed::b45 8}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 8}}{{#rollGreater() computed::b45 9}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 9}}{{#rollGreater() computed::b45 10}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 10}}{{#rollGreater() computed::b45 11}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 11}}{{#rollGreater() computed::b45 12}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 12}}{{#rollGreater() computed::b45 13}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 13}}{{#rollGreater() computed::b45 14}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 14}}{{#rollGreater() computed::b45 15}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 15}}{{#rollGreater() computed::b45 16}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 16}}{{#rollGreater() computed::b45 17}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 17}}{{#rollGreater() computed::b45 18}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 18}}{{#rollGreater() computed::b45 19}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 19}}{{#rollGreater() computed::b45 20}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 20}}{{#rollGreater() computed::b45 21}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 21}}{{#rollGreater() computed::b45 22}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 22}}{{#rollGreater() computed::b45 23}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 23}}{{#rollGreater() computed::b45 24}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 24}}{{#rollGreater() computed::b45 25}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 25}}{{#rollGreater() computed::b45 26}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 26}}{{#rollGreater() computed::b45 27}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 27}}{{#rollGreater() computed::b45 28}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 28}}{{#rollGreater() computed::b45 29}}<span class="sheet-wg-die sheet-wg-die-black"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::b45 29}}
+            {{#rollGreater() computed::b3 0}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 0}}{{#rollGreater() computed::b3 1}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 1}}{{#rollGreater() computed::b3 2}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 2}}{{#rollGreater() computed::b3 3}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 3}}{{#rollGreater() computed::b3 4}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 4}}{{#rollGreater() computed::b3 5}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 5}}{{#rollGreater() computed::b3 6}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 6}}{{#rollGreater() computed::b3 7}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 7}}{{#rollGreater() computed::b3 8}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 8}}{{#rollGreater() computed::b3 9}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 9}}{{#rollGreater() computed::b3 10}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 10}}{{#rollGreater() computed::b3 11}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 11}}{{#rollGreater() computed::b3 12}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 12}}{{#rollGreater() computed::b3 13}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 13}}{{#rollGreater() computed::b3 14}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 14}}{{#rollGreater() computed::b3 15}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 15}}{{#rollGreater() computed::b3 16}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 16}}{{#rollGreater() computed::b3 17}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 17}}{{#rollGreater() computed::b3 18}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 18}}{{#rollGreater() computed::b3 19}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 19}}{{#rollGreater() computed::b3 20}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 20}}{{#rollGreater() computed::b3 21}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 21}}{{#rollGreater() computed::b3 22}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 22}}{{#rollGreater() computed::b3 23}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 23}}{{#rollGreater() computed::b3 24}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 24}}{{#rollGreater() computed::b3 25}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 25}}{{#rollGreater() computed::b3 26}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 26}}{{#rollGreater() computed::b3 27}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 27}}{{#rollGreater() computed::b3 28}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 28}}{{#rollGreater() computed::b3 29}}<span class="sheet-wg-die sheet-wg-die-black">3</span>{{/rollGreater() computed::b3 29}}
+            {{#rollGreater() computed::b2 0}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 0}}{{#rollGreater() computed::b2 1}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 1}}{{#rollGreater() computed::b2 2}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 2}}{{#rollGreater() computed::b2 3}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 3}}{{#rollGreater() computed::b2 4}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 4}}{{#rollGreater() computed::b2 5}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 5}}{{#rollGreater() computed::b2 6}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 6}}{{#rollGreater() computed::b2 7}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 7}}{{#rollGreater() computed::b2 8}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 8}}{{#rollGreater() computed::b2 9}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 9}}{{#rollGreater() computed::b2 10}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 10}}{{#rollGreater() computed::b2 11}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 11}}{{#rollGreater() computed::b2 12}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 12}}{{#rollGreater() computed::b2 13}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 13}}{{#rollGreater() computed::b2 14}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 14}}{{#rollGreater() computed::b2 15}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 15}}{{#rollGreater() computed::b2 16}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 16}}{{#rollGreater() computed::b2 17}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 17}}{{#rollGreater() computed::b2 18}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 18}}{{#rollGreater() computed::b2 19}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 19}}{{#rollGreater() computed::b2 20}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 20}}{{#rollGreater() computed::b2 21}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 21}}{{#rollGreater() computed::b2 22}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 22}}{{#rollGreater() computed::b2 23}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 23}}{{#rollGreater() computed::b2 24}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 24}}{{#rollGreater() computed::b2 25}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 25}}{{#rollGreater() computed::b2 26}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 26}}{{#rollGreater() computed::b2 27}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 27}}{{#rollGreater() computed::b2 28}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 28}}{{#rollGreater() computed::b2 29}}<span class="sheet-wg-die sheet-wg-die-black">2</span>{{/rollGreater() computed::b2 29}}
+            {{#rollGreater() computed::b1 0}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 0}}{{#rollGreater() computed::b1 1}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 1}}{{#rollGreater() computed::b1 2}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 2}}{{#rollGreater() computed::b1 3}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 3}}{{#rollGreater() computed::b1 4}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 4}}{{#rollGreater() computed::b1 5}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 5}}{{#rollGreater() computed::b1 6}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 6}}{{#rollGreater() computed::b1 7}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 7}}{{#rollGreater() computed::b1 8}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 8}}{{#rollGreater() computed::b1 9}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 9}}{{#rollGreater() computed::b1 10}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 10}}{{#rollGreater() computed::b1 11}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 11}}{{#rollGreater() computed::b1 12}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 12}}{{#rollGreater() computed::b1 13}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 13}}{{#rollGreater() computed::b1 14}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 14}}{{#rollGreater() computed::b1 15}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 15}}{{#rollGreater() computed::b1 16}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 16}}{{#rollGreater() computed::b1 17}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 17}}{{#rollGreater() computed::b1 18}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 18}}{{#rollGreater() computed::b1 19}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 19}}{{#rollGreater() computed::b1 20}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 20}}{{#rollGreater() computed::b1 21}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 21}}{{#rollGreater() computed::b1 22}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 22}}{{#rollGreater() computed::b1 23}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 23}}{{#rollGreater() computed::b1 24}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 24}}{{#rollGreater() computed::b1 25}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 25}}{{#rollGreater() computed::b1 26}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 26}}{{#rollGreater() computed::b1 27}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 27}}{{#rollGreater() computed::b1 28}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 28}}{{#rollGreater() computed::b1 29}}<span class="sheet-wg-die sheet-wg-die-black">1</span>{{/rollGreater() computed::b1 29}}
+            {{#rollGreater() computed::w6 0}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::w6 0}}{{#rollGreater() computed::w6 1}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::w6 1}}{{#rollGreater() computed::w6 2}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::w6 2}}{{#rollGreater() computed::w6 3}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::w6 3}}{{#rollGreater() computed::w6 4}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-exalted"></span></span>{{/rollGreater() computed::w6 4}}
+            {{#rollGreater() computed::w45 0}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::w45 0}}{{#rollGreater() computed::w45 1}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::w45 1}}{{#rollGreater() computed::w45 2}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::w45 2}}{{#rollGreater() computed::w45 3}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::w45 3}}{{#rollGreater() computed::w45 4}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-icon"></span></span>{{/rollGreater() computed::w45 4}}
+            {{#rollGreater() computed::w3 0}}<span class="sheet-wg-die sheet-wg-die-red">3</span>{{/rollGreater() computed::w3 0}}{{#rollGreater() computed::w3 1}}<span class="sheet-wg-die sheet-wg-die-red">3</span>{{/rollGreater() computed::w3 1}}{{#rollGreater() computed::w3 2}}<span class="sheet-wg-die sheet-wg-die-red">3</span>{{/rollGreater() computed::w3 2}}{{#rollGreater() computed::w3 3}}<span class="sheet-wg-die sheet-wg-die-red">3</span>{{/rollGreater() computed::w3 3}}{{#rollGreater() computed::w3 4}}<span class="sheet-wg-die sheet-wg-die-red">3</span>{{/rollGreater() computed::w3 4}}
+            {{#rollGreater() computed::w2 0}}<span class="sheet-wg-die sheet-wg-die-red">2</span>{{/rollGreater() computed::w2 0}}{{#rollGreater() computed::w2 1}}<span class="sheet-wg-die sheet-wg-die-red">2</span>{{/rollGreater() computed::w2 1}}{{#rollGreater() computed::w2 2}}<span class="sheet-wg-die sheet-wg-die-red">2</span>{{/rollGreater() computed::w2 2}}{{#rollGreater() computed::w2 3}}<span class="sheet-wg-die sheet-wg-die-red">2</span>{{/rollGreater() computed::w2 3}}{{#rollGreater() computed::w2 4}}<span class="sheet-wg-die sheet-wg-die-red">2</span>{{/rollGreater() computed::w2 4}}
+            {{#rollGreater() computed::w1 0}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span></span>{{/rollGreater() computed::w1 0}}{{#rollGreater() computed::w1 1}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span></span>{{/rollGreater() computed::w1 1}}{{#rollGreater() computed::w1 2}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span></span>{{/rollGreater() computed::w1 2}}{{#rollGreater() computed::w1 3}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span></span>{{/rollGreater() computed::w1 3}}{{#rollGreater() computed::w1 4}}<span class="sheet-wg-die sheet-wg-die-red"><span class="sheet-wg-ico sheet-wg-ico-ruin"></span></span>{{/rollGreater() computed::w1 4}}
+        </div>
+        {{/error}}
+        </div>
+    </rolltemplate>
 
     <!-- ************************************** Script Workers ************************************** -->
 </div>
@@ -4935,4 +4988,172 @@
                 case "default": return "--";
             }
         };
+
+        //*************************************************************************************************
+        //******************************** Sheet-only dice roller *****************************************
+        //*************************************************************************************************
+        // Rolls Tests with Custom Roll Parsing instead of the "WH40k Wrath & Glory Die Roller" Mod script,
+        // and draws the same chat card (template wgroll). Latent: the buttons stay hidden unless the
+        // character's wg_native_roller attribute is 1.
+        // Each WG_ROLLS entry mirrors one Mod script button: pool and wrath are sums of attributes,
+        // mod is the modifier added to each die, labels are the --Label|Text pairs in order
+        // (a third element "dmg" marks a Damage label, shown as value + successes).
+        // wrathType "Test" or "Combat" adds the Wrath Die row.
+        var WG_ROLLS = {
+            strength: {pool: "@{strnewbase}", wrath: "@{strwrath}", mod: "@{STRRollMod}", wrathType: "Test",
+                labels: [["Name", "@{character_name}"], ["Attribute", "Strength"], ["Modifier", "@{STRRollMod}"]]}
+        };
+        var WG_FIELDS = ["total", "icons", "exalted", "ruin", "b6", "b45", "b3", "b2", "b1", "w6", "w45", "w3", "w2", "w1", "slot", "canreroll"];
+
+        // attribute names used in a string such as "@{strnewbase}"
+        var wgRefs = function(str) {
+            return (String(str).match(/@\{[^}]+\}/g) || []).map(function(r) { return r.slice(2, -1); });
+        };
+        // replace each @{name} with its value
+        var wgFill = function(str, v) {
+            return String(str).replace(/@\{([^}]+)\}/g, function(m, n) { return (v[n] === undefined) ? "" : String(v[n]); });
+        };
+        // add up the numbers in a filled string such as "3 + 1 - 1"
+        var wgSum = function(str, v) {
+            return (wgFill(str, v).replace(/\s+/g, "").match(/[+-]?\d+/g) || []).reduce(function(t, n) { return t + parseInt(n, 10); }, 0);
+        };
+        // keep label text from opening inline rolls or closing template fields
+        var wgSafe = function(text) {
+            return String(text).replace(/\[/g, "&#91;").replace(/\]/g, "&#93;").replace(/\{/g, "&#123;").replace(/\}/g, "&#125;");
+        };
+        var wgState = function(json) {
+            try { return JSON.parse(json) || {}; } catch (e) { return {}; }
+        };
+        var wgDice = function(results, name) {
+            return (results.results[name] && results.results[name].dice) || [];
+        };
+        // add the modifier to each die (kept between 1 and 6) and count the faces into c, e.g. c.b45
+        var wgCount = function(dice, mod, prefix, c) {
+            ["6", "45", "3", "2", "1"].forEach(function(f) { c[prefix + f] = c[prefix + f] || 0; });
+            dice.forEach(function(d) {
+                var r = Math.min(6, Math.max(1, d + mod));
+                c[prefix + ((r === 4 || r === 5) ? "45" : r)] += 1;
+            });
+            return c;
+        };
+        // build the chat macro; the dice are drawn later from the computed counts
+        var wgMacro = function(st, note, nbase, nwrath) {
+            var m = (st.priv ? "/w gm " : "") + "&{template:wgroll} {{charid=@{character_id}}}";
+            var labels = st.labels.slice();
+            var hasdmg = false;
+            if (note) { labels.push(["Reroll", note, 0]); }
+            labels.forEach(function(l, i) {
+                m += " {{l" + (i + 1) + "=" + l[0] + "}} {{t" + (i + 1) + "=" + l[1] + "}}";
+                if (l[2]) { m += " {{d" + (i + 1) + "=1}}"; hasdmg = true; }
+            });
+            if (st.wrathType) { m += " {{wrathrow=1}}"; }
+            if (st.wrathType === "Combat") { m += " {{combat=1}}"; }
+            if (st.glory) { m += " {{glory=1}}"; }
+            if (hasdmg) { m += " {{dmg=[[0]]}}"; }
+            m += " {{base=[[" + (nbase > 0 ? nbase + "d6" : "0") + "]]}}";
+            m += " {{wrath=[[" + (nwrath > 0 ? nwrath + "d6" : "0") + "]]}}";
+            WG_FIELDS.forEach(function(f) { m += " {{" + f + "=[[0]]}}"; });
+            return m;
+        };
+        var wgFinish = function(rollId, st) {
+            var c = st.cnt;
+            var out = {};
+            WG_FIELDS.forEach(function(f) { out[f] = c[f] || 0; });
+            out.total = c.b45 + 2 * c.b6 + c.w45 + 2 * c.w6;
+            out.icons = c.b45 + c.w45;
+            out.exalted = c.b6 + c.w6;
+            out.ruin = c.w1;
+            out.slot = st.seq % 10;
+            out.canreroll = (!st.rerolled && (c.b1 + c.b2 + c.b3 + c.w2 + c.w3) > 0) ? 1 : 0;
+            st.labels.forEach(function(l) {
+                if (l[2]) { out.dmg = (parseInt(l[1], 10) || 0) + out.total; }
+            });
+            finishRoll(rollId, out);
+        };
+        // a small card whispered to whoever controls the character
+        var wgError = function(v, msg) {
+            var who = String(v.character_name || "").replace(/"/g, "");
+            startRoll("/w \"" + who + "\" &{template:wgroll} {{errlabel=Reroll}} {{error=" + wgSafe(msg) + "}}", function(r) {
+                finishRoll(r.rollId);
+            });
+        };
+
+        var wgRoll = function(key) {
+            var def = WG_ROLLS[key];
+            var names = ["private", "selectSheet", "wg_lastroll", "character_name"];
+            [def.pool, def.wrath, def.mod].concat(def.labels.map(function(l) { return l[1]; })).forEach(function(s) {
+                names = names.concat(wgRefs(s));
+            });
+            getAttrs(names, function(v) {
+                var old = wgState(v.wg_lastroll);
+                var st = {
+                    seq: ((parseInt(old.seq, 10) || 0) + 1) % 1000,
+                    rerolled: false,
+                    priv: (v.private * 1) === 1,
+                    mod: wgSum(def.mod, v),
+                    wrathType: def.wrathType || "",
+                    glory: def.wrathType === "Test" && String(v.selectSheet) !== "1",
+                    labels: def.labels.map(function(l) { return [l[0], wgSafe(wgFill(l[1], v)), l[2] === "dmg" ? 1 : 0]; })
+                };
+                var nbase = Math.max(0, wgSum(def.pool, v));
+                var nwrath = Math.max(0, wgSum(def.wrath, v));
+                startRoll(wgMacro(st, "", nbase, nwrath), function(r) {
+                    st.cnt = wgCount(wgDice(r, "wrath"), st.mod, "w", wgCount(wgDice(r, "base"), st.mod, "b", {}));
+                    wgFinish(r.rollId, st);
+                    setAttrs({wg_lastroll: JSON.stringify(st)}, {silent: true});
+                });
+            });
+        };
+
+        // Reroll Failures (core p.164): spend 1 Wrath to reroll every 1, 2 and 3, once per Test;
+        // a Wrath Die that rolled a Complication (1) is kept.
+        var wgReroll = function(slot) {
+            getAttrs(["wg_lastroll", "wrath", "selectSheet", "character_name"], function(v) {
+                var st = wgState(v.wg_lastroll);
+                var npc = String(v.selectSheet) === "1";
+                var wrath = parseInt(v.wrath, 10) || 0;
+                var c = st.cnt;
+                var nbase, nwrath, note;
+                if (!c || (st.seq % 10) !== slot) {
+                    wgError(v, "Only the latest roll for this character can be rerolled.");
+                    return;
+                }
+                if (st.rerolled) {
+                    wgError(v, "This roll was already rerolled. Failures can be rerolled only once per Test.");
+                    return;
+                }
+                nbase = c.b1 + c.b2 + c.b3;
+                nwrath = c.w2 + c.w3;
+                if (nbase + nwrath === 0) {
+                    wgError(v, "There are no failures to reroll.");
+                    return;
+                }
+                if (wrath > 0) {
+                    wrath -= 1;
+                    note = "1 " + (npc ? "Ruin" : "Wrath") + " spent, " + wrath + " left";
+                } else if (npc) {
+                    note = "No Ruin left on this sheet; the GM pays from their own Ruin pool";
+                } else {
+                    wgError(v, "No Wrath left. Rerolling failures costs 1 Wrath.");
+                    return;
+                }
+                c.b1 = 0; c.b2 = 0; c.b3 = 0; c.w2 = 0; c.w3 = 0;
+                st.rerolled = true;
+                // save before rolling, so a second click cannot reroll again
+                setAttrs({wg_lastroll: JSON.stringify(st), wrath: wrath}, {silent: true});
+                startRoll(wgMacro(st, note, nbase, nwrath), function(r) {
+                    wgCount(wgDice(r, "base"), st.mod, "b", c);
+                    wgCount(wgDice(r, "wrath"), st.mod, "w", c);
+                    wgFinish(r.rollId, st);
+                    setAttrs({wg_lastroll: JSON.stringify(st)}, {silent: true});
+                });
+            });
+        };
+
+        Object.keys(WG_ROLLS).forEach(function(key) {
+            on("clicked:wgroll_" + key, function() { wgRoll(key); });
+        });
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function(slot) {
+            on("clicked:wgreroll" + slot, function() { wgReroll(slot); });
+        });
 </script>

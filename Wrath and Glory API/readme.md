@@ -22,10 +22,19 @@ Many thanks to the following individuals who reported defects and provided impro
 4. Thomas: whose help in identifying the underlying issue with a bug fix and willingness to test was a great aid!
 
 ### Image Credits
-All images are in the `images` folder. Except for `wrath-glory-background-tile.jpg` (see below), they are released under CC0 1.0 Universal (Public Domain Dedication).
-- `wrath-and-glory-banner-blue.png`: "Wrath & Glory" banner created by Terry Duchastel and released under CC0 1.0.
-- `info-unchecked-icon-16px.png` and `minus-checked-icon-16px.png`: checkbox icons created by Terry Duchastel and released under CC0 1.0.
-- `wrath-glory-background-tile.jpg`: stock photo licensed from Dreamstime under its Royalty-Free license (not CC0 and not free to reuse), https://www.dreamstime.com/stock-photo-stained-old-watercolor-paper-texture-scanned-high-resolution-image43191293, edited into a 1024x1024 tile for use as the sheet background.
+All images are in the `images` folder.
+
+Created by Terry Duchastel and released under CC0 1.0 Universal (Public Domain Dedication), https://creativecommons.org/publicdomain/zero/1.0/:
+- `wrath-and-glory-banner-blue.png`: "Wrath & Glory" banner.
+- `info-unchecked-icon-16px.png` and `minus-checked-icon-16px.png`: checkbox icons.
+
+Roll card images (used by the sheet's built-in dice roller):
+- `icon-white-ccsa4.png`, `icon-black-ccsa4.png`, `exalted-white-ccsa4.png` and `exalted-black-ccsa4.png`: Icon and Exalted Icon symbols (an eagle, plain and in a gold ring, on a transparent or black background). Made by Terry Duchastel by modifying and resizing "Aquila Romana" by Marcomogollon, https://commons.wikimedia.org/wiki/File:Aquila_Romana.png, licensed under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. These four modified images are licensed under CC BY-SA 4.0 (the `ccsa4` in their names marks this).
+- `ruin-white.png` and `ruin-black.png`: Ruin symbol (white on a transparent background, and red on a black background). Made by Terry Duchastel by recolouring and resizing "Symbol of Chaos" by BoneMan, https://commons.wikimedia.org/wiki/File:Chaos-10202007.png, released under CC0 1.0. These two modified images are also released under CC0 1.0.
+- `card-background.jpg`: card background, adapted from "Light grey speckled slightly eroded worn poured cement seamless ground texture" by Sisters.seamless, https://commons.wikimedia.org/wiki/File:Light_grey_speckled_slightly_eroded_worn_poured_cement_seamless_ground_texture.jpg, released under CC0 1.0.
+
+Licensed stock image (not CC0 and not free to reuse):
+- `wrath-glory-background-tile.jpg`: stock photo licensed from Dreamstime under its Royalty-Free license, https://www.dreamstime.com/stock-photo-stained-old-watercolor-paper-texture-scanned-high-resolution-image43191293, edited into a 1024x1024 tile for use as the sheet background.
 
 ### Planned Releases
 3.2 Maintenance - continue aligning the code with Roll20 standards (compliance fixes and image hosting are done; removing tables and revising dice rolling are next).
