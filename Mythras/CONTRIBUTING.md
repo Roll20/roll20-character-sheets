@@ -1,5 +1,6 @@
 # Building and Testing
-<!-- TODO -->
+- Edit the files under `templates/`, then run `pip install -r requirements.txt` once and `python3 build.py` to regenerate `pre-minified/Mythras.html`. Copy that file to `Mythras.min.html`.
+- Run `node tests/import.test.js` to test the JSON import against the built `Mythras.min.html`. See `tests/README.md`.
 
 # Style Guidelines
 ## Translation Keys

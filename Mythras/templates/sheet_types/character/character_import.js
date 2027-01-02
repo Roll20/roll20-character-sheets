@@ -16,7 +16,8 @@ const cultRankMap = {
     'high priest': 5,
     'spirit lord': 5
 };
-const megMagicSkillIds = ['binding', 'devotion', 'exhort', 'folk_magic', 'invocation', 'meditation', 'path', 'shaping', 'trance'];
+const megMagicSkillIds = ['binding', 'devotion', 'exhort', 'folk_magic', 'invocation', 'meditation', 'path', 'shaping', 'trance',
+    'arcane_casting', 'arcane_knowledge', 'channel', 'piety'];
 /**
  * Imports JSON data from the Mythras Encounter Generator or other sources which use the same data format
  */
@@ -277,6 +278,8 @@ on("clicked:import", function() {
                     const skillKey = Object.keys(skill)[0];
                     const skillValue = skill[skillKey];
                     const skillSearchableKey = skillKey.replace(/ /g,"_").toLowerCase();
+                    /* Classic Fantasy Piety often names the deity, eg "Piety (Loth)" or "Piety: Plague God" */
+                    const proSkillKey = /^piety[^a-z]/.test(skillSearchableKey) ? 'piety' : skillSearchableKey;
 
                     /* See if this is a standard skill per the setting */
                     if (settingStdSkills.includes(skillSearchableKey)) {
@@ -286,16 +289,16 @@ on("clicked:import", function() {
                         newAttrs[`${skillSearchableKey}_other`] = skillValue - char1 - char2;
                         newAttrs[`${skillSearchableKey}`] = skillValue;
                         newAttrs[`${skillSearchableKey}_possessed`] = "1";
-                    } else if (allNonSpecialtyProSkillIds.includes(skillSearchableKey)) {
+                    } else if (allNonSpecialtyProSkillIds.includes(proSkillKey)) {
                         /* Import known professional skills as such */
                         const skillid = generateRowID();
-                        const char1name = nonSpecialtyProSkillChars[skillSearchableKey][0];
+                        const char1name = nonSpecialtyProSkillChars[proSkillKey][0];
                         const char1 = newAttrs[char1name];
-                        const char2name = nonSpecialtyProSkillChars[skillSearchableKey][1];
+                        const char2name = nonSpecialtyProSkillChars[proSkillKey][1];
                         const char2 = newAttrs[char2name];
 
-                        if (megMagicSkillIds.includes(skillSearchableKey)) {
-                            magicSkillIds[skillSearchableKey] = {
+                        if (megMagicSkillIds.includes(proSkillKey)) {
+                            magicSkillIds[proSkillKey] = {
                                 id: `repeating_professionalskill_${skillid}`,
                                 name: skillKey,
                                 value: skillValue
@@ -428,12 +431,19 @@ on("clicked:import", function() {
                 newAttrs['spirit_combat_skill_notes'] = '';
             }
 
+            /* Classic Fantasy templates on MEG often list Arcane Magic spells under sorcery_spells and Divine Magic spells
+             * under folk_spells. Import them as Classic Fantasy spells when the character has the Classic Fantasy skills but
+             * not the Sorcery or Folk Magic ones, since they would otherwise belong to no tradition. */
+            const hasMagicSkills = skillIds => skillIds.every(skillId => magicSkillIds.hasOwnProperty(skillId));
+            const sorceryIsArcaneMagic = hasMagicSkills(['arcane_casting', 'arcane_knowledge']) && !hasMagicSkills(['invocation', 'shaping']);
+            const folkIsDivineMagic = hasMagicSkills(['channel', 'piety']) && !hasMagicSkills(['folk_magic']);
+
             console.log("Importing Folk Magic");
             /* Import Folk Magic */
             const folkMagicTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('folk_magic')) {
                 newAttrs[`${folkMagicTraditionId}_name`] = getTranslationByKey('folk_magic');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${folkMagicTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${folkMagicTraditionId}_id`] = folkMagicTraditionId;
@@ -444,7 +454,7 @@ on("clicked:import", function() {
                 newAttrs[`${folkMagicTraditionId}_details`] = 0;
             }
 
-            if (typeof characterData["folk_spells"] !== 'undefined') {
+            if (typeof characterData["folk_spells"] !== 'undefined' && !folkIsDivineMagic) {
                 characterData["folk_spells"].forEach(spellName => {
                     const spellId = 'repeating_ability_' + generateRowID();
                     newAttrs[`${spellId}_id`] = spellId;
@@ -460,7 +470,7 @@ on("clicked:import", function() {
             const animismTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('binding') && magicSkillIds.hasOwnProperty('trance')) {
                 newAttrs[`${animismTraditionId}_name`] = getTranslationByKey('animism');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${animismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${animismTraditionId}_id`] = animismTraditionId;
@@ -584,7 +594,7 @@ on("clicked:import", function() {
             const mysticismTraditionId = 'repeating_tradition_' + generateRowID();
             if (magicSkillIds.hasOwnProperty('meditation') && magicSkillIds.hasOwnProperty('path')) {
                 newAttrs[`${mysticismTraditionId}_name`] = getTranslationByKey('mysticism');
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${mysticismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${mysticismTraditionId}_id`] = mysticismTraditionId;
@@ -620,7 +630,7 @@ on("clicked:import", function() {
             if (magicSkillIds.hasOwnProperty('invocation') && magicSkillIds.hasOwnProperty('shaping')) {
                 newAttrs[`${sorceryTraditionId}_name`] = getTranslationByKey('sorcery');
                 newAttrs[`${sorceryTraditionId}_type`] = "sorcery";
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${sorceryTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 newAttrs[`${sorceryTraditionId}_id`] = sorceryTraditionId;
@@ -638,7 +648,7 @@ on("clicked:import", function() {
                 newAttrs[`${sorceryTraditionId}_details`] = 0;
             }
 
-            if (typeof characterData["sorcery_spells"] !== 'undefined') {
+            if (typeof characterData["sorcery_spells"] !== 'undefined' && !sorceryIsArcaneMagic) {
                 characterData["sorcery_spells"].forEach(spellName => {
                     const spellId = 'repeating_ability_' + generateRowID();
                     newAttrs[`${spellId}_id`] = spellId;
@@ -656,7 +666,7 @@ on("clicked:import", function() {
             if (magicSkillIds.hasOwnProperty('exhort') && magicSkillIds.hasOwnProperty('devotion')) {
                 newAttrs[`${theismTraditionId}_name`] = getTranslationByKey('theism');
                 newAttrs[`${theismTraditionId}_type`] = "theism";
-                if (characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
                     newAttrs[`${theismTraditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
                 }
                 if (characterData['attributes']['devotional_pool']) {
@@ -696,6 +706,48 @@ on("clicked:import", function() {
                     newAttrs[`${miracleId}_details`] = 0;
                 });
             }
+
+            /* Import Classic Fantasy Arcane and Divine Magic */
+            [
+                {list: 'arcane_magic_spells', type: 'arcane_magic', skills: ['arcane_casting', 'arcane_knowledge'], megList: sorceryIsArcaneMagic ? 'sorcery_spells' : null},
+                {list: 'divine_magic_spells', type: 'divine_magic', skills: ['channel', 'piety'], megList: folkIsDivineMagic ? 'folk_spells' : null}
+            ].forEach(cf => {
+                /* A tradition is created for the spells, or for the pair of skills on their own like Sorcery and Theism */
+                const spellNames = [...new Set([cf.list, cf.megList]
+                    .filter(list => list && Array.isArray(characterData[list]))
+                    .flatMap(list => characterData[list]))];
+                if (spellNames.length === 0 && !hasMagicSkills(cf.skills)) {
+                    return;
+                }
+                if (debug) {console.log(`Importing ${cf.type}`);}
+                const traditionId = 'repeating_tradition_' + generateRowID();
+                newAttrs[`${traditionId}_id`] = traditionId;
+                newAttrs[`${traditionId}_name`] = getTranslationByKey(cf.type);
+                newAttrs[`${traditionId}_type`] = cf.type;
+                newAttrs[`${traditionId}_details`] = 0;
+                if (characterData["cult_rank"] && characterData["cult_rank"].toLowerCase() in cultRankMap) {
+                    newAttrs[`${traditionId}_tradition_rank`] = cultRankMap[characterData["cult_rank"].toLowerCase()];
+                }
+                cf.skills.forEach((skillId, i) => {
+                    if (magicSkillIds.hasOwnProperty(skillId)) {
+                        const n = i + 1;
+                        const id = magicSkillIds[skillId]['id'];
+                        newAttrs[`${traditionId}_skill${n}_id`] = id;
+                        newAttrs[`${traditionId}_skill${n}_name`] = `@{${id}_name}`;
+                        newAttrs[`${traditionId}_skill${n}_total`] = `@{${id}_total}`;
+                        newAttrs[`${traditionId}_skill${n}_notes`] = `@{${id}_notes}`;
+                    }
+                });
+                spellNames.forEach(spellName => {
+                    const spellId = 'repeating_ability_' + generateRowID();
+                    newAttrs[`${spellId}_id`] = spellId;
+                    newAttrs[`${spellId}_name`] = spellName;
+                    newAttrs[`${spellId}_type`] = cf.type;
+                    newAttrs[`${spellId}_tradition_id`] = traditionId;
+                    newAttrs[`${spellId}_details`] = 0;
+                    newAttrs[`${spellId}_advanced_traits`] = '^{intensity}: @{dynamic_intensity}';
+                });
+            });
 
             /* Import Features */
             /* Example template to work from https://mythras.skoll.xyz/generate_enemies_json/?id=6206&amount=1 */
